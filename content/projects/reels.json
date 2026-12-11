@@ -5,17 +5,19 @@
     "Video Editing",
     "Motion Graphics"
   ],
-  "software": [
-    "Adobe Premiere Pro",
-    "Adobe After Effects"
-  ],
   "date": "2026-11-04",
   "show_on_home": true,
   "cover": "/images/reels-cover.jpg",
   "description": "",
-  "youtube": [
-    "https://youtube.com/shorts/XbDfFI8ytMA?feature=share",
-    "https://youtube.com/shorts/G3jrnxAOdug?feature=share"
+  "software": [
+    "Adobe Premiere Pro",
+    "Adobe After Effects"
   ],
-  "images": []
+  "youtube": [
+    "https://youtube.com/shorts/XbDfFI8ytMA?feature=shar",
+    "https://youtube.com/shorts/G3jrnxAOdug?feature=share",
+    "https://youtube.com/shorts/wfJytn8zJCo?feature=share"
+  ],
+  "images": [],
+  "hidden": []
 }

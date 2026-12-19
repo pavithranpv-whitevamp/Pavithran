@@ -4,16 +4,30 @@
   "categories": [
     "Graphic Design"
   ],
-  "software": [
-    "Adobe Photoshop",
-    "Adobe Illustrator"
-  ],
   "date": "2026-10-20",
   "show_on_home": true,
   "cover": "/images/social-media-posters-cover.jpg",
   "description": "",
+  "software": [
+    "Adobe Photoshop",
+    "Adobe Illustrator"
+  ],
   "youtube": [],
   "images": [
-    "/images/sample-poster-01-20261104175823-hdav.jpg"
-  ]
+    "/images/professional-makeup-artist-course-24-nov-20261219172216-39uj.jpg",
+    "/images/beautician-course-offer-aug-10-20261219172218-9e09.jpg",
+    "/images/personal-loan-post-02-20261219172220-0pbw.jpg",
+    "/images/solar-street-light-poster-01-20261219172221-w0ut.jpg",
+    "/images/6-reels-shoot-package-poster-20261219172223-sysm.jpg",
+    "/images/december-special-offer-20261219172225-4skv.jpg",
+    "/images/don-t-negelect-saving-for-your-future-20261219172227-cyhi.jpg",
+    "/images/oru-studio-3-sets-unlimited-looks-20261219172229-jm6g.jpg",
+    "/images/home-loan-post-20261219172231-h3x1.jpg",
+    "/images/white-butter-murukku-20261219172233-ggh3.jpg",
+    "/images/unsecured-loan-post-20261219172235-kpx2.jpg",
+    "/images/chits-for-your-every-phase-of-life-20261219172237-csdd.jpg",
+    "/images/sabari-malai-trip-early-bird-offer-20261219172238-uqre.jpg",
+    "/images/secured-loan-poster-20261219172241-sy0w.jpg"
+  ],
+  "hidden": []
 }

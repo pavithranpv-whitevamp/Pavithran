@@ -1,0 +1,30 @@
+{
+  "title": "Flyer Works",
+  "category": "Graphic Design",
+  "categories": [
+    "Graphic Design"
+  ],
+  "date": "2026-12-19",
+  "show_on_home": true,
+  "cover": "/images/a5-grand-opening-invitation-20261219172447-t7qu.jpg",
+  "description": "",
+  "software": [
+    "Adobe Photoshop",
+    "Adobe Illustrator"
+  ],
+  "youtube": [],
+  "images": [
+    "/images/a5-grand-opening-invitation-20261219172447-t7qu.jpg",
+    "/images/clay-pot-cooking-flyer-a4-20261219172449-yfgt.jpg",
+    "/images/clay-pot-cooking-flyer-back-a4-20261219172451-uf76.jpg",
+    "/images/grand-opening-a4-front-20261219172452-xay4.jpg",
+    "/images/grand-opening-a4-back-20261219172454-09cr.jpg",
+    "/images/kaai-kinnam-flyer-a4-front-20261219172455-cbe7.jpg",
+    "/images/kaai-kinnam-flyer-a4-back-20261219172457-out2.jpg",
+    "/images/sweets-menu-udhayasri-new-20261219172459-jcgb.jpg",
+    "/images/sweets-menu-udhayasri-new-back-20261219172500-lqkk.jpg",
+    "/images/sweets-menu-udhayasri-sweets-20261219172501-zigx.jpg",
+    "/images/dream-connect-expo-2026-a5-20261219172503-jszp.jpg"
+  ],
+  "hidden": []
+}

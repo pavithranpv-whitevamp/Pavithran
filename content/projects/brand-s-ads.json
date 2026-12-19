@@ -5,17 +5,20 @@
     "Video Editing",
     "Motion Graphics"
   ],
-  "software": [
-    "Adobe After Effects"
-  ],
   "date": "2026-11-04",
   "show_on_home": true,
   "cover": "/images/brand-s-ads-cover.jpg",
   "description": "",
+  "software": [
+    "Adobe After Effects"
+  ],
   "youtube": [
     "https://youtube.com/shorts/crXeFhV8UIg?feature=share",
     "https://youtube.com/shorts/G5yfdaVANpg?feature=share",
-    "https://youtube.com/shorts/RM_FNPZUAJI?feature=share"
+    "https://youtube.com/shorts/RM_FNPZUAJI?feature=share",
+    "https://youtube.com/shorts/tOCjlOqA3I0?feature=share",
+    "https://youtube.com/shorts/4TjvPZOQ8Fc?feature=share"
   ],
-  "images": []
+  "images": [],
+  "hidden": []
 }

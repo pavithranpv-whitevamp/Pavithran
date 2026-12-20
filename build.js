@@ -35,6 +35,46 @@ const youtubeId = (url) => {
   return m ? m[1] : '';
 };
 
+// Width / height of a picture in images/ (0 if it can't be read), so frames can match the artwork.
+const ratioCache = new Map();
+function ratioOf(src) {
+  if (ratioCache.has(src)) return ratioCache.get(src);
+  let r = 0;
+  try {
+    const b = fs.readFileSync(path.join(ROOT, src));
+    if (b.readUInt32BE(0) === 0x89504e47) r = b.readUInt32BE(16) / b.readUInt32BE(20); // PNG
+    else if (b.toString('latin1', 0, 3) === 'GIF') r = b.readUInt16LE(6) / b.readUInt16LE(8);
+    else if (b.toString('latin1', 8, 12) === 'WEBP') {
+      const t = b.toString('latin1', 12, 16);
+      if (t === 'VP8X') r = (b.readUIntLE(24, 3) + 1) / (b.readUIntLE(27, 3) + 1);
+      else if (t === 'VP8 ') r = (b.readUInt16LE(26) & 0x3fff) / (b.readUInt16LE(28) & 0x3fff);
+      else if (t === 'VP8L') { const n = b.readUInt32LE(21); r = ((n & 0x3fff) + 1) / (((n >> 14) & 0x3fff) + 1); }
+    } else if (b.readUInt16BE(0) === 0xffd8) { // JPEG: walk to the size marker, minding photos stored sideways
+      let turned = false;
+      for (let i = 2; i + 9 < b.length;) {
+        if (b[i] !== 0xff) { i++; continue; }
+        const m = b[i + 1];
+        if (m === 0xff) { i++; continue; }
+        const len = b.readUInt16BE(i + 2);
+        if (m === 0xe1 && b.toString('latin1', i + 4, i + 8) === 'Exif') {
+          const t = i + 10, le = b.toString('latin1', t, t + 2) === 'II';
+          const u16 = (o) => (le ? b.readUInt16LE(o) : b.readUInt16BE(o)), u32 = (o) => (le ? b.readUInt32LE(o) : b.readUInt32BE(o));
+          const d = t + u32(t + 4);
+          for (let k = 0; k < u16(d); k++) if (u16(d + 2 + k * 12) === 0x0112) turned = u16(d + 10 + k * 12) >= 5;
+        }
+        if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) {
+          const h = b.readUInt16BE(i + 5), w = b.readUInt16BE(i + 7);
+          r = turned ? h / w : w / h; break;
+        }
+        i += 2 + len;
+      }
+    }
+  } catch (e) { r = 0; }
+  if (!Number.isFinite(r)) r = 0;
+  ratioCache.set(src, r);
+  return r;
+}
+
 const paragraphs = (text) => String(text || '').split(/\n\s*\n/)
   .map((p) => p.trim()).filter(Boolean)
   .map((p) => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('\n');
@@ -78,8 +118,13 @@ const projects = (fs.existsSync(PROJECTS) ? fs.readdirSync(PROJECTS) : [])
     const redesign = d.redesign === true;
     const before = redesign && images.includes(imgPath(d.before)) ? imgPath(d.before) : '';
     const own = images.filter((src) => src !== before);
+    // PDFs: each gets its own viewer page. [{file: "/pdfs/a.pdf", title, thumb: "/images/a.jpg", pages}]
+    const pdfs = (Array.isArray(d.pdfs) ? d.pdfs : [])
+      .map((x) => (typeof x === 'string' ? { file: x } : x || {}))
+      .map((x) => ({ file: '/' + String(x.file || '').trim().replace(/^\/+/, ''), title: String(x.title || '').trim(), thumb: imgPath(x.thumb), pages: Math.max(0, parseInt(x.pages, 10) || 0) }))
+      .filter((x) => /^\/pdfs\/[A-Za-z0-9._-]+\.pdf$/i.test(x.file));
     const pickedCover = hidden.has(imgPath(d.cover)) ? '' : imgPath(d.cover);
-    const cover = (pickedCover && pickedCover !== before ? pickedCover : '') || own[0] || (yts[0] ? `https://i.ytimg.com/vi/${yts[0]}/hqdefault.jpg` : '') || before;
+    const cover = (pickedCover && pickedCover !== before ? pickedCover : '') || own[0] || (yts[0] ? `https://i.ytimg.com/vi/${yts[0]}/hqdefault.jpg` : '') || (pdfs.find((x) => x.thumb) || {}).thumb || before;
     return {
       slug: slugify(f),
       title: String(d.title || slugify(f).replace(/-/g, ' ')).trim(),
@@ -97,12 +142,12 @@ const projects = (fs.existsSync(PROJECTS) ? fs.readdirSync(PROJECTS) : [])
       software: (Array.isArray(d.software) ? d.software : [d.software])
         .map((x) => String(x || '').trim()).filter(Boolean)
         .filter((x, i, a) => a.findIndex((y) => y.toLowerCase() === x.toLowerCase()) === i),
-      cover, images: own, yts, vids,
+      cover, images: own, yts, vids, pdfs,
       redesign, before,
       seenAt: redesign ? String(d.seen_at || '').trim() : '',
       changes: redesign ? String(d.changes || '').split(/\n/).map((x) => x.replace(/^\s*[-•*\d.)]+\s*/, '').trim()).filter(Boolean) : [],
       // every upload switched off: nothing to show, so the project is left off the site
-      everythingOff: !own.length && !vids.length && !before && hiddenRaw.length > 0,
+      everythingOff: !own.length && !vids.length && !pdfs.length && !before && hiddenRaw.length > 0,
       // every single piece of work in this project, videos first
       pieces: [
         ...vids.map((v) => ({ kind: 'video', id: v.id, short: v.short })),
@@ -124,7 +169,7 @@ const thumbImg = (pc, alt, extra = '') => pc.kind === 'video'
   : `<img src="${esc(pc.src)}" alt="${esc(alt)}" loading="lazy" decoding="async"${extra}>`;
 const counts = (p) => {
   const v = p.pieces.filter((x) => x.kind === 'video').length, i = p.pieces.length - v;
-  return [v ? plural(v, 'video', 'videos') : '', i ? plural(i, 'design', 'designs') : ''].filter(Boolean).join(' · ');
+  return [v ? plural(v, 'video', 'videos') : '', i ? plural(i, 'design', 'designs') : '', p.pdfs.length ? plural(p.pdfs.length, 'PDF', 'PDFs') : ''].filter(Boolean).join(' · ');
 };
 
 // One playable/viewable tile. Opens in the on-page player (main.js); without JavaScript it is a normal link.
@@ -151,14 +196,23 @@ const mixPieces = (list, max = Infinity) => {
 // Little icons for the counts under each card (a stats row, like on Behance)
 const ICON_IMG = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="5.5" cy="6.5" r="1.3" fill="currentColor"/><path d="M2.5 12l3.5-3.5 2.5 2.5 2-2 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 const ICON_VID = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 5.6v4.8L10.4 8z" fill="currentColor"/></svg>';
+const ICON_PDF = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.8h5.2L12.8 5.4v8.8H4z M9 1.8v3.8h3.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 const statIcons = (p) => {
   const v = p.pieces.filter((x) => x.kind === 'video').length, i = p.pieces.length - v;
-  return [i ? `<span title="${plural(i, 'design', 'designs')}">${ICON_IMG}${i}</span>` : '', v ? `<span title="${plural(v, 'video', 'videos')}">${ICON_VID}${v}</span>` : ''].join('');
+  return [i ? `<span title="${plural(i, 'design', 'designs')}">${ICON_IMG}${i}</span>` : '', v ? `<span title="${plural(v, 'video', 'videos')}">${ICON_VID}${v}</span>` : '', p.pdfs.length ? `<span title="${plural(p.pdfs.length, 'PDF', 'PDFs')}">${ICON_PDF}${p.pdfs.length}</span>` : ''].join('');
+};
+
+// Every card has the same 4:5 frame. Artwork of another shape is shown whole, on a soft blurred copy of itself.
+const CARD_RATIO = 4 / 5;
+const cardImg = (p) => {
+  const r = ratioOf(p.cover);
+  const fits = p.redesign || (r && Math.abs(r / CARD_RATIO - 1) < 0.03);
+  return `${fits ? '' : `<img class="card-blur" src="${esc(p.cover)}" alt="" aria-hidden="true" loading="lazy" decoding="async">`}<img class="card-img${fits ? '' : ' card-img--whole'}" src="${esc(p.cover)}" alt="${esc(p.title)}" loading="lazy" decoding="async">`;
 };
 
 const card = (p) => `<a class="card${p.redesign ? ' card--rd' : ''} reveal" href="/work/${p.slug}/" data-cats="${p.categories.map(catSlug).join(' ')}" data-sw="${p.software.map(swSlug).join(' ')}"${p.category ? ` data-main="${esc(p.category)}"` : ''}>
 	<div class="card-media">
-		${p.cover ? `<img class="card-img" src="${esc(p.cover)}" alt="${esc(p.title)}" loading="lazy" decoding="async">` : `<span class="card-ph" aria-hidden="true">${esc(p.title.charAt(0))}</span>`}
+		${p.cover ? cardImg(p) : `<span class="card-ph" aria-hidden="true">${esc(p.title.charAt(0))}</span>`}
 		${p.redesign && p.before ? `<img class="card-before" src="${esc(p.before)}" alt="" loading="lazy" decoding="async"><span class="card-split" aria-hidden="true"><i>Before</i><i>After</i></span>` : ''}
 		${p.redesign ? '<span class="card-badge">Redesign</span>' : ''}
 		<span class="card-hover" aria-hidden="true"><span class="card-view">${p.redesign ? 'See the redesign' : 'View project'} &rarr;</span></span>
@@ -219,13 +273,13 @@ const dock = swAll.length
 				<span class="sw-dock-lbl">Made in</span>
 ${swAll.map((s) => {
     const k = swSlug(s), m = SW_META[k] || { code: s.replace(/^adobe\s+/i, '').slice(0, 2), color: '#F2AB01' };
-    const n = work.filter((p) => p.software.some((x) => swSlug(x) === k)).reduce((a, p) => a + p.pieces.length, 0);
+    const n = work.filter((p) => p.software.some((x) => swSlug(x) === k)).length;
     const ic = SOFTWARE_ICONS[s.toLowerCase()];
     return `				<button type="button" class="sw-app" data-sw-filter="${k}" data-sw-name="${esc(s.replace(/^adobe\s+/i, ''))}" data-n="${n}" aria-pressed="false" style="--app:${m.color}">
 					<span class="sw-app-ic">${ic ? `<img src="${ic}" alt="" width="56" height="56">` : `<b>${esc(m.code)}</b>`}</span>
 					<span class="sw-app-tip">${esc(s)} <i>${n}</i></span>
 					<span class="sw-app-dot" aria-hidden="true"></span>
-					<span class="screen-reader-text">${esc(s)}, ${n} pieces</span>
+					<span class="screen-reader-text">${esc(s)}, ${plural(n, 'project', 'projects')}</span>
 				</button>`;
   }).join('\n')}
 			</div>
@@ -265,8 +319,18 @@ function projectBody(p, i) {
   ].filter(Boolean).join('\n\t\t\t');
   // On a redesign page the first "after" image is already in the comparison, so the gallery shows the rest
   const shots = p.redesign && p.before ? p.images.slice(1) : p.images;
+  // All frames in a project share one shape (the middle one of its pictures), so rows line up; the picture is shown whole.
+  const ratios = shots.map(ratioOf).filter(Boolean).sort((a, b) => a - b);
+  const frame = ratios.length ? Math.max(0.5, Math.min(2, ratios[Math.floor(ratios.length / 2)])) : 1;
+  const cols = shots.length === 1 ? 1 : frame > 1.2 || shots.length === 2 || shots.length === 4 ? 2 : 3;
   const gallery = shots.length
-    ? `<div class="gallery">\n${shots.map((src, n) => `				<figure><img src="${esc(src)}" alt="${esc(p.title)} — image ${n + 1}" loading="${n < 2 ? 'eager' : 'lazy'}"></figure>`).join('\n')}\n			</div>`
+    ? `<div class="gallery gallery--${cols}${frame > 1.2 ? ' gallery--wide' : ''}" style="--frame:${frame.toFixed(4)}">\n${shots.map((src, n) => `				<figure><img src="${esc(src)}" alt="${esc(p.title)} — image ${n + 1}" loading="${n < 2 ? 'eager' : 'lazy'}"></figure>`).join('\n')}\n			</div>`
+    : '';
+  const pdfs = p.pdfs.length
+    ? `<div class="pdf-list">${p.pdfs.map((x, n) => `<a class="pdf-card" href="/work/${p.slug}/pdf-${n + 1}/">
+				<span class="pdf-thumb">${x.thumb ? `<img src="${esc(x.thumb)}" alt="" loading="lazy" decoding="async">` : '<b>PDF</b>'}</span>
+				<span class="pdf-txt"><b>${esc(x.title || p.title)}</b><small>PDF${x.pages ? ` · ${plural(x.pages, 'page', 'pages')}` : ''}</small><span class="pdf-open">Open PDF &rarr;</span></span>
+			</a>`).join('\n')}</div>`
     : '';
   const crumb = p.redesign
     ? `<a href="/portfolio/#redesigns">Unsolicited Redesigns</a>`
@@ -304,6 +368,7 @@ function projectBody(p, i) {
 		${rdCase}
 		<div class="entry pj-canvas">
 			${video}
+			${pdfs}
 			${gallery}
 		</div>
 		<div class="pj-info">
@@ -337,6 +402,8 @@ ${more.map(card).join('\n')}
 fs.rmSync(OUT, { recursive: true, force: true });
 copyDir(SRC, OUT);
 fs.rmSync(path.join(OUT, '_project.html'));
+fs.rmSync(path.join(OUT, '_pdf.html'));
+if (fs.existsSync(path.join(ROOT, 'pdfs'))) copyDir(path.join(ROOT, 'pdfs'), path.join(OUT, 'pdfs'));
 copyDir(path.join(ROOT, 'images'), path.join(OUT, 'images'));
 
 const fill = (file, map) => {
@@ -377,7 +444,6 @@ fill('portfolio/index.html', {
   '<!--N_RD-->': String(redesigns.length),
   '<!--WORK_FILTERS-->': filterBar(work, 'work', 'Filter projects by category') + dock,
   '<!--WORK_CARDS-->': work.length ? work.map(card).join('\n') : empty,
-  '<!--ALL_PIECES-->': mixPieces(work).map((x) => piece(x.p, x.pc, x.n)).join('\n'),
   '<!--RD_FILTERS-->': filterBar(redesigns, 'rd', 'Filter redesigns by category'),
   '<!--RD_CARDS-->': redesigns.length ? redesigns.map(card).join('\n') : emptyRd,
 });
@@ -393,9 +459,9 @@ try {
 const initials = (n) => String(n).trim().split(/\s+/).slice(0, 2).map((w) => w.charAt(0).toUpperCase()).join('');
 const tmSection = (eyebrow) => !testimonials.length ? '' : `<section class="tm" aria-labelledby="tm-h">
 	<div class="wrap">
-		<div class="section-head"><div><span class="eyebrow">${eyebrow}</span><h2 id="tm-h">What People <em>Say</em></h2></div></div>
-		<div class="tm-grid">
-${testimonials.map((t) => `			<figure class="tm-card reveal">
+		<div class="section-head"><div><span class="eyebrow">${eyebrow}</span><h2 id="tm-h">What People <em>Say</em></h2></div>${testimonials.length > 1 ? '<div class="tm-nav" hidden><button type="button" class="tm-prev" aria-label="Previous testimonial">&larr;</button><button type="button" class="tm-next" aria-label="Next testimonial">&rarr;</button></div>' : ''}</div>
+		<div class="tm-grid" tabindex="0" role="group" aria-label="Testimonials, scroll sideways for more">
+${testimonials.map((t) => `			<figure class="tm-card">
 				<blockquote>${paragraphs(t.quote)}</blockquote>
 				<figcaption class="tm-who">
 					<span class="tm-av" aria-hidden="true">${esc(initials(t.name))}</span>
@@ -411,12 +477,19 @@ fill('about-me/index.html', { '<!--TESTIMONIALS-->': tmSection('Testimonials') }
 if (testimonials.length) fill('index.html', { '04 &mdash; My software': '05 &mdash; My software' });
 
 const tpl = fs.readFileSync(path.join(SRC, '_project.html'), 'utf8');
+const pdfTpl = fs.readFileSync(path.join(SRC, '_pdf.html'), 'utf8');
 projects.forEach((p, i) => {
   const desc = (p.description.replace(/\s+/g, ' ').trim().slice(0, 155)) || `${p.title}${p.category ? ` — ${p.category.toLowerCase()} work` : ''} by Pavithran, Graphic Designer & Motion Graphics Video Editor in Tirupur, Tamil Nadu.`;
   const html = tpl.split('{{TITLE}}').join(esc(p.title)).split('{{DESC}}').join(esc(desc)).split('{{PROJECT}}').join(projectBody(p, i));
   const dir = path.join(OUT, 'work', p.slug);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'index.html'), html);
+  // The separate PDF viewer: one page per PDF, at /work/<project>/pdf-1/
+  p.pdfs.forEach((x, n) => {
+    const d = path.join(dir, `pdf-${n + 1}`);
+    fs.mkdirSync(d, { recursive: true });
+    fs.writeFileSync(path.join(d, 'index.html'), pdfTpl.split('{{TITLE}}').join(esc(x.title || p.title)).split('{{FILE}}').join(esc(x.file)).split('{{BACK}}').join(`/work/${p.slug}/`));
+  });
 });
 
 // ---------- SEO: canonical links, share previews, structured data, sitemap ----------
@@ -512,9 +585,9 @@ fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallo
 
 // ---------- report ----------
 const missing = [];
-for (const p of projects) for (const src of [p.cover, ...p.images]) {
+for (const p of projects) for (const src of [p.cover, ...p.images, ...p.pdfs.flatMap((x) => [x.file, x.thumb])]) {
   if (src && src.startsWith('/') && !fs.existsSync(path.join(OUT, src))) missing.push(`${p.slug}: ${src}`);
 }
 console.log(`Built ${projects.length} project(s): ${projects.map((p) => p.slug).join(', ') || 'none'}`);
 for (const m of problems) console.warn('WARNING ' + m);
-for (const m of missing) console.warn('WARNING missing image ' + m);
+for (const m of missing) console.warn('WARNING missing file ' + m);

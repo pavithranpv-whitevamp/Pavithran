@@ -55,7 +55,10 @@
 				running = false;
 			}
 		};
+		// a video takes over the mouse, so hide the follower instead of leaving it stuck on top
+		var onVideo = function (e) { return e.target && e.target.tagName === 'IFRAME'; };
 		document.addEventListener('mousemove', function (e) {
+			if (onVideo(e)) { root.classList.remove('cursor-on'); return; }
 			x = e.clientX;
 			y = e.clientY;
 			dot.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
@@ -65,6 +68,7 @@
 		}, { passive: true });
 		root.addEventListener('mouseleave', function () { root.classList.remove('cursor-on'); });
 		document.addEventListener('mouseover', function (e) {
+			if (onVideo(e)) { root.classList.remove('cursor-on'); }
 			var t = e.target;
 			var onLink = !!(t && t.closest && t.closest('a, button, [role="button"], input, textarea, select, label, summary, .card'));
 			root.classList.toggle('cursor-link', onLink);
@@ -164,7 +168,7 @@
 			var cats = (c.getAttribute('data-cats') || '').split(' ');
 			var sws = (c.getAttribute('data-sw') || '').split(' ');
 			c.hidden = !((cur.cat === 'all' || cats.indexOf(cur.cat) !== -1) && (!cur.sw || sws.indexOf(cur.sw) !== -1));
-			if (!c.hidden) { c.classList.add('is-in'); if (c.classList.contains('piece')) shown++; }
+			if (!c.hidden) { c.classList.add('is-in'); shown++; }
 			// The tag shows the category you're looking at; "All" shows the main one.
 			var tag = c.querySelector('.card-cat');
 			if (tag) { tag.textContent = cur.cat === 'all' ? (c.getAttribute('data-main') || tag.textContent) : cur.label; }
@@ -173,7 +177,7 @@
 			var active = cur.sw && document.querySelector('[data-sw-filter="' + cur.sw + '"]');
 			swStatus.parentNode.classList.toggle('is-on', !!active);
 			swStatus.textContent = active
-				? (shown ? shown + (shown === 1 ? ' piece' : ' pieces') + ' made in ' + active.getAttribute('data-sw-name') : 'Nothing made in ' + active.getAttribute('data-sw-name') + ' here yet') + ' — tap again to close'
+				? (shown ? shown + (shown === 1 ? ' project' : ' projects') + ' made in ' + active.getAttribute('data-sw-name') : 'Nothing made in ' + active.getAttribute('data-sw-name') + ' here yet') + ' — tap again to close'
 				: 'Tap an app to see the work made in it';
 		}
 	};
@@ -255,6 +259,7 @@
 			f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
 			f.allowFullscreen = true;
 			a.appendChild(f);
+			a.classList.add('is-playing'); // hides the play button so it doesn't sit on top of the video
 			a.removeAttribute('href');
 		}, { once: true });
 	});
@@ -322,6 +327,38 @@
 			if (e.key === 'ArrowRight') { play(plCur + 1); }
 		});
 	}
+
+	// Testimonials: a row that scrolls by itself, with arrows and swipe. It stops for good once someone
+	// takes over, waits while they read (mouse or keyboard on it), and stays still for reduced motion.
+	document.querySelectorAll('.tm').forEach(function (sec) {
+		var row = sec.querySelector('.tm-grid'), nav = sec.querySelector('.tm-nav');
+		if (!row || !nav) { return; }
+		var hold = false, inView = false, timer = null;
+		var overflow = function () { return row.scrollWidth - row.clientWidth > 4; };
+		var go = function (d) {
+			var cards = row.children, max = row.scrollWidth - row.clientWidth;
+			var w = cards[1].offsetLeft - cards[0].offsetLeft;
+			var x = row.scrollLeft, to = (Math.round(x / w) + d) * w;
+			if (d > 0 && x >= max - 4) { to = 0; } else if (d < 0 && x <= 4) { to = max; }
+			row.scrollTo({ left: Math.max(0, Math.min(max, to)), behavior: calm ? 'auto' : 'smooth' });
+		};
+		var stop = function () { if (timer) { clearInterval(timer); timer = null; } };
+		var fit = function () { nav.hidden = !overflow(); };
+		fit(); window.addEventListener('resize', fit);
+		nav.querySelector('.tm-prev').addEventListener('click', function () { stop(); go(-1); });
+		nav.querySelector('.tm-next').addEventListener('click', function () { stop(); go(1); });
+		['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(function (t) {
+			row.addEventListener(t, function (e) { if (t !== 'wheel' || Math.abs(e.deltaX) > Math.abs(e.deltaY)) { stop(); } }, { passive: true });
+		});
+		sec.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { hold = true; } });
+		sec.addEventListener('pointerleave', function () { hold = false; });
+		sec.addEventListener('focusin', function () { hold = true; });
+		sec.addEventListener('focusout', function () { hold = false; });
+		if (!calm && 'IntersectionObserver' in window) {
+			new IntersectionObserver(function (es) { inView = es[es.length - 1].isIntersecting; }, { threshold: 0.4 }).observe(row);
+			timer = setInterval(function () { if (inView && !hold && !document.hidden && overflow()) { go(1); } }, 5000);
+		}
+	});
 
 	// Before / After slider on redesign pages
 	document.querySelectorAll('.rd-compare').forEach(function (box) {

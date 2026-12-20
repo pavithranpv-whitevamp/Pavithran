@@ -14,6 +14,9 @@ const SESSION_DAYS = 30;
 const PROJECTS_DIR = 'content/projects';
 const IMAGES_DIR = 'images';
 const MAX_IMAGE_BYTES = 12 * 1024 * 1024;
+const PDFS_DIR = 'pdfs';
+const MAX_PDF_BYTES = 10 * 1024 * 1024;
+const PDF_PATH_RE = /^\/pdfs\/[A-Za-z0-9._-]+\.pdf$/i;
 const IMAGE_TYPES = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif' };
 
 // ---------- small helpers ----------
@@ -148,6 +151,13 @@ const clean = (s, max) => String(s == null ? '' : s).replace(/\r\n?/g, '\n').tri
 function normaliseProject(input) {
   const images = (Array.isArray(input.images) ? input.images : []).map((p) => String(p || '').trim()).filter((p) => IMAGE_PATH_RE.test(p)).slice(0, 200);
   const youtube = (Array.isArray(input.youtube) ? input.youtube : [input.youtube]).map((u) => clean(u, 300)).filter((u) => /^https?:\/\/(?:www\.|m\.)?(?:youtube\.com|youtu\.be)\//i.test(u)).slice(0, 50);
+  // PDFs, each with a picture of its first page (made in the admin page)
+  const pdfs = (Array.isArray(input.pdfs) ? input.pdfs : []).map((x) => ({
+    file: String((x && x.file) || '').trim(),
+    title: clean(x && x.title, 120),
+    thumb: IMAGE_PATH_RE.test(String((x && x.thumb) || '').trim()) ? String(x.thumb).trim() : '',
+    pages: Math.max(0, Math.min(9999, parseInt(x && x.pages, 10) || 0)),
+  })).filter((x) => PDF_PATH_RE.test(x.file)).slice(0, 20);
   let cover = String(input.cover || '').trim();
   if (!IMAGE_PATH_RE.test(cover)) cover = '';
   const date = /^\d{4}-\d{2}-\d{2}$/.test(String(input.date || '')) ? input.date : new Date().toISOString().slice(0, 10);
@@ -170,6 +180,7 @@ function normaliseProject(input) {
       .filter((x, i, a) => a.findIndex((y) => y.toLowerCase() === x.toLowerCase()) === i).slice(0, 12),
     youtube,
     images,
+    ...(pdfs.length ? { pdfs } : {}),
     hidden,
     // Unsolicited Redesign: "before" is the photo of the original design (one of the images)
     ...(input.redesign === true ? {
@@ -198,6 +209,8 @@ function parseProjectFile(name, text) {
     software: (Array.isArray(d.software) ? d.software : []).map((x) => String(x || '').trim()).filter(Boolean),
     youtube: asList(d.youtube),
     images: asList(d.images).map((p) => (/^https?:/.test(p) ? p : '/' + p.replace(/^\/+/, ''))),
+    pdfs: (Array.isArray(d.pdfs) ? d.pdfs : []).map((x) => (typeof x === 'string' ? { file: x } : x || {}))
+      .map((x) => ({ file: '/' + String(x.file || '').replace(/^\/+/, ''), title: x.title || '', thumb: x.thumb || '', pages: x.pages || 0 })),
     hidden: (Array.isArray(d.hidden) ? d.hidden : []).map((h) => { h = String(h || '').trim(); return /^https?:|^\//.test(h) || !h ? h : '/' + h; }).filter(Boolean),
     redesign: d.redesign === true,
     before: d.redesign === true && d.before ? '/' + String(d.before).replace(/^\/+/, '') : '',
@@ -307,13 +320,16 @@ async function uploadImage(request, env) {
   const body = await request.json().catch(() => null);
   if (!body || typeof body.data !== 'string') return fail(400, 'No image received.');
   const ext = String(body.ext || '').toLowerCase().replace(/^\./, '');
-  if (!IMAGE_TYPES[ext]) return fail(400, 'Only JPG, PNG, WebP or GIF images can be uploaded.');
-  if (body.data.length * 0.75 > MAX_IMAGE_BYTES) return fail(413, 'That image is too large (over 12 MB).');
-  if (!/^[A-Za-z0-9+/]+=*$/.test(body.data)) return fail(400, 'The image data is damaged. Please try again.');
+  const isPdf = ext === 'pdf';
+  if (!isPdf && !IMAGE_TYPES[ext]) return fail(400, 'Only JPG, PNG, WebP or GIF images, or PDF files, can be uploaded.');
+  if (isPdf && !body.data.startsWith('JVBER')) return fail(400, 'That file is not a real PDF.'); // "%PDF" in base64
+  if (isPdf && body.data.length * 0.75 > MAX_PDF_BYTES) return fail(413, 'That PDF is too large (over 10 MB).');
+  if (!isPdf && body.data.length * 0.75 > MAX_IMAGE_BYTES) return fail(413, 'That image is too large (over 12 MB).');
+  if (!isPdf && !/^[A-Za-z0-9+/]+=*$/.test(body.data)) return fail(400, 'The file data is damaged. Please try again.');
   const base = slugify(body.name || 'image').slice(0, 40) || 'image';
   const stamp = new Date().toISOString().replace(/\D/g, '').slice(0, 14);
   const rand = Math.random().toString(36).slice(2, 6);
-  const path = `${IMAGES_DIR}/${base}-${stamp}-${rand}.${ext === 'jpeg' ? 'jpg' : ext}`;
+  const path = `${isPdf ? PDFS_DIR : IMAGES_DIR}/${base}-${stamp}-${rand}.${ext === 'jpeg' ? 'jpg' : ext}`;
   const sha = await gh(env).createBlob(body.data);
   return json({ path: '/' + path, sha });
 }
@@ -323,13 +339,14 @@ async function saveProject(request, env) {
   if (!body || !body.project) return fail(400, 'Nothing to save.');
   const project = normaliseProject(body.project);
   if (!project.title) return fail(400, 'Please give the project a title.');
-  if (!project.images.length && !project.youtube.length) return fail(400, 'Add at least one image or YouTube link.');
+  const pdfFiles = (project.pdfs || []).flatMap((x) => [x.file, x.thumb]);
+  if (!project.images.length && !project.youtube.length && !pdfFiles.length) return fail(400, 'Add at least one image, PDF or YouTube link.');
   if (project.redesign && !project.before) return fail(400, 'For a redesign, mark the photo of the original design as "Before".');
   if (project.redesign && project.images.length < 2) return fail(400, 'A redesign needs two photos: the original (Before) and your redesign (After).');
 
   // New images uploaded in this session: [{path: "/images/x.jpg", sha}]
   const uploads = (Array.isArray(body.uploads) ? body.uploads : [])
-    .filter((u) => u && IMAGE_PATH_RE.test(u.path) && /^[0-9a-f]{40}$/.test(u.sha) && project.images.concat(project.cover).includes(u.path));
+    .filter((u) => u && (IMAGE_PATH_RE.test(u.path) || PDF_PATH_RE.test(u.path)) && /^[0-9a-f]{40}$/.test(u.sha) && project.images.concat(project.cover, pdfFiles).includes(u.path));
 
   const api = gh(env);
   const existing = (await api.listProjects()).map((f) => f.name.replace(/\.json$/, ''));

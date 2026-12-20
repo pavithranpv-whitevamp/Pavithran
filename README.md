@@ -52,10 +52,12 @@ Cloudflare's free KV plan allows 1 GB of storage in total and about 1,000 saves 
 ## Portfolio showcase and testimonials
 
 - **Work wall:** every YouTube video and design in your projects becomes a tile on the Home page
-  (a mix of the newest, from projects with "Show on the Home page" on) and on the Portfolio page
-  ("Every piece"). Tapping a tile plays it right there; arrows go to the next piece. YouTube Shorts
+  (a mix of the newest, from projects with "Show on the Home page" on). Tapping a tile plays it right there; arrows go to the next piece. YouTube Shorts
   links (`youtube.com/shorts/…`) are shown vertical, other links wide. Nothing to set up — it's
   built from your projects automatically.
+- **PDFs:** in the admin page, **PDFs → Add a PDF** (up to 10 MB each). Each one gets a card on the project
+  page that opens a separate viewer with page buttons, zoom and download. Files are saved in `pdfs/`;
+  the viewer is `src/_pdf.html`, `src/assets/js/pdf-viewer.js` and the pdf.js library in `src/assets/pdfjs/`.
 - **Testimonials:** admin page → **Testimonials**. Send colleagues the link
   **https://pavithran.pages.dev/recommend/** (there's a WhatsApp button for it). What they write
   is saved on the site (in the VAULT storage, by `functions/api/recommend.js`) and shows up in
@@ -95,6 +97,7 @@ never shown in the work wall or counted as your own work.
 |---|---|
 | `content/projects/` | One file per project — the dashboard writes these |
 | `images/` | Every picture on the site — the dashboard uploads here |
+| `pdfs/` | PDF files — the admin page uploads here |
 | `src/` | Page templates: Home, Portfolio, About Me, Contact, thank-you and 404 pages |
 | `src/_project.html` | The layout every project page uses |
 | `src/assets/css/style.css` | Colours, fonts and layout (brand colours at the top) |

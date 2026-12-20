@@ -282,6 +282,9 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 .vid-sw .up-state { font-size: .62rem; }
 .vid-thumb { width: 72px; aspect-ratio: 16 / 9; border-radius: 8px; background: var(--mist) center / cover no-repeat; display: grid; place-items: center; color: var(--muted); font-size: .7rem; text-align: center; }
 .vid .rm { width: 48px; min-height: 50px; border-radius: 12px; border: 0; background: var(--paper); color: var(--danger); font: 700 1.05rem/1 var(--display); cursor: pointer; }
+.vid--pdf { grid-template-columns: 56px 1fr 48px; }
+.vid--pdf .vid-thumb { width: 56px; aspect-ratio: 4 / 5; background-size: contain; }
+.vid--pdf .up-state { display: block; margin-top: 4px; }
 .vid.is-bad .in { border-color: var(--danger); }
 
 /* Toggle */
@@ -541,6 +544,17 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 			</section>
 
 			<section class="sec">
+				<h3>PDFs</h3>
+				<p class="help">For brochures, catalogues and other multi-page work. Each one opens in its own viewer on your website. Up to 10 MB each.</p>
+				<div class="vids" id="pdfs"></div>
+				<label class="drop" id="pdf-drop" style="margin-top:12px">
+					<input type="file" id="f-pdfs" accept="application/pdf,.pdf" multiple>
+					<span>Add a PDF</span>
+					<small>A picture of the first page is made for you.</small>
+				</label>
+			</section>
+
+			<section class="sec">
 				<h3>YouTube videos</h3>
 				<p class="help">Paste a link from YouTube's Share &rarr; Copy link. Each video plays on the project page. It must be Public or Unlisted. Switch a video off to hide it without removing it.</p>
 				<div class="vids" id="vids"></div>
@@ -659,7 +673,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 	var DEFAULT_CATS = ['Graphic Design', 'Social Media Posters', 'Branding', 'Motion Graphics', 'Video Editing'];
 	var NEW_CAT = '__new__';
 	var $ = function (id) { return document.getElementById(id); };
-	var state = { projects: [], editing: null, items: [], beforeKey: null, coverKey: null, extraCover: '', coverFile: null, also: [], dirty: false, busy: false };
+	var state = { projects: [], editing: null, items: [], pdfs: [], beforeKey: null, coverKey: null, extraCover: '', coverFile: null, also: [], dirty: false, busy: false };
 	var keySeq = 0;
 
 	// ---------- helpers ----------
@@ -768,7 +782,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 		if (p.cover) return p.cover;
 		if (p.images && p.images[0]) return p.images[0];
 		var id = ytId(p.youtube && p.youtube[0]);
-		return id ? 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg' : '';
+		return id ? 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg' : (p.pdfs && p.pdfs[0] && p.pdfs[0].thumb) || '';
 	}
 	function allCategories() {
 		var cats = DEFAULT_CATS.slice();
@@ -805,6 +819,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 			var counts = document.createElement('span'); counts.className = 'tile-counts';
 			if (p.images.length) { var a = document.createElement('span'); a.textContent = plural(p.images.length, 'photo', 'photos'); counts.appendChild(a); }
 			if (p.youtube.length) { var v = document.createElement('span'); v.textContent = plural(p.youtube.length, 'video', 'videos'); counts.appendChild(v); }
+			if (p.pdfs && p.pdfs.length) { var pd = document.createElement('span'); pd.textContent = plural(p.pdfs.length, 'PDF', 'PDFs'); counts.appendChild(pd); }
 			if (p.hidden && p.hidden.length) { var hd = document.createElement('span'); hd.textContent = p.hidden.length + ' hidden'; counts.appendChild(hd); }
 			media.appendChild(counts);
 			if (p.redesign) { var rb = document.createElement('span'); rb.className = 'tile-rd'; rb.textContent = 'Redesign'; media.appendChild(rb); }
@@ -882,7 +897,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 
 	// ---------- editor ----------
 	function openEditor(p) {
-		state.editing = p; state.items = []; state.beforeKey = null; state.coverKey = null; state.extraCover = ''; state.coverFile = null;
+		state.editing = p; state.items = []; state.pdfs = p && p.pdfs ? p.pdfs.map(function (x) { return { file: x.file, title: x.title, thumb: x.thumb, pages: x.pages, preview: x.thumb }; }) : []; state.beforeKey = null; state.coverKey = null; state.extraCover = ''; state.coverFile = null;
 		var cats = p ? (p.categories && p.categories.length ? p.categories : (p.category ? [p.category] : [])) : [];
 		state.also = cats.slice(1);
 		msg($('edit-error'));
@@ -910,7 +925,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 			});
 			if (p.cover && !state.coverKey) state.extraCover = p.cover;
 		}
-		renderTrack();
+		renderTrack(); renderPdfs();
 		$('vids').innerHTML = '';
 		(p && p.youtube.length ? p.youtube : ['']).forEach(function (l) { addVid(l, !!(p && (p.hidden || []).indexOf(l) !== -1)); });
 		renderCover();
@@ -940,6 +955,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 			head = state.coverKey ? 'Photo ' + (ci + 1) + ' from your photos' : 'First photo (automatic)';
 			hint = state.coverKey ? 'Chosen with ★ below.' : 'Upload a separate cover to use a different picture.';
 		} else if ((src = firstVideoThumb())) { head = 'YouTube thumbnail (automatic)'; hint = 'Upload a cover to use your own picture instead.'; }
+		else if (state.pdfs[0] && (src = state.pdfs[0].preview)) { head = 'First page of the PDF (automatic)'; hint = 'Upload a cover to use your own picture instead.'; }
 		else { head = 'No cover yet'; hint = 'Upload a cover, or add photos below.'; }
 		var box = $('cover-prev');
 		box.style.backgroundImage = src ? 'url("' + src.replace(/"/g, '%22') + '")' : '';
@@ -1086,6 +1102,62 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 	['dragleave', 'drop'].forEach(function (ev) { $('drop').addEventListener(ev, function (e) { e.preventDefault(); this.classList.remove('is-over'); }); });
 	$('drop').addEventListener('drop', function (e) { addFiles(e.dataTransfer && e.dataTransfer.files); });
 
+	// ---------- PDFs ----------
+	function renderPdfs() {
+		var box = $('pdfs'); box.innerHTML = '';
+		state.pdfs.forEach(function (it, i) {
+			var row = document.createElement('div'); row.className = 'vid vid--pdf';
+			var th = document.createElement('span'); th.className = 'vid-thumb';
+			if (it.preview) th.style.backgroundImage = 'url("' + it.preview.replace(/"/g, '%22') + '")'; else th.textContent = 'PDF';
+			var mid = document.createElement('div');
+			var inp = document.createElement('input'); inp.className = 'in'; inp.type = 'text'; inp.maxLength = 120; inp.placeholder = 'Name of this PDF'; inp.value = it.title || '';
+			inp.setAttribute('aria-label', 'Name of PDF ' + (i + 1));
+			inp.addEventListener('input', function () { it.title = inp.value; state.dirty = true; });
+			var st = document.createElement('span'); st.className = 'up-state'; st.textContent = it.pages ? plural(it.pages, 'page', 'pages') : '';
+			mid.appendChild(inp); mid.appendChild(st);
+			var rm = document.createElement('button'); rm.type = 'button'; rm.className = 'rm'; rm.textContent = '✕'; rm.setAttribute('aria-label', 'Remove PDF ' + (i + 1));
+			rm.addEventListener('click', function () { state.pdfs.splice(i, 1); state.dirty = true; renderPdfs(); setStatus('Not published yet', 'Press Publish to update your website.', 0); });
+			row.appendChild(th); row.appendChild(mid); row.appendChild(rm); box.appendChild(row);
+		});
+		renderCover();
+	}
+	// Open the PDF here to count its pages and make a picture of page 1.
+	function preparePdf(file) {
+		if (file.size > 10 * 1024 * 1024) return Promise.reject(new Error(file.name + ' is too large. PDFs must be under 10 MB — export it as “Smallest File Size” and try again.'));
+		var lib = '/assets/pdfjs/', out = { blob: file, title: file.name.replace(/\.pdf$/i, '').replace(/[-_]+/g, ' ').trim(), fname: file.name.replace(/\.pdf$/i, '') };
+		return Promise.all([import(lib + 'pdf.min.mjs'), file.arrayBuffer()]).then(function (r) {
+			r[0].GlobalWorkerOptions.workerSrc = lib + 'pdf.worker.min.mjs';
+			return r[0].getDocument({ data: r[1], wasmUrl: lib + 'wasm/', iccUrl: lib + 'iccs/', standardFontDataUrl: lib + 'standard_fonts/' }).promise;
+		}).then(function (doc) { out.pages = doc.numPages; return doc.getPage(1); }).then(function (page) {
+			var v = page.getViewport({ scale: 1 }); v = page.getViewport({ scale: 1200 / Math.max(v.width, v.height) });
+			var c = document.createElement('canvas'); c.width = Math.round(v.width); c.height = Math.round(v.height);
+			return page.render({ canvas: c, canvasContext: c.getContext('2d'), viewport: v }).promise.then(function () {
+				return new Promise(function (res) { c.toBlob(res, 'image/jpeg', 0.86); });
+			});
+		}).then(function (b) {
+			if (b) { out.thumbBlob = b; out.preview = URL.createObjectURL(b); }
+			return out;
+		}, function () { throw new Error(file.name + ' couldn’t be opened. If it has a password, remove it and try again.'); });
+	}
+	function addPdfs(files) {
+		files = Array.prototype.filter.call(files || [], function (f) { return f.type === 'application/pdf' || /\.pdf$/i.test(f.name); });
+		if (!files.length) return;
+		msg($('edit-error'));
+		var added = 0;
+		files.reduce(function (p, file) {
+			return p.then(function () {
+				setStatus('Preparing PDF', file.name, 40);
+				return preparePdf(file).then(function (x) { added++; state.pdfs.push(x); state.dirty = true; renderPdfs(); }).catch(function (err) { fail(err.message); });
+			});
+		}, Promise.resolve()).then(function () {
+			setStatus('Not published yet', added ? plural(added, 'PDF', 'PDFs') + ' added. Press Publish when you’re ready.' : '', 0);
+		});
+	}
+	$('f-pdfs').addEventListener('change', function () { var f = Array.prototype.slice.call(this.files); this.value = ''; addPdfs(f); });
+	['dragenter', 'dragover'].forEach(function (ev) { $('pdf-drop').addEventListener(ev, function (e) { e.preventDefault(); this.classList.add('is-over'); }); });
+	['dragleave', 'drop'].forEach(function (ev) { $('pdf-drop').addEventListener(ev, function (e) { e.preventDefault(); this.classList.remove('is-over'); }); });
+	$('pdf-drop').addEventListener('drop', function (e) { addPdfs(e.dataTransfer && e.dataTransfer.files); });
+
 	// ---------- videos ----------
 	function addVid(value, off) {
 		var row = document.createElement('div'); row.className = 'vid' + (off ? ' is-off' : '');
@@ -1159,7 +1231,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 		return new Promise(function (res, rej) {
 			var fr = new FileReader();
 			fr.onload = function () { res(String(fr.result).split(',')[1] || ''); };
-			fr.onerror = function () { rej(new Error('A photo couldn’t be read.')); };
+			fr.onerror = function () { rej(new Error('A file couldn’t be read.')); };
 			fr.readAsDataURL(blob);
 		});
 	}
@@ -1177,25 +1249,32 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 		var badLink = links.filter(function (l) { return !ytId(l); })[0];
 		if (!title) { fail('Add a project title.'); $('f-title').focus(); return; }
 		if (badLink) { fail('This isn’t a YouTube link: ' + badLink); return; }
-		if (!state.items.length && !links.length) { fail('Add at least one photo or a YouTube link.'); return; }
+		if (!state.items.length && !links.length && !state.pdfs.length) { fail('Add at least one photo, PDF or YouTube link.'); return; }
 		var isRd = $('f-redesign').checked;
 		var beforeItem = isRd ? state.items.filter(function (it) { return it.key === state.beforeKey; })[0] : null;
 		if (isRd && state.items.length < 2) { fail('A redesign needs two photos: the original design (Before) and your redesign (After).'); return; }
 		if (isRd && !beforeItem) { fail('Tap B on the photo of the original design to mark it as Before.'); return; }
-		var anyLive = state.items.some(function (it) { return !it.off; }) || links.length > offLinks.length;
+		var anyLive = state.items.some(function (it) { return !it.off; }) || links.length > offLinks.length || state.pdfs.length > 0;
 		if (!anyLive && !confirm('Every photo and video is switched off, so this project won’t show on your website at all. Publish anyway?')) return;
 
 		var newOnes = state.items.filter(function (it) { return it.kind === 'new' && !it.path; });
 		if (state.coverFile && !state.coverFile.path) newOnes.unshift(state.coverFile);
+		// each new PDF is two uploads: the file itself and the picture of its first page
+		state.pdfs.forEach(function (x) {
+			if (!x.up && x.blob) x.up = [{ kind: 'new', blob: x.blob, ext: 'pdf', name: x.fname }].concat(x.thumbBlob ? [{ kind: 'new', blob: x.thumbBlob, ext: 'jpg', name: x.fname + '-cover' }] : []);
+		});
+		var pdfUps = state.pdfs.reduce(function (a, x) { return a.concat(x.up || []); }, []);
+		newOnes = newOnes.concat(pdfUps.filter(function (u) { return !u.path; }));
 		var uploads = [];
+		pdfUps.forEach(function (u) { if (u.path) uploads.push({ path: u.path, sha: u.sha }); });
 		state.items.concat(state.coverFile ? [state.coverFile] : []).forEach(function (it) { if (it.kind === 'new' && it.path && it.sha) uploads.push({ path: it.path, sha: it.sha }); });
 		var done = 0, steps = newOnes.length + 1;
 		setBusy(true);
-		setStatus(newOnes.length ? 'Uploading photos' : 'Publishing', newOnes.length ? 'Photo 1 of ' + newOnes.length : 'Saving to your website…', 4);
+		setStatus(newOnes.length ? 'Uploading files' : 'Publishing', newOnes.length ? 'File 1 of ' + newOnes.length : 'Saving to your website…', 4);
 
 		newOnes.reduce(function (p, it) {
 			return p.then(function () {
-				setStatus('Uploading photos', 'Photo ' + (done + 1) + ' of ' + newOnes.length, (done + .3) / steps * 100);
+				setStatus('Uploading files', 'File ' + (done + 1) + ' of ' + newOnes.length, (done + .3) / steps * 100);
 				return toBase64(it.blob).then(function (data) {
 					return api('upload', { name: it.name, ext: it.ext, data: data });
 				}).then(function (r) {
@@ -1215,6 +1294,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 					title: title, category: main, categories: [main].concat(also).filter(Boolean),
 					date: $('f-date').value, show_on_home: $('f-home').checked,
 					cover: cover || '', description: $('f-desc').value, software: (state.software || []).slice(), youtube: links, images: images,
+					pdfs: state.pdfs.map(function (x) { return { file: x.up ? x.up[0].path : x.file, title: (x.title || '').trim(), thumb: x.up ? (x.up[1] ? x.up[1].path : '') : x.thumb, pages: x.pages }; }),
 					hidden: state.items.filter(function (it) { return it.off; }).map(function (it) { return it.path; }).concat(offLinks),
 					redesign: isRd, before: beforeItem ? beforeItem.path : '', seen_at: isRd ? $('f-seen').value : '', changes: isRd ? $('f-changes').value : ''
 				}
@@ -1223,12 +1303,12 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 			setStatus('Published', '', 100);
 			state.dirty = false; setBusy(false);
 			var ci = coverIndex(), it = state.items[ci >= 0 ? ci : 0];
-			var cov = (state.coverFile && state.coverFile.preview) || (ci < 0 && state.extraCover) || (it && it.preview) || (ytId(links[0]) ? 'https://i.ytimg.com/vi/' + ytId(links[0]) + '/hqdefault.jpg' : '');
+			var cov = (state.coverFile && state.coverFile.preview) || (ci < 0 && state.extraCover) || (it && it.preview) || (ytId(links[0]) ? 'https://i.ytimg.com/vi/' + ytId(links[0]) + '/hqdefault.jpg' : '') || (state.pdfs[0] && state.pdfs[0].preview) || '';
 			showDone(state.editing ? 'Changes published' : 'Published', 'Your website updates in about a minute. If the page isn’t there yet, wait a moment and refresh.', r.url, cov, title);
 			loadProjects();
 		}).catch(function (err) {
 			setBusy(false); setStatus('Not published', 'Fix the problem above, then press Publish again.', 0);
-			fail(err.message + (done ? ' The photos that already uploaded are kept, so just press Publish again.' : ''));
+			fail(err.message + (done ? ' The files that already uploaded are kept, so just press Publish again.' : ''));
 		});
 	});
 
@@ -1445,6 +1525,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 			var bits = [];
 			if (p.youtube.length) bits.push(plural(p.youtube.length, 'video', 'videos'));
 			if (p.images.length) bits.push(plural(p.images.length, 'photo', 'photos'));
+			if (p.pdfs && p.pdfs.length) bits.push(plural(p.pdfs.length, 'PDF', 'PDFs'));
 			var cat = (p.categories && p.categories[0]) || p.category || '';
 			ul.appendChild(actRow(thumbFor(p), false, p.title, [fmtDate(p.date), bits.join(' · ')].filter(Boolean).join(' — '), cat || 'Project', function () { if (canLeave()) openEditor(p); }));
 		});

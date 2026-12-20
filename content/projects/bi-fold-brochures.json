@@ -20,5 +20,13 @@
     "/images/national-hangers-brochure-03-20261219173108-j2f8.jpg",
     "/images/national-hangers-brochure-04-20261219173109-as5b.jpg"
   ],
+  "pdfs": [
+    {
+      "file": "/pdfs/national-hangers-brochure-20261220100648-sdkg.pdf",
+      "title": "National Hangers Brochure",
+      "thumb": "/images/national-hangers-brochure-cover-20261220100651-ylmh.jpg",
+      "pages": 4
+    }
+  ],
   "hidden": []
 }

@@ -76,14 +76,26 @@ Cloudflare's free KV plan allows 1 GB of storage in total and about 1,000 saves 
 ## Unsolicited Redesigns
 
 The Portfolio page has two tabs: **Work** (your own projects) and **Unsolicited Redesigns**
-(designs you saw somewhere and redid in your style). To add one: admin → **+ Add new work** →
-switch on **This is an Unsolicited Redesign** → add a photo of the original and your redesign →
-tap **B** on the original to mark it as **Before** → optionally fill in where you saw it and
-**What I changed** (one point per line) → **Publish**.
+(someone else's design you saw, redone in your style).
 
-The redesign page shows a drag-to-compare Before/After slider, your "What I changed" list and a short
-note that it's a personal concept, not commissioned by the original business. The Before photo is
-never shown in the work wall or counted as your own work.
+To add one: admin page → **Unsolicited Redesigns** → **Add a redesign** → name it → choose
+**Poster, Flyer or Brochure** → add the original under **Before** and yours under **After**
+(photos in page order, or one PDF) → Publish.
+
+- **Poster**: a drag-to-compare slider. With several photos, photo 2 is compared with photo 2, and so on.
+- **Flyer / Brochure**: the slider for the first page, and each version opens as a page-turning book.
+- **Brochure** also has an "It's a tri-fold" tick on each side (needs the two full flat sheets).
+
+Each one is a file in `content/projects/` with `"redesign": true`, a `kind`, and a `before` and `after` side.
+The page carries a short note that it's a personal concept, not commissioned by the original business.
+
+## Visitors
+
+Admin page → **Visitors** shows how many people opened the site, which pages, from where and on what device.
+`functions/api/hit.js` saves one small entry per page opened in the `VAULT` storage. No cookies, names or IP
+addresses are saved, and entries delete themselves after 90 days. Browsers that have opened the admin page
+aren't counted. At most 400 pages a day are counted per Cloudflare location, so the vault never runs out of
+its free daily saves.
 
 ## WhatsApp button, recruiter assistant and Career Timeline
 

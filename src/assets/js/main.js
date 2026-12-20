@@ -123,6 +123,20 @@
 		});
 	}
 
+	// Visitor counter (admin page → Visitors): each page counts once per visit. No cookies, nothing personal.
+	// Not counted: the 404 page, automated browsers, and any browser that has opened the admin page.
+	(function () {
+		try {
+			if (navigator.webdriver || !navigator.sendBeacon || document.querySelector('.nf-path')) { return; }
+			if (localStorage.getItem('pvMe') || sessionStorage.getItem('pvHit:' + location.pathname)) { return; }
+			sessionStorage.setItem('pvHit:' + location.pathname, '1');
+			var outside = document.referrer && new URL(document.referrer).host !== location.host;
+			var came = sessionStorage.getItem('pvFrom');
+			if (came === null) { came = outside ? document.referrer : ''; sessionStorage.setItem('pvFrom', came); }
+			navigator.sendBeacon('/api/hit', JSON.stringify({ p: location.pathname, r: came }));
+		} catch (e) {}
+	})();
+
 	// Portfolio tabs: Work / Unsolicited Redesigns (both stay visible if JavaScript is off)
 	var tabs = Array.prototype.slice.call(document.querySelectorAll('.pf-tab'));
 	if (tabs.length) {

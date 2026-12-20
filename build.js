@@ -90,6 +90,16 @@ function copyDir(from, to) {
 
 // ---------- read projects ----------
 const problems = [];
+const RD_KINDS = ['poster', 'flyer', 'brochure'];
+const rdSide = (x) => {
+  x = x && typeof x === 'object' ? x : {};
+  const file = x.pdf && '/' + String(x.pdf.file || '').trim().replace(/^\/+/, '');
+  return {
+    images: asList(x.images),
+    pdf: file && /^\/pdfs\/[A-Za-z0-9._-]+\.pdf$/i.test(file) ? { file, thumb: imgPath(x.pdf.thumb), pages: Math.max(0, parseInt(x.pdf.pages, 10) || 0) } : null,
+    trifold: x.trifold === true,
+  };
+};
 const projects = (fs.existsSync(PROJECTS) ? fs.readdirSync(PROJECTS) : [])
   .filter((f) => f.endsWith('.json'))
   .map((f) => {
@@ -113,16 +123,25 @@ const projects = (fs.existsSync(PROJECTS) ? fs.readdirSync(PROJECTS) : [])
       vids.push({ id, short: /\/shorts\//i.test(l) });
     }
     const yts = vids.map((v) => v.id);
-    // Unsolicited Redesign: "before" is a photo of someone else's original design. It is shown only
-    // next to the redesign (never as Pavithran's own work), and the rest of the photos are the "after".
+    // Unsolicited Redesign: { redesign: true, kind: "poster|flyer|brochure", before: side, after: side }
+    // where a side is { images: [...], pdf: { file, thumb, pages } or null, trifold }.
+    // "before" is someone else's original design, so it is only ever shown next to the redesign.
     const redesign = d.redesign === true;
-    const before = redesign && images.includes(imgPath(d.before)) ? imgPath(d.before) : '';
-    const own = images.filter((src) => src !== before);
+    const kind = RD_KINDS.includes(String(d.kind || '').toLowerCase()) ? String(d.kind).toLowerCase() : 'poster';
+    const sides = redesign ? { before: rdSide(d.before), after: rdSide(d.after) } : null;
+    const before = sides ? sides.before.images[0] || (sides.before.pdf && sides.before.pdf.thumb) || '' : '';
+    const own = sides ? sides.after.images : images;
     // PDFs: each gets its own viewer page. [{file: "/pdfs/a.pdf", title, thumb: "/images/a.jpg", pages}]
     const pdfs = (Array.isArray(d.pdfs) ? d.pdfs : [])
       .map((x) => (typeof x === 'string' ? { file: x } : x || {}))
       .map((x) => ({ file: '/' + String(x.file || '').trim().replace(/^\/+/, ''), title: String(x.title || '').trim(), thumb: imgPath(x.thumb), pages: Math.max(0, parseInt(x.pages, 10) || 0), trifold: x.trifold === true }))
       .filter((x) => /^\/pdfs\/[A-Za-z0-9._-]+\.pdf$/i.test(x.file));
+    // Flyers and brochures open in the same page-turning viewer as the portfolio work: the redesign first, then the original
+    if (sides) for (const key of ['after', 'before']) {
+      const x = sides[key], title = key === 'after' ? 'My redesign' : 'The original';
+      if (x.pdf) pdfs.push({ ...x.pdf, title, side: key, trifold: x.trifold });
+      else if (kind !== 'poster' && x.images.length) pdfs.push({ imgs: x.images, title, side: key, trifold: x.trifold, thumb: x.images[0], pages: x.images.length });
+    }
     // Booklets: photos of this project picked in the admin page to open like one PDF. [{title, pages: ["/images/a.jpg"], also}]
     // Their photos leave the project's picture wall, unless "also" is on.
     const inBook = new Set();
@@ -132,14 +151,14 @@ const projects = (fs.existsSync(PROJECTS) ? fs.readdirSync(PROJECTS) : [])
       pdfs.push({ imgs, trifold: b.trifold === true, title: String(b.title || '').trim(), thumb: imgs[0], pages: imgs.length });
       if (b.also !== true) imgs.forEach((src) => inBook.add(src));
     }
-    const pickedCover = hidden.has(imgPath(d.cover)) ? '' : imgPath(d.cover);
-    const cover = (pickedCover && pickedCover !== before ? pickedCover : '') || own[0] || (yts[0] ? `https://i.ytimg.com/vi/${yts[0]}/hqdefault.jpg` : '') || (pdfs.find((x) => x.thumb) || {}).thumb || before;
+    const pickedCover = sides ? own[0] || (sides.after.pdf && sides.after.pdf.thumb) || '' : hidden.has(imgPath(d.cover)) ? '' : imgPath(d.cover);
+    const cover = pickedCover || own[0] || (yts[0] ? `https://i.ytimg.com/vi/${yts[0]}/hqdefault.jpg` : '') || (pdfs.find((x) => x.thumb) || {}).thumb || before;
     return {
       slug: slugify(f),
       title: String(d.title || slugify(f).replace(/-/g, ' ')).trim(),
       // "category" is the main one; "categories" can add more (the project then shows up under each)
       ...(() => {
-        const list = [d.category, ...(Array.isArray(d.categories) ? d.categories : [])]
+        const list = (redesign ? [kind.charAt(0).toUpperCase() + kind.slice(1)] : [d.category, ...(Array.isArray(d.categories) ? d.categories : [])])
           .map((c) => String(c || '').trim()).filter(Boolean)
           .filter((c, i, a) => a.findIndex((x) => x.toLowerCase() === c.toLowerCase()) === i);
         return { category: list[0] || '', categories: list };
@@ -152,7 +171,7 @@ const projects = (fs.existsSync(PROJECTS) ? fs.readdirSync(PROJECTS) : [])
         .map((x) => String(x || '').trim()).filter(Boolean)
         .filter((x, i, a) => a.findIndex((y) => y.toLowerCase() === x.toLowerCase()) === i),
       cover, images: own, yts, vids, pdfs, inBook,
-      redesign, before,
+      redesign, before, kind, sides,
       seenAt: redesign ? String(d.seen_at || '').trim() : '',
       changes: redesign ? String(d.changes || '').split(/\n/).map((x) => x.replace(/^\s*[-•*\d.)]+\s*/, '').trim()).filter(Boolean) : [],
       // every upload switched off: nothing to show, so the project is left off the site
@@ -177,6 +196,7 @@ const thumbImg = (pc, alt, extra = '') => pc.kind === 'video'
   ? `<img src="${pc.short ? `https://i.ytimg.com/vi/${pc.id}/oar2.jpg` : ytThumb(pc.id)}"${pc.short ? ` onerror="this.onerror=null;this.src='${ytThumb(pc.id)}'"` : ''} alt="${esc(alt)}" loading="lazy" decoding="async"${extra}>`
   : `<img src="${esc(pc.src)}" alt="${esc(alt)}" loading="lazy" decoding="async"${extra}>`;
 const counts = (p) => {
+  if (p.redesign) return 'Before and after';
   const v = p.pieces.filter((x) => x.kind === 'video').length, i = p.pieces.length - v;
   return [v ? plural(v, 'video', 'videos') : '', i ? plural(i, 'design', 'designs') : '', p.pdfs.length ? plural(p.pdfs.length, 'PDF', 'PDFs') : ''].filter(Boolean).join(' · ');
 };
@@ -207,6 +227,7 @@ const ICON_IMG = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2
 const ICON_VID = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 5.6v4.8L10.4 8z" fill="currentColor"/></svg>';
 const ICON_PDF = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.8h5.2L12.8 5.4v8.8H4z M9 1.8v3.8h3.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 const statIcons = (p) => {
+  if (p.redesign) return '';
   const v = p.pieces.filter((x) => x.kind === 'video').length, i = p.pieces.length - v;
   return [i ? `<span title="${plural(i, 'design', 'designs')}">${ICON_IMG}${i}</span>` : '', v ? `<span title="${plural(v, 'video', 'videos')}">${ICON_VID}${v}</span>` : '', p.pdfs.length ? `<span title="${plural(p.pdfs.length, 'PDF', 'PDFs')}">${ICON_PDF}${p.pdfs.length}</span>` : ''].join('');
 };
@@ -305,17 +326,23 @@ const longDate = (d) => {
 };
 
 // Before / After comparison for an Unsolicited Redesign (drag the handle, or use the arrow keys)
-const compare = (p) => {
-  const after = p.images[0] || p.cover;
-  if (!p.before || !after) return '';
-  return `<div class="rd-compare" style="--pos:50%">
-				<img class="rd-after" src="${esc(after)}" alt="${esc(p.title)} — my redesign" loading="eager">
-				<img class="rd-before" src="${esc(p.before)}" alt="${esc(p.title)} — the original design" loading="eager">
+const compare = (p, before, after, n = 0) => {
+  if (!before || !after) return '';
+  const r = ratioOf(after), of = n ? `, page ${n + 1}` : '';
+  return `<div class="rd-compare" style="--pos:50%${r ? `;--r:${r.toFixed(4)}` : ''}">
+				<img class="rd-after" src="${esc(after)}" alt="${esc(p.title)} — my redesign${of}" loading="${n ? 'lazy' : 'eager'}">
+				<img class="rd-before" src="${esc(before)}" alt="${esc(p.title)} — the original design${of}" loading="${n ? 'lazy' : 'eager'}">
 				<span class="rd-line" aria-hidden="true"><span class="rd-knob"></span></span>
 				<span class="rd-tag rd-tag--before" aria-hidden="true">Before</span>
 				<span class="rd-tag rd-tag--after" aria-hidden="true">After</span>
-				<input class="rd-range" type="range" min="0" max="100" value="50" aria-label="Compare the original and the redesign: slide left to see more of the redesign">
+				<input class="rd-range" type="range" min="0" max="100" value="50" aria-label="Compare the original and the redesign${of}: slide left to see more of the redesign">
 			</div>`;
+};
+// A poster with several photos: photo 2 is compared with photo 2, and so on. Extra redesign photos go in the gallery.
+const rdPairs = (p) => {
+  if (!p.redesign || p.kind !== 'poster') return [];
+  const b = p.sides.before.images, a = p.sides.after.images;
+  return a.slice(1, b.length).map((src, i) => [b[i + 1], src]);
 };
 
 // Split pictures into rows that all fill the full width, so every picture keeps its own shape and the edges
@@ -380,19 +407,20 @@ function projectBody(p, i) {
     tall.length ? `<div class="shorts${tall.length < 3 ? ' shorts--few' : ''}">${tall.map((v) => lite(v, p.vids.indexOf(v))).join('')}</div>` : '',
   ].filter(Boolean).join('\n\t\t\t');
   // On a redesign page the first "after" image is already in the comparison, so the gallery shows the rest
-  const shots = (p.redesign && p.before ? p.images.slice(1) : p.images).filter((src) => !p.inBook.has(src));
+  const pairs = rdPairs(p);
+  const shots = p.redesign ? (p.kind === 'poster' ? p.images.slice(1 + pairs.length) : []) : p.images.filter((src) => !p.inBook.has(src));
   const gallery = shots.length ? showcase(p, shots) : '';
   const pdfs = p.pdfs.length
-    ? `<div class="pdf-list">${p.pdfs.map((x, n) => `<a class="pdf-card" href="/work/${p.slug}/pdf-${n + 1}/">
+    ? `<div class="pdf-list">${p.pdfs.map((x, n) => `<a class="pdf-card${x.side ? ` pdf-card--${x.side}` : ''}" href="/work/${p.slug}/pdf-${n + 1}/">
 				<span class="pdf-thumb">${x.thumb ? `<img src="${esc(x.thumb)}" alt="" loading="lazy" decoding="async">` : '<b>PDF</b>'}</span>
-				<span class="pdf-txt"><b>${esc(x.title || p.title)}</b><small>${[x.imgs ? '' : 'PDF', x.pages ? plural(x.pages, 'page', 'pages') : '', x.trifold ? 'Tri-fold' : ''].filter(Boolean).join(' · ')}</small><span class="pdf-open">Open &rarr;</span></span>
+				<span class="pdf-txt">${x.side ? `<i class="pdf-side">${x.side === 'after' ? 'After' : 'Before'}</i>` : ''}<b>${esc(x.title || p.title)}</b><small>${[x.imgs ? '' : 'PDF', x.pages ? plural(x.pages, 'page', 'pages') : '', x.trifold ? 'Tri-fold' : ''].filter(Boolean).join(' · ')}</small><span class="pdf-open">Open &rarr;</span></span>
 			</a>`).join('\n')}</div>`
     : '';
   const crumb = p.redesign
     ? `<a href="/portfolio/#redesigns">Unsolicited Redesigns</a>`
     : `<a href="/portfolio/">Portfolio</a>`;
   const rdCase = p.redesign ? `<section class="rd-case" aria-label="Before and after">
-			${compare(p)}
+			${compare(p, p.before, p.cover)}
 			<div class="rd-side">
 				${p.changes.length ? `<h2>What I changed</h2>
 				<ol class="rd-changes">${p.changes.map((c) => `<li>${esc(c)}</li>`).join('')}</ol>` : ''}
@@ -405,7 +433,7 @@ function projectBody(p, i) {
   const more = [...others.filter((x) => x.redesign === p.redesign), ...others.filter((x) => x.redesign !== p.redesign)].slice(0, 4);
   const meta = [
     p.date ? `<div><dt>Published</dt><dd>${longDate(p.date)}</dd></div>` : '',
-    p.categories.length ? `<div><dt>${p.categories.length > 1 ? 'Categories' : 'Category'}</dt><dd>${p.categories.map(esc).join(', ')}</dd></div>` : '',
+    p.categories.length ? `<div><dt>${p.redesign ? 'Type' : p.categories.length > 1 ? 'Categories' : 'Category'}</dt><dd>${p.categories.map(esc).join(', ')}</dd></div>` : '',
     counts(p) ? `<div><dt>In this project</dt><dd>${counts(p)}</dd></div>` : '',
   ].join('');
   return `	<header class="pj-head">
@@ -425,6 +453,7 @@ function projectBody(p, i) {
 		<div class="entry pj-canvas">
 			${video}
 			${pdfs}
+			${pairs.length ? `<div class="rd-pairs">${pairs.map(([b, a], n) => compare(p, b, a, n + 1)).join('\n')}</div>` : ''}
 			${gallery}
 		</div>
 		<div class="pj-info">
@@ -544,7 +573,7 @@ projects.forEach((p, i) => {
   p.pdfs.forEach((x, n) => {
     const d = path.join(dir, `pdf-${n + 1}`);
     fs.mkdirSync(d, { recursive: true });
-    fs.writeFileSync(path.join(d, 'index.html'), pdfTpl.split('{{TITLE}}').join(esc(x.title || p.title)).split('{{SOURCE}}').join(x.imgs ? `data-images="${esc(JSON.stringify(x.imgs.map((src) => [src, +(ratioOf(src) || 0.7071).toFixed(4)])))}"` : `data-pdf="${esc(x.file)}"`).split('{{FOLD}}').join(x.trifold ? ' data-trifold' : '').split('{{BACK}}').join(`/work/${p.slug}/`));
+    fs.writeFileSync(path.join(d, 'index.html'), pdfTpl.split('{{TITLE}}').join(esc(x.side ? `${p.title} (${x.side === 'after' ? 'my redesign' : 'the original'})` : x.title || p.title)).split('{{SOURCE}}').join(x.imgs ? `data-images="${esc(JSON.stringify(x.imgs.map((src) => [src, +(ratioOf(src) || 0.7071).toFixed(4)])))}"` : `data-pdf="${esc(x.file)}"`).split('{{FOLD}}').join(x.trifold ? ' data-trifold' : '').split('{{BACK}}').join(`/work/${p.slug}/`));
   });
 });
 
@@ -641,7 +670,7 @@ fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallo
 
 // ---------- report ----------
 const missing = [];
-for (const p of projects) for (const src of [p.cover, ...p.images, ...p.pdfs.flatMap((x) => [x.file || '', x.thumb])]) {
+for (const p of projects) for (const src of [p.cover, ...p.images, p.before, ...p.pdfs.flatMap((x) => [x.file || '', x.thumb])]) {
   if (src && src.startsWith('/') && !fs.existsSync(path.join(OUT, src))) missing.push(`${p.slug}: ${src}`);
 }
 console.log(`Built ${projects.length} project(s): ${projects.map((p) => p.slug).join(', ') || 'none'}`);

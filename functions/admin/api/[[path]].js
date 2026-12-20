@@ -191,13 +191,38 @@ function normaliseProject(input) {
     ...(pdfs.length ? { pdfs } : {}),
     ...(booklets.length ? { booklets } : {}),
     hidden,
-    // Unsolicited Redesign: "before" is the photo of the original design (one of the images)
-    ...(input.redesign === true ? {
-      redesign: true,
-      before: images.includes(String(input.before || '').trim()) ? String(input.before).trim() : '',
-      seen_at: clean(input.seen_at, 120),
-      changes: clean(input.changes, 1500),
-    } : {}),
+  };
+}
+
+// ---------- Unsolicited Redesigns (saved next to the projects, with "redesign": true) ----------
+const RD_KINDS = ['poster', 'flyer', 'brochure'];
+
+// One side ("before" or "after"): photos, or one PDF
+function normaliseSide(x, kind) {
+  x = x && typeof x === 'object' ? x : {};
+  const file = String((x.pdf && x.pdf.file) || '').trim(), thumb = String((x.pdf && x.pdf.thumb) || '').trim();
+  const pdf = PDF_PATH_RE.test(file) && IMAGE_PATH_RE.test(thumb) ? { file, thumb, pages: Math.max(0, Math.min(9999, parseInt(x.pdf.pages, 10) || 0)) } : null;
+  return {
+    images: pdf ? [] : (Array.isArray(x.images) ? x.images : []).map((p) => String(p || '').trim()).filter((p, i, a) => IMAGE_PATH_RE.test(p) && a.indexOf(p) === i).slice(0, 60),
+    pdf,
+    ...(kind === 'brochure' && x.trifold === true ? { trifold: true } : {}),
+  };
+}
+const sideFiles = (x) => [...x.images, ...(x.pdf ? [x.pdf.file, x.pdf.thumb] : [])];
+
+function normaliseRedesign(input) {
+  const kind = RD_KINDS.includes(input.kind) ? input.kind : '';
+  return {
+    title: clean(input.title, 120),
+    redesign: true,
+    kind,
+    date: /^\d{4}-\d{2}-\d{2}$/.test(String(input.date || '')) ? input.date : new Date().toISOString().slice(0, 10),
+    show_on_home: false,
+    before: normaliseSide(input.before, kind),
+    after: normaliseSide(input.after, kind),
+    seen_at: clean(input.seen_at, 120),
+    changes: clean(input.changes, 1500),
+    software: (Array.isArray(input.software) ? input.software : []).map((x) => clean(x, 60)).filter(Boolean).slice(0, 12),
   };
 }
 
@@ -223,7 +248,7 @@ function parseProjectFile(name, text) {
     booklets: (Array.isArray(d.booklets) ? d.booklets : []).map((b) => ({ title: (b && b.title) || '', also: !!b && b.also === true, trifold: !!b && b.trifold === true, pages: asList(b && b.pages).map((x) => '/' + x.replace(/^\/+/, '')) })),
     hidden: (Array.isArray(d.hidden) ? d.hidden : []).map((h) => { h = String(h || '').trim(); return /^https?:|^\//.test(h) || !h ? h : '/' + h; }).filter(Boolean),
     redesign: d.redesign === true,
-    before: d.redesign === true && d.before ? '/' + String(d.before).replace(/^\/+/, '') : '',
+    ...(d.redesign === true ? { kind: RD_KINDS.includes(d.kind) ? d.kind : 'poster', before: normaliseSide(d.before, d.kind), after: normaliseSide(d.after, d.kind) } : {}),
     seen_at: d.seen_at || '',
     changes: d.changes || '',
     broken: !!d._broken,
@@ -306,6 +331,46 @@ async function dismissSubmissions(request, env) {
   return json({ ok: true, removed: ids.length });
 }
 
+// ---------- visitor statistics (counted by functions/api/hit.js) ----------
+async function visits(request, env) {
+  if (!env.VAULT) return json({ days: [], note: 'Storage (VAULT) is not connected.' });
+  const q = new URL(request.url).searchParams;
+  const range = [7, 30, 90].includes(+q.get('days')) ? +q.get('days') : 30;
+  const shift = Math.max(-840, Math.min(840, parseInt(q.get('tz'), 10) || 0)) * 60000; // minutes ahead of UTC, so days match your clock
+  const dayOf = (ms) => new Date(ms + shift).toISOString().slice(0, 10);
+  const now = Date.now();
+  const days = new Map();
+  for (let i = range - 1; i >= 0; i--) days.set(dayOf(now - i * 864e5), { views: 0, who: new Set() });
+  const tally = { pages: {}, from: {}, devices: {}, countries: {} };
+  const add = (t, k) => { if (k) t[k] = (t[k] || 0) + 1; };
+  const seen = new Set();
+  let cursor, first = 0;
+  for (let n = 0; n < 40; n++) {
+    const r = await env.VAULT.list({ prefix: 'hit:', cursor, limit: 1000 });
+    for (const k of r.keys) {
+      const m = k.metadata, at = parseInt(k.name.slice(4).split('-')[0], 36);
+      if (!m || !at) continue;
+      if (!first) first = at;
+      const key = dayOf(at), day = days.get(key);
+      if (!day) continue;
+      day.views++; day.who.add(m.v);
+      add(tally.pages, m.p);
+      if (seen.has(key + m.v)) continue;
+      // these are counted once for each visitor, not for each page
+      seen.add(key + m.v);
+      add(tally.from, m.r || 'direct'); add(tally.devices, m.d); add(tally.countries, m.c);
+    }
+    cursor = r.list_complete ? null : r.cursor;
+    if (!cursor) break;
+  }
+  const top = (t, n) => Object.entries(t).sort((a, b) => b[1] - a[1]).slice(0, n).map(([name, count]) => ({ name, count }));
+  return json({
+    days: [...days].map(([date, x]) => ({ date, views: x.views, visitors: x.who.size })),
+    pages: top(tally.pages, 10), from: top(tally.from, 8), devices: top(tally.devices, 3), countries: top(tally.countries, 8),
+    since: first ? dayOf(first) : '',
+  });
+}
+
 // ---------- routes ----------
 async function login(request, env) {
   const body = await request.json().catch(() => ({}));
@@ -351,15 +416,29 @@ async function saveProject(request, env) {
   if (!project.title) return fail(400, 'Please give the project a title.');
   const pdfFiles = (project.pdfs || []).flatMap((x) => [x.file, x.thumb]);
   if (!project.images.length && !project.youtube.length && !pdfFiles.length) return fail(400, 'Add at least one image, PDF or YouTube link.');
-  if (project.redesign && !project.before) return fail(400, 'For a redesign, mark the photo of the original design as "Before".');
-  if (project.redesign && project.images.length < 2) return fail(400, 'A redesign needs two photos: the original (Before) and your redesign (After).');
+  return store(env, body, project, project.images.concat(project.cover, pdfFiles), 'project');
+}
 
-  // New images uploaded in this session: [{path: "/images/x.jpg", sha}]
+async function saveRedesign(request, env) {
+  const body = await request.json().catch(() => null);
+  if (!body || !body.redesign) return fail(400, 'Nothing to save.');
+  const rd = normaliseRedesign(body.redesign);
+  if (!rd.title) return fail(400, 'Please give the redesign a name.');
+  if (!rd.kind) return fail(400, 'Choose whether it is a poster, flyer or brochure.');
+  if (!sideFiles(rd.before).length) return fail(400, 'Add the original design under Before.');
+  if (!sideFiles(rd.after).length) return fail(400, 'Add your redesign under After.');
+  return store(env, body, rd, [...sideFiles(rd.before), ...sideFiles(rd.after)], 'redesign');
+}
+
+// Save a project or a redesign, with its new uploads, as one commit. "files" = every file it uses.
+async function store(env, body, project, files, what) {
+  // New files uploaded in this session: [{path: "/images/x.jpg", sha}]
   const uploads = (Array.isArray(body.uploads) ? body.uploads : [])
-    .filter((u) => u && (IMAGE_PATH_RE.test(u.path) || PDF_PATH_RE.test(u.path)) && /^[0-9a-f]{40}$/.test(u.sha) && project.images.concat(project.cover, pdfFiles).includes(u.path));
+    .filter((u) => u && (IMAGE_PATH_RE.test(u.path) || PDF_PATH_RE.test(u.path)) && /^[0-9a-f]{40}$/.test(u.sha) && files.includes(u.path));
 
   const api = gh(env);
-  const existing = (await api.listProjects()).map((f) => f.name.replace(/\.json$/, ''));
+  const saved = await api.listProjects();
+  const existing = saved.map((f) => f.name.replace(/\.json$/, ''));
   let slug = body.slug ? String(body.slug) : '';
   const isNew = !slug;
   if (isNew) {
@@ -367,12 +446,14 @@ async function saveProject(request, env) {
     slug = base;
     for (let n = 2; existing.includes(slug); n++) slug = `${base}-${n}`;
   } else if (!SLUG_RE.test(slug) || !existing.includes(slug)) {
-    return fail(404, 'That project no longer exists. Reload the page and try again.');
+    return fail(404, `That ${what} no longer exists. Reload the page and try again.`);
+  } else if (parseProjectFile(`${slug}.json`, saved.find((f) => f.name === `${slug}.json`).object.text).redesign !== (what === 'redesign')) {
+    return fail(409, 'This page is out of date. Reload it and try again.');
   }
 
   const changes = uploads.map((u) => ({ path: u.path.slice(1), sha: u.sha }));
   changes.push({ path: `${PROJECTS_DIR}/${slug}.json`, content: JSON.stringify(project, null, 2) + '\n' });
-  await api.commit(`${isNew ? 'Add' : 'Update'} project "${project.title}" (via website admin)`, changes);
+  await api.commit(`${isNew ? 'Add' : 'Update'} ${what} "${project.title}" (via website admin)`, changes);
   return json({ ok: true, slug, url: `/work/${slug}/` });
 }
 
@@ -385,7 +466,7 @@ async function deleteProject(request, env) {
   const file = files.find((f) => f.name === `${slug}.json`);
   if (!file) return fail(404, 'That project was already deleted.');
   const title = parseProjectFile(file.name, file.object.text).title;
-  await api.commit(`Delete project "${title}" (via website admin)`, [{ path: `${PROJECTS_DIR}/${slug}.json`, delete: true }]);
+  await api.commit(`Delete "${title}" (via website admin)`, [{ path: `${PROJECTS_DIR}/${slug}.json`, delete: true }]);
   return json({ ok: true });
 }
 
@@ -415,6 +496,8 @@ export async function onRequest(context) {
     if (route === 'projects' && method === 'GET') return await listProjects(env);
     if (route === 'upload' && method === 'POST') return await uploadImage(request, env);
     if (route === 'save' && method === 'POST') return await saveProject(request, env);
+    if (route === 'save-redesign' && method === 'POST') return await saveRedesign(request, env);
+    if (route === 'visits' && method === 'GET') return await visits(request, env);
     if (route === 'delete' && method === 'POST') return await deleteProject(request, env);
     if (route === 'testimonials' && method === 'GET') return await getTestimonials(env);
     if (route === 'testimonials' && method === 'POST') return await saveTestimonials(request, env);

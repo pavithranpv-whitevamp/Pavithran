@@ -259,11 +259,6 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 .cover-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
 .cover-btns .btn { min-height: 42px; padding: 0 16px; font-size: .88rem; }
 .cover-btns input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-.clip-before { position: absolute; left: 6px; bottom: 92px; background: var(--navy); color: var(--paper); font: 700 .72rem/1 var(--display); padding: 6px 8px; border-radius: 8px; }
-.clip.is-before { box-shadow: 0 0 0 3px var(--navy); }
-.rd-fields[hidden] { display: none; }
-.rd-fields { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
-.tile-rd { position: absolute; left: 8px; top: 8px; background: var(--gold); color: var(--navy); font: 700 .72rem/1 var(--display); padding: 6px 8px; border-radius: 8px; }
 .clip-cover { position: absolute; right: 6px; top: 6px; background: var(--gold); color: var(--navy); font: 700 .72rem/1 var(--display); padding: 6px 8px; border-radius: 8px; }
 .clip-tools { position: absolute; left: 0; right: 0; bottom: 42px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 6px; background: linear-gradient(to top, rgba(15,44,67,.9), rgba(15,44,67,0)); }
 .clip-tools button { min-height: 34px; border: 0; border-radius: 9px; background: rgba(245,245,245,.94); color: var(--navy); font: 700 .9rem/1 var(--display); cursor: pointer; }
@@ -351,6 +346,47 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 .toast { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); z-index: 40; transform: translate(-50%, calc(-100% - 40px)); opacity: 0; visibility: hidden; background: var(--navy); color: var(--paper); padding: 12px 18px; border-radius: 12px; font: 600 .92rem/1.3 var(--display); box-shadow: 0 12px 24px -12px rgba(0,0,0,.4); transition: transform .3s ease, opacity .3s ease, visibility 0s linear .3s; max-width: calc(100% - 32px); }
 .toast.is-on { transform: translate(-50%, 0); opacity: 1; visibility: visible; transition: transform .3s ease, opacity .3s ease; }
 
+/* Unsolicited Redesigns */
+.rd-two { display: grid; gap: 0 14px; }
+@media (min-width: 760px) { .rd-two { grid-template-columns: 1fr 1fr; align-items: start; } }
+.rd-side { border-top: 5px solid var(--navy); }
+#rd-after { border-top-color: var(--gold); }
+.rd-side .book-also { margin-top: 14px; }
+.rd-pdf { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 14px; }
+.rd-pdf img { width: 64px; height: 84px; object-fit: contain; background: var(--mist); border-radius: 8px; flex: none; }
+.rd-pdf b { display: block; font: 600 .92rem/1.3 var(--display); color: var(--navy); overflow-wrap: anywhere; }
+.rd-pdf small { color: var(--muted); }
+.rd-pdf span { flex: 1; min-width: 0; }
+.rd-pdf button { flex: none; width: 44px; height: 44px; border: 0; border-radius: 10px; background: var(--danger-bg); color: var(--danger); cursor: pointer; font-size: 1rem; }
+.rd-side .clip-tools { bottom: 0; grid-template-columns: repeat(3, 1fr); }
+.tile-media--two { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; background: var(--gold); }
+.tile-media--two i { background: var(--mist) center / cover no-repeat; }
+/* Visitors */
+.vis { padding-top: 28px; padding-bottom: 60px; }
+.vis .panel { margin-bottom: 18px; }
+.vis-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 0 18px; background: var(--white); border: 1px solid var(--line); border-radius: 8px; }
+.vis-nums div { padding: 16px; }
+.vis-nums div + div { border-left: 1px solid var(--line); }
+.vis-nums dt { font-size: .86rem; color: var(--muted); }
+.vis-nums dd { margin: 6px 0 0; font: 800 clamp(1.5rem, 5vw, 2.1rem)/1 var(--display); color: var(--ink); }
+.vis-plot { position: relative; }
+.vis-plot svg { display: block; width: 100%; height: 220px; overflow: visible; }
+.vis-plot text { font: 500 11px/1 var(--body); fill: var(--muted); }
+.vis-plot .hit { fill: transparent; outline: none; }
+.vis-plot g:hover .bar-m, .vis-plot g:focus-within .bar-m { fill: var(--navy-soft); }
+.vis-plot .bar-m { fill: var(--navy); }
+.vis-tip { position: absolute; z-index: 2; pointer-events: none; transform: translate(-50%, -100%); padding: 8px 10px; border-radius: 8px; background: var(--navy-deep); color: var(--paper); font-size: .8rem; line-height: 1.35; white-space: nowrap; }
+.vis-tip b { display: block; font: 700 .95rem/1.2 var(--display); }
+.vis-table { margin-top: 12px; font-size: .88rem; }
+.vis-table summary { cursor: pointer; color: var(--navy); font-weight: 600; padding: 6px 0; }
+.vis-table table { width: 100%; max-width: 420px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.vis-table th, .vis-table td { text-align: right; padding: 6px 4px; border-bottom: 1px solid var(--line); font-weight: 400; }
+.vis-table th:first-child, .vis-table td:first-child { text-align: left; }
+.vis-grid { display: grid; gap: 0 18px; }
+@media (min-width: 820px) { .vis-grid { grid-template-columns: 1fr 1fr; align-items: start; } }
+.vis .cats b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.vis .cats li { grid-template-columns: minmax(0, 1fr) auto; }
+.vis-foot { color: var(--muted); font-size: .86rem; max-width: 70ch; margin: 0; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
 </style>
 </head>
@@ -407,8 +443,10 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 			<p class="nav-label">Portfolio</p>
 			<button class="nav-item" type="button" data-nav="v-list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Projects</button>
 			<button class="nav-item" type="button" id="nav-new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg>Add new work</button>
+			<button class="nav-item" type="button" data-nav="v-rd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M6.5 12h2M15.5 12h2"/></svg>Unsolicited Redesigns</button>
 			<button class="nav-item" type="button" id="tst-btn" data-nav="v-tst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>Testimonials</button>
 			<p class="nav-label">Tools</p>
+			<button class="nav-item" type="button" data-nav="v-vis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Visitors</button>
 			<a class="nav-item" href="/admin/vault/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Private vault</a>
 			<a class="nav-item" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>View website<span class="ext">&#8599;</span></a>
 		</nav>
@@ -445,6 +483,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 					<div class="panel-body qa">
 						<button class="q1" type="button" id="qa-new">+ Add new work</button>
 						<button class="q2" type="button" data-go="v-list">All projects</button>
+						<button class="q3" type="button" data-go="v-rd">Redesigns</button>
 						<button class="q3" type="button" data-go="v-tst">Testimonials</button>
 						<button class="q4" type="button" id="qa-ask">Ask for a testimonial</button>
 						<a class="q5" href="/admin/vault/">Private vault</a>
@@ -504,26 +543,6 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 						<button class="btn btn--line" type="button" id="newcat-add">Add</button>
 					</div>
 					<span class="hint">Optional. The project also appears when someone picks these filters on your Portfolio page, with that category as its tag.</span>
-				</div>
-			</section>
-
-			<section class="sec">
-				<h3>Unsolicited Redesign</h3>
-				<div class="toggle">
-					<label for="f-redesign"><span class="lbl" style="margin:0">This is an Unsolicited Redesign</span><span class="hint" style="margin-top:2px">Someone else's design you saw, redone in your style. It goes in the "Unsolicited Redesigns" tab, not with your client work.</span></label>
-					<input type="checkbox" id="f-redesign">
-				</div>
-				<div class="rd-fields" id="rd-fields" hidden>
-					<p class="help">Add both photos under <b>Photos</b> below: the original design and your redesign. Then tap <b>B</b> on the original to mark it as <b>Before</b>. Your other photos are the <b>After</b>.</p>
-					<div class="field">
-						<label for="f-seen">Where you saw the original <span style="font-weight:500;color:var(--muted)">(optional)</span></label>
-						<input class="in" type="text" id="f-seen" maxlength="120" placeholder="e.g. A bakery near Tirupur bus stand">
-						<span class="hint">Keep it general. You don't have to name the business.</span>
-					</div>
-					<div class="field">
-						<label for="f-changes">What I changed <span style="font-weight:500;color:var(--muted)">(one point per line)</span></label>
-						<textarea class="in" id="f-changes" maxlength="1500" placeholder="Cut down to two fonts so it reads from across the road&#10;Made the phone number easy to spot&#10;Used two brand colours instead of five"></textarea>
-					</div>
 				</div>
 			</section>
 
@@ -603,6 +622,133 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 				<p>Removes its page and card from your website. The photos stay saved in your GitHub repo.</p>
 			</div>
 		</form>
+	</main>
+
+	<!-- Unsolicited Redesigns: list -->
+	<main class="wrap wide list" id="v-rd" hidden>
+		<div class="page-h">
+			<div><h2>Unsolicited Redesigns</h2><p id="rd-stats">Loading&hellip;</p></div>
+			<button class="btn btn--gold" type="button" id="rd-new">+ Add a redesign</button>
+		</div>
+		<ul class="bin" id="rd-bin"></ul>
+	</main>
+
+	<!-- Unsolicited Redesigns: editor -->
+	<main class="wrap narrow edit" id="v-rde" hidden>
+		<div class="edit-top">
+			<button class="link-btn" type="button" id="rd-back">&larr; All redesigns</button>
+			<h2 id="rd-h">New redesign</h2>
+			<p>It appears in &ldquo;Unsolicited Redesigns&rdquo; on your Portfolio page.</p>
+		</div>
+		<p class="msg msg--error" id="rd-error" hidden></p>
+		<form id="rd-form" novalidate>
+			<section class="sec">
+				<h3>Details</h3>
+				<div class="field">
+					<label for="rd-title">Name of this redesign</label>
+					<input class="in title-in" type="text" id="rd-title" maxlength="120" placeholder="e.g. Tea shop menu" autocomplete="off">
+				</div>
+				<div class="field">
+					<label for="rd-kind">What is it?</label>
+					<select class="in" id="rd-kind">
+						<option value="">Choose one</option>
+						<option value="poster">Poster</option>
+						<option value="flyer">Flyer</option>
+						<option value="brochure">Brochure</option>
+					</select>
+					<span class="hint" id="rd-kind-hint"></span>
+				</div>
+			</section>
+			<div class="rd-two">
+				<section class="sec rd-side" id="rd-before">
+					<h3>Before</h3>
+					<p class="help">The original design you saw.</p>
+					<div class="track" id="rd-before-track"></div>
+					<label class="drop" id="rd-before-drop">
+						<input type="file" id="rd-before-files" accept="image/*,application/pdf,.pdf" multiple>
+						<span id="rd-before-add">Add photos or a PDF</span>
+						<small>Photos in page order, or one PDF up to 10 MB.</small>
+					</label>
+					<div id="rd-before-fold"></div>
+				</section>
+				<section class="sec rd-side" id="rd-after">
+					<h3>After</h3>
+					<p class="help">Your redesign.</p>
+					<div class="track" id="rd-after-track"></div>
+					<label class="drop" id="rd-after-drop">
+						<input type="file" id="rd-after-files" accept="image/*,application/pdf,.pdf" multiple>
+						<span id="rd-after-add">Add photos or a PDF</span>
+						<small>Photos in page order, or one PDF up to 10 MB.</small>
+					</label>
+					<div id="rd-after-fold"></div>
+				</section>
+			</div>
+			<section class="sec">
+				<h3>More <span style="font-weight:500;color:var(--muted)">(optional)</span></h3>
+				<div class="field">
+					<label for="rd-seen">Where you saw the original</label>
+					<input class="in" type="text" id="rd-seen" maxlength="120" placeholder="e.g. A bakery near Tirupur bus stand" autocomplete="off">
+					<span class="hint">Keep it general. You don&rsquo;t have to name the business.</span>
+				</div>
+				<div class="field">
+					<label for="rd-changes">What I changed <span style="font-weight:500;color:var(--muted)">(one point per line)</span></label>
+					<textarea class="in" id="rd-changes" maxlength="1500" placeholder="Cut down to two fonts so it reads from across the road&#10;Made the phone number easy to spot"></textarea>
+				</div>
+				<div class="field">
+					<span class="lbl" id="rd-sw-lbl">Software used</span>
+					<div class="chips" id="rd-sw" role="group" aria-labelledby="rd-sw-lbl"></div>
+				</div>
+				<div class="field">
+					<label for="rd-date">Date</label>
+					<input class="in" type="date" id="rd-date">
+				</div>
+			</section>
+			<div class="danger-zone" id="rd-delete-zone" hidden>
+				<button class="btn btn--danger" type="button" id="rd-delete">Delete this redesign</button>
+				<p>Removes it from your website. The files stay saved in your GitHub repo.</p>
+			</div>
+		</form>
+	</main>
+	<div class="bar" id="rd-bar" hidden>
+		<div class="bar-progress"><span id="rd-progress"></span></div>
+		<div class="wrap narrow">
+			<div class="status" aria-live="polite"><b id="rd-status">Not published yet</b><span id="rd-sub">Changes go live when you press Publish.</span></div>
+			<button class="btn btn--gold" type="button" id="rd-publish">Publish</button>
+		</div>
+	</div>
+
+	<!-- Visitors -->
+	<main class="wrap wide vis" id="v-vis" hidden>
+		<div class="page-h">
+			<div><h2>Visitors</h2><p id="vis-note">People who opened your website.</p></div>
+			<div class="chips" id="vis-range" role="group" aria-label="Period">
+				<button class="chip" type="button" data-days="7">7 days</button>
+				<button class="chip" type="button" data-days="30">30 days</button>
+				<button class="chip" type="button" data-days="90">90 days</button>
+			</div>
+		</div>
+		<p class="msg msg--error" id="vis-msg" hidden></p>
+		<div id="vis-body">
+			<dl class="vis-nums">
+				<div><dt>Visitors</dt><dd id="vis-who">&ndash;</dd></div>
+				<div><dt>Pages opened</dt><dd id="vis-views">&ndash;</dd></div>
+				<div><dt>Visitors today</dt><dd id="vis-today">&ndash;</dd></div>
+			</dl>
+			<section class="panel">
+				<h3>Visitors each day</h3>
+				<div class="panel-body">
+					<div class="vis-plot" id="vis-plot"></div>
+					<details class="vis-table"><summary>Show as a table</summary><div id="vis-table"></div></details>
+				</div>
+			</section>
+			<div class="vis-grid">
+				<section class="panel"><h3>Most opened pages</h3><div class="panel-body"><ul class="cats" id="vis-pages"></ul></div></section>
+				<section class="panel"><h3>Where they came from</h3><div class="panel-body"><ul class="cats" id="vis-from"></ul></div></section>
+				<section class="panel"><h3>Phone or computer</h3><div class="panel-body"><ul class="cats" id="vis-dev"></ul></div></section>
+				<section class="panel"><h3>Countries</h3><div class="panel-body"><ul class="cats" id="vis-geo"></ul></div></section>
+			</div>
+			<p class="vis-foot">Each person counts once a day. Your own visits aren&rsquo;t counted on this browser. No names or IP addresses are saved, and entries are deleted after 90 days. New visits can take a minute to appear.</p>
+		</div>
 	</main>
 
 	<!-- Done -->
@@ -688,7 +834,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 	var DEFAULT_CATS = ['Graphic Design', 'Social Media Posters', 'Branding', 'Motion Graphics', 'Video Editing'];
 	var NEW_CAT = '__new__';
 	var $ = function (id) { return document.getElementById(id); };
-	var state = { projects: [], editing: null, items: [], pdfs: [], books: [], beforeKey: null, coverKey: null, extraCover: '', coverFile: null, also: [], dirty: false, busy: false };
+	var state = { projects: [], editing: null, items: [], pdfs: [], books: [], coverKey: null, extraCover: '', coverFile: null, also: [], dirty: false, busy: false };
 	var keySeq = 0;
 
 	// ---------- helpers ----------
@@ -720,19 +866,21 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 	}
 
 	// ---------- views ----------
-	var TITLES = { 'v-dash': 'Dashboard', 'v-list': 'Projects', 'v-edit': 'Projects', 'v-done': 'Projects', 'v-tst': 'Testimonials' };
+	var TITLES = { 'v-dash': 'Dashboard', 'v-list': 'Projects', 'v-edit': 'Projects', 'v-done': 'Projects', 'v-tst': 'Testimonials', 'v-rd': 'Unsolicited Redesigns', 'v-rde': 'Unsolicited Redesigns', 'v-vis': 'Visitors' };
 	function show(view) {
-		['v-dash', 'v-list', 'v-edit', 'v-done', 'v-tst'].forEach(function (v) { $(v).hidden = v !== view; });
+		Object.keys(TITLES).forEach(function (v) { $(v).hidden = v !== view; });
 		$('edit-bar').hidden = view !== 'v-edit';
 		$('tst-bar').hidden = view !== 'v-tst';
+		$('rd-bar').hidden = view !== 'v-rde';
 		$('top-title').textContent = view === 'v-edit' ? (state.editing ? 'Edit project' : 'Add new work') : TITLES[view];
-		var navView = view === 'v-edit' && !state.editing ? 'new' : (view === 'v-edit' || view === 'v-done' ? 'v-list' : view);
+		var navView = view === 'v-edit' && !state.editing ? 'new' : (view === 'v-rde' || (view === 'v-done' && done.rd) ? 'v-rd' : view === 'v-edit' || view === 'v-done' ? 'v-list' : view);
 		Array.prototype.forEach.call(document.querySelectorAll('.nav-item'), function (n) {
 			var on = (n.id === 'nav-new' && navView === 'new') || n.getAttribute('data-nav') === navView;
 			n.classList.toggle('is-active', on);
 			if (on) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current');
 		});
 		if (view === 'v-dash') renderDash();
+		if (view === 'v-vis') loadVisits();
 		closeSide();
 		window.scrollTo(0, 0);
 	}
@@ -745,10 +893,12 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 	document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSide(); });
 	// Leaving a screen with unpublished changes asks first
 	function canLeave() {
-		if (state.busy || tst.busy) { toast('Wait until publishing finishes.'); return false; }
+		if (state.busy || tst.busy || rd.busy) { toast('Wait until publishing finishes.'); return false; }
 		if (!$('v-edit').hidden && state.dirty && !confirm('Leave without publishing? Your changes will be lost.')) return false;
 		if (!$('v-tst').hidden && tst.dirty && !confirm('Leave without publishing? Your testimonial changes will be lost.')) return false;
+		if (!$('v-rde').hidden && rd.dirty && !confirm('Leave without publishing? Your changes will be lost.')) return false;
 		if (!$('v-edit').hidden) state.dirty = false;
+		if (!$('v-rde').hidden) rd.dirty = false;
 		if (!$('v-tst').hidden) tst.dirty = false;
 		return true;
 	}
@@ -761,7 +911,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 		msg($('login-error'), text || '');
 		setTimeout(function () { ($('l-user').value ? $('l-pass') : $('l-user')).focus(); }, 50);
 	}
-	function showApp() { $('v-login').hidden = true; $('v-app').hidden = false; dash.loaded = false; show('v-dash'); loadProjects(); setTimeout(function () { loadSubs(); loadLiveCount(); }, 0); }
+	function showApp() { try { localStorage.setItem('pvMe', '1'); } catch (e) {} $('v-login').hidden = true; $('v-app').hidden = false; dash.loaded = false; show('v-dash'); loadProjects(); setTimeout(function () { loadSubs(); loadLiveCount(); }, 0); }
 
 	// ---------- login ----------
 	$('pass-toggle').addEventListener('click', function () {
@@ -787,10 +937,11 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 	function loadProjects() {
 		$('list-loading').hidden = false; $('bin').innerHTML = ''; msg($('list-msg'));
 		return api('projects').then(function (d) {
-			state.projects = d.projects || [];
+			state.projects = (d.projects || []).filter(function (p) { return !p.redesign; });
+			rd.list = (d.projects || []).filter(function (p) { return p.redesign; }); rd.loaded = true;
 			dash.loaded = true; dash.error = '';
-			renderList(); renderDash();
-		}).catch(function (err) { msg($('list-msg'), err.message); $('head-stats').textContent = ''; dash.error = err.message; renderDash(); })
+			renderList(); renderRdList(); renderDash();
+		}).catch(function (err) { msg($('list-msg'), err.message); $('head-stats').textContent = ''; if (!rd.loaded) $('rd-stats').textContent = err.message; dash.error = err.message; renderDash(); })
 			.then(function () { $('list-loading').hidden = true; });
 	}
 	function thumbFor(p) {
@@ -837,7 +988,6 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 			if (p.pdfs && p.pdfs.length) { var pd = document.createElement('span'); pd.textContent = plural(p.pdfs.length, 'PDF', 'PDFs'); counts.appendChild(pd); }
 			if (p.hidden && p.hidden.length) { var hd = document.createElement('span'); hd.textContent = p.hidden.length + ' hidden'; counts.appendChild(hd); }
 			media.appendChild(counts);
-			if (p.redesign) { var rb = document.createElement('span'); rb.className = 'tile-rd'; rb.textContent = 'Redesign'; media.appendChild(rb); }
 			if (!p.show_on_home) { var h = document.createElement('span'); h.className = 'tile-hidden'; h.textContent = 'Not on Home'; media.appendChild(h); }
 			var t = document.createElement('span'); t.className = 'tile-title'; t.textContent = p.title;
 			var c = document.createElement('span'); c.className = 'tile-cat';
@@ -906,13 +1056,12 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 		$('f-newcat').value = ''; $('chip-new').hidden = true;
 		state.dirty = true; renderAlso();
 	}
-	$('f-redesign').addEventListener('change', function () { $('rd-fields').hidden = !this.checked; state.dirty = true; renderTrack(); });
 	$('newcat-add').addEventListener('click', addNewAlso);
 	$('f-newcat').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addNewAlso(); } });
 
 	// ---------- editor ----------
 	function openEditor(p) {
-		state.editing = p; state.items = []; state.pdfs = p && p.pdfs ? p.pdfs.map(function (x) { return { file: x.file, title: x.title, thumb: x.thumb, pages: x.pages, trifold: x.trifold, preview: x.thumb }; }) : []; state.books = []; state.beforeKey = null; state.coverKey = null; state.extraCover = ''; state.coverFile = null;
+		state.editing = p; state.items = []; state.pdfs = p && p.pdfs ? p.pdfs.map(function (x) { return { file: x.file, title: x.title, thumb: x.thumb, pages: x.pages, trifold: x.trifold, preview: x.thumb }; }) : []; state.books = []; state.coverKey = null; state.extraCover = ''; state.coverFile = null;
 		var cats = p ? (p.categories && p.categories.length ? p.categories : (p.category ? [p.category] : [])) : [];
 		state.also = cats.slice(1);
 		msg($('edit-error'));
@@ -927,16 +1076,11 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 		renderSoftware();
 		$('f-date').value = (p && p.date) || new Date().toISOString().slice(0, 10);
 		$('f-home').checked = p ? p.show_on_home : true;
-		$('f-redesign').checked = !!(p && p.redesign);
-		$('f-seen').value = (p && p.seen_at) || '';
-		$('f-changes').value = (p && p.changes) || '';
-		$('rd-fields').hidden = !$('f-redesign').checked;
 		if (p) {
 			p.images.forEach(function (path) {
 				var it = { key: 'k' + (++keySeq), kind: 'existing', path: path, preview: path, off: (p.hidden || []).indexOf(path) !== -1 };
 				state.items.push(it);
 				if (p.cover && p.cover === path && !state.coverKey) state.coverKey = it.key;
-				if (p.redesign && p.before === path && !state.beforeKey) state.beforeKey = it.key;
 			});
 			if (p.cover && !state.coverKey) state.extraCover = p.cover;
 			state.books = (p.booklets || []).map(function (b) {
@@ -1010,22 +1154,14 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 			d.appendChild(img);
 			var no = document.createElement('span'); no.className = 'clip-no'; no.textContent = i + 1; d.appendChild(no);
 			if (i === ci) { var cv = document.createElement('span'); cv.className = 'clip-cover'; cv.textContent = 'Cover'; d.appendChild(cv); }
-			var isRd = $('f-redesign').checked, isBefore = isRd && state.beforeKey === it.key;
-			if (isBefore) { d.classList.add('is-before'); var bf = document.createElement('span'); bf.className = 'clip-before'; bf.textContent = 'Before (original)'; d.appendChild(bf); }
 			var tools = document.createElement('div'); tools.className = 'clip-tools';
-			if (isRd) tools.style.gridTemplateColumns = 'repeat(5, 1fr)';
 			tools.appendChild(tool('◀', 'Move photo ' + (i + 1) + ' earlier', i === 0, function () { move(i, -1); }));
 			var star = tool('★', 'Make photo ' + (i + 1) + ' the cover', false, function () { state.coverKey = it.key; state.extraCover = ''; state.coverFile = null; state.dirty = true; renderTrack(); toast('Cover changed'); });
 			star.setAttribute('aria-pressed', String(i === ci)); tools.appendChild(star);
-			if (isRd) {
-				var bb = tool('B', 'Mark photo ' + (i + 1) + ' as the original design (Before)', false, function () { state.beforeKey = state.beforeKey === it.key ? null : it.key; state.dirty = true; renderTrack(); toast(state.beforeKey ? 'Marked as Before' : 'Before cleared'); });
-				bb.setAttribute('aria-pressed', String(isBefore)); tools.appendChild(bb);
-			}
 			tools.appendChild(tool('▶', 'Move photo ' + (i + 1) + ' later', i === state.items.length - 1, function () { move(i, 1); }));
 			var rm = tool('✕', 'Remove photo ' + (i + 1), false, function () {
 				state.items.splice(i, 1);
 				if (state.coverKey === it.key) state.coverKey = null;
-				if (state.beforeKey === it.key) state.beforeKey = null;
 				state.dirty = true; renderTrack();
 			});
 			rm.className = 'rm'; tools.appendChild(rm);
@@ -1124,10 +1260,10 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 
 	// ---------- PDFs ----------
 	// "It's a tri-fold" tick box, for PDFs and for brochures made from photos
-	function foldBox(it, hint) {
+	function foldBox(it, hint, changed) {
 		var lab = document.createElement('label'); lab.className = 'book-also';
 		var ck = document.createElement('input'); ck.type = 'checkbox'; ck.checked = !!it.trifold;
-		ck.addEventListener('change', function () { it.trifold = ck.checked; state.dirty = true; setStatus('Not published yet', 'Press Publish to update your website.', 0); });
+		ck.addEventListener('change', function () { it.trifold = ck.checked; if (changed) { changed(); return; } state.dirty = true; setStatus('Not published yet', 'Press Publish to update your website.', 0); });
 		var tx = document.createElement('span'); tx.textContent = 'It’s a tri-fold: fold it open in 3D. ' + hint;
 		lab.appendChild(ck); lab.appendChild(tx); return lab;
 	}
@@ -1267,21 +1403,25 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 
 	// ---------- software used ----------
 	var SOFTWARE = ['Adobe Photoshop', 'Adobe Illustrator', 'Adobe Premiere Pro', 'Adobe After Effects'];
-	function renderSoftware() {
-		var box = $('sw'); box.innerHTML = '';
-		SOFTWARE.concat((state.software || []).filter(function (s) { return SOFTWARE.indexOf(s) === -1; })).forEach(function (name) {
+	function softwareChips(box, st, changed) {
+		box.innerHTML = '';
+		SOFTWARE.concat((st.software || []).filter(function (s) { return SOFTWARE.indexOf(s) === -1; })).forEach(function (name) {
 			var b = document.createElement('button');
 			b.type = 'button'; b.className = 'chip'; b.textContent = name;
-			b.setAttribute('aria-pressed', state.software.indexOf(name) !== -1 ? 'true' : 'false');
+			b.setAttribute('aria-pressed', st.software.indexOf(name) !== -1 ? 'true' : 'false');
 			b.addEventListener('click', function () {
-				var i = state.software.indexOf(name);
-				if (i === -1) state.software.push(name); else state.software.splice(i, 1);
+				var i = st.software.indexOf(name);
+				if (i === -1) st.software.push(name); else st.software.splice(i, 1);
 				b.setAttribute('aria-pressed', i === -1 ? 'true' : 'false');
-				state.dirty = true; setStatus('Not published yet', 'Changes go live when you press Publish.', 0);
+				changed();
 			});
 			box.appendChild(b);
 		});
 	}
+	function renderSoftware() {
+		softwareChips($('sw'), state, function () { state.dirty = true; setStatus('Not published yet', 'Changes go live when you press Publish.', 0); });
+	}
+
 
 	['f-title', 'f-desc', 'f-date', 'f-home'].forEach(function (id) {
 		$(id).addEventListener('input', function () { state.dirty = true; });
@@ -1294,7 +1434,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 		if (state.dirty && !confirm('Leave without publishing? Your changes will be lost.')) return;
 		state.dirty = false; show('v-list');
 	});
-	window.addEventListener('beforeunload', function (e) { if (state.dirty || state.busy || tst.dirty || tst.busy) { e.preventDefault(); e.returnValue = ''; } });
+	window.addEventListener('beforeunload', function (e) { if (state.dirty || state.busy || tst.dirty || tst.busy || rd.dirty || rd.busy) { e.preventDefault(); e.returnValue = ''; } });
 
 	// ---------- publish ----------
 	function setStatus(main, sub, pct) {
@@ -1330,10 +1470,6 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 		if (badLink) { fail('This isn’t a YouTube link: ' + badLink); return; }
 		if (!state.items.length && !links.length && !state.pdfs.length) { fail('Add at least one photo, PDF or YouTube link.'); return; }
 		if (state.books.some(function (b) { return !b.keys.length; })) { fail('One of your brochures has no pages. Tap the photos you want in it, or remove it with ✕.'); return; }
-		var isRd = $('f-redesign').checked;
-		var beforeItem = isRd ? state.items.filter(function (it) { return it.key === state.beforeKey; })[0] : null;
-		if (isRd && state.items.length < 2) { fail('A redesign needs two photos: the original design (Before) and your redesign (After).'); return; }
-		if (isRd && !beforeItem) { fail('Tap B on the photo of the original design to mark it as Before.'); return; }
 		var anyLive = state.items.some(function (it) { return !it.off; }) || links.length > offLinks.length || state.pdfs.length > 0;
 		if (!anyLive && !confirm('Every photo and video is switched off, so this project won’t show on your website at all. Publish anyway?')) return;
 
@@ -1376,8 +1512,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 					cover: cover || '', description: $('f-desc').value, software: (state.software || []).slice(), youtube: links, images: images,
 					booklets: state.books.map(function (b) { return { title: (b.title || '').trim(), also: !!b.also, trifold: !!b.trifold, pages: b.keys.map(function (k) { return state.items.filter(function (it) { return it.key === k; })[0].path; }) }; }),
 					pdfs: state.pdfs.map(function (x) { return { file: x.up ? x.up[0].path : x.file, title: (x.title || '').trim(), thumb: x.up ? (x.up[1] ? x.up[1].path : '') : x.thumb, pages: x.pages, trifold: !!x.trifold }; }),
-					hidden: state.items.filter(function (it) { return it.off; }).map(function (it) { return it.path; }).concat(offLinks),
-					redesign: isRd, before: beforeItem ? beforeItem.path : '', seen_at: isRd ? $('f-seen').value : '', changes: isRd ? $('f-changes').value : ''
+					hidden: state.items.filter(function (it) { return it.off; }).map(function (it) { return it.path; }).concat(offLinks)
 				}
 			});
 		}).then(function (r) {
@@ -1393,7 +1528,10 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 		});
 	});
 
-	function showDone(title, sub, href, cover, name) {
+	var done = { rd: false }; // which section the "Published" screen belongs to
+	function showDone(title, sub, href, cover, name, isRd) {
+		done.rd = !!isRd;
+		$('done-back').textContent = isRd ? 'Back to all redesigns' : 'Back to all projects';
 		$('done-title').textContent = title; $('done-sub').textContent = sub; $('done-view').href = href;
 		var c = $('done-cover');
 		c.style.backgroundImage = cover ? 'url("' + cover.replace(/"/g, '%22') + '")' : '';
@@ -1412,9 +1550,255 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 			loadProjects();
 		}).catch(function (err) { setBusy(false); setStatus('Not deleted', '', 0); fail(err.message); });
 	});
-	$('done-back').addEventListener('click', function () { show('v-list'); });
-	$('done-new').addEventListener('click', function () { openEditor(null); });
+	$('done-back').addEventListener('click', function () { show(done.rd ? 'v-rd' : 'v-list'); });
+	$('done-new').addEventListener('click', function () { if (done.rd) openRd(null); else openEditor(null); });
 
+
+	// ---------- Unsolicited Redesigns ----------
+	var rd = { list: [], editing: null, before: null, after: null, software: [], dirty: false, busy: false, loaded: false };
+	var SIDES = ['before', 'after'];
+	var KIND_HINT = {
+		'': 'This decides how it opens on your website.',
+		poster: 'Visitors drag a slider to compare Before and After.',
+		flyer: 'A slider for the first page. Each version also opens as a page-turning book.',
+		brochure: 'A slider for the first page. Each version also opens as a page-turning book, or as a tri-fold.'
+	};
+	function rdStatus(main, sub, pct) { $('rd-status').textContent = main; $('rd-sub').textContent = sub || ''; $('rd-progress').style.width = (pct || 0) + '%'; }
+	function rdChanged() { rd.dirty = true; rdStatus('Not published yet', 'Changes go live when you press Publish.', 0); }
+	function rdFail(text) { msg($('rd-error'), text); window.scrollTo(0, 0); }
+	function css(src) { return 'url("' + String(src).replace(/"/g, '%22') + '")'; }
+	function sideThumb(x) { return (x.images && x.images[0]) || (x.pdf && x.pdf.thumb) || ''; }
+	function renderRdList() {
+		$('rd-stats').textContent = !rd.loaded ? 'Loading…' : rd.list.length ? plural(rd.list.length, 'redesign', 'redesigns') + ' on your Portfolio page.' : 'None on your website yet.';
+		var ul = $('rd-bin'); ul.innerHTML = '';
+		if (!rd.loaded) return;
+		if (!rd.list.length) {
+			var li = document.createElement('li'); li.style.gridColumn = '1 / -1';
+			li.innerHTML = '<div class="empty"><h2>Add your first redesign</h2><p>Take a poster, flyer or brochure you saw somewhere, and show how you would design it.</p></div>';
+			var b = document.createElement('button'); b.className = 'btn btn--gold'; b.type = 'button'; b.textContent = 'Add a redesign';
+			b.addEventListener('click', function () { openRd(null); });
+			li.firstChild.appendChild(b); ul.appendChild(li); return;
+		}
+		rd.list.forEach(function (p) {
+			var li = document.createElement('li');
+			var b = document.createElement('button'); b.type = 'button'; b.className = 'tile'; b.setAttribute('aria-label', 'Edit ' + p.title);
+			var m = document.createElement('span'); m.className = 'tile-media tile-media--two';
+			SIDES.forEach(function (k) { var i = document.createElement('i'), t = sideThumb(p[k]); if (t) i.style.backgroundImage = css(t); m.appendChild(i); });
+			var t = document.createElement('span'); t.className = 'tile-title'; t.textContent = p.title;
+			var c = document.createElement('span'); c.className = 'tile-cat'; c.textContent = p.kind.charAt(0).toUpperCase() + p.kind.slice(1);
+			b.appendChild(m); b.appendChild(t); b.appendChild(c);
+			b.addEventListener('click', function () { openRd(p); });
+			li.appendChild(b); ul.appendChild(li);
+		});
+	}
+	function openRd(p) {
+		rd.editing = p;
+		SIDES.forEach(function (k) {
+			var x = p ? p[k] : { images: [] };
+			rd[k] = { trifold: !!x.trifold, items: x.images.map(function (path) { return { path: path, preview: path }; }), pdf: x.pdf ? { file: x.pdf.file, thumb: x.pdf.thumb, pages: x.pdf.pages, preview: x.pdf.thumb, title: 'PDF' } : null };
+		});
+		msg($('rd-error'));
+		$('rd-h').textContent = p ? p.title : 'New redesign';
+		$('rd-title').value = p ? p.title : ''; $('rd-kind').value = p ? p.kind : '';
+		$('rd-seen').value = p ? p.seen_at : ''; $('rd-changes').value = p ? p.changes : '';
+		$('rd-date').value = (p && p.date) || new Date().toISOString().slice(0, 10);
+		rd.software = p && p.software ? p.software.slice() : [];
+		softwareChips($('rd-sw'), rd, rdChanged);
+		$('rd-delete-zone').hidden = !p;
+		renderSides();
+		rdStatus(p ? 'No changes yet' : 'Not published yet', 'Changes go live when you press Publish.', 0);
+		rd.dirty = false;
+		show('v-rde');
+		if (!p) $('rd-title').focus();
+	}
+	function renderSides() { $('rd-kind-hint').textContent = KIND_HINT[$('rd-kind').value]; SIDES.forEach(renderSide); }
+	function renderSide(k) {
+		var x = rd[k], name = k === 'before' ? 'Before' : 'After', box = $('rd-' + k + '-track'); box.innerHTML = '';
+		if (x.pdf) {
+			var row = document.createElement('div'); row.className = 'rd-pdf';
+			var im = document.createElement('img'); im.src = x.pdf.preview; im.alt = 'First page of the PDF'; row.appendChild(im);
+			var tx = document.createElement('span'); var b = document.createElement('b'); b.textContent = x.pdf.title || 'PDF';
+			var sm = document.createElement('small'); sm.textContent = plural(x.pdf.pages, 'page', 'pages'); tx.appendChild(b); tx.appendChild(sm); row.appendChild(tx);
+			row.appendChild(tool('✕', 'Remove the ' + name + ' PDF', false, function () { x.pdf = null; rdChanged(); renderSide(k); }));
+			box.appendChild(row);
+		}
+		x.items.forEach(function (it, i) {
+			var d = document.createElement('div'); d.className = 'clip';
+			var im = document.createElement('img'); im.src = it.preview; im.alt = name + ' photo ' + (i + 1); d.appendChild(im);
+			var no = document.createElement('span'); no.className = 'clip-no'; no.textContent = i + 1; d.appendChild(no);
+			var tools = document.createElement('div'); tools.className = 'clip-tools';
+			var swap = function (by) { return function () { x.items.splice(i, 1); x.items.splice(i + by, 0, it); rdChanged(); renderSide(k); }; };
+			tools.appendChild(tool('◀', 'Move ' + name + ' photo ' + (i + 1) + ' earlier', i === 0, swap(-1)));
+			tools.appendChild(tool('▶', 'Move ' + name + ' photo ' + (i + 1) + ' later', i === x.items.length - 1, swap(1)));
+			var rm = tool('✕', 'Remove ' + name + ' photo ' + (i + 1), false, function () { x.items.splice(i, 1); rdChanged(); renderSide(k); }); rm.className = 'rm'; tools.appendChild(rm);
+			d.appendChild(tools); box.appendChild(d);
+		});
+		$('rd-' + k + '-add').textContent = x.pdf ? 'Use something else' : x.items.length ? 'Add more photos' : 'Add photos or a PDF';
+		var fold = $('rd-' + k + '-fold'); fold.innerHTML = '';
+		if ($('rd-kind').value === 'brochure') fold.appendChild(foldBox(x, 'It needs the two full flat sheets, outside first, then inside.', rdChanged));
+	}
+	function addSide(k, files) {
+		if (rd.busy) return;
+		files = Array.prototype.slice.call(files || []);
+		var x = rd[k], isPdf = function (f) { return f.type === 'application/pdf' || /\.pdf$/i.test(f.name); };
+		var pdf = files.filter(isPdf)[0], photos = files.filter(function (f) { return !isPdf(f) && (/^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|heic)$/i.test(f.name)); });
+		if (!pdf && !photos.length) { if (files.length) rdFail('Only photos or a PDF can be added.'); return; }
+		// One side is either photos or one PDF
+		if (pdf && x.items.length && !confirm('Use this PDF instead of the photos you added here?')) return;
+		if (!pdf && x.pdf && !confirm('Use these photos instead of the PDF?')) return;
+		msg($('rd-error')); rd.busy = true; $('rd-publish').disabled = true;
+		var bad = '';
+		(pdf ? preparePdf(pdf).then(function (p) {
+			if (!p.thumbBlob) throw new Error(pdf.name + ' couldn’t be opened. Try exporting it again.');
+			x.items = []; x.pdf = p;
+		}) : photos.reduce(function (chain, file, n) {
+			return chain.then(function () {
+				rdStatus('Preparing photos', 'Photo ' + (n + 1) + ' of ' + photos.length, (n + 1) / photos.length * 100);
+				return prepareImage(file).then(function (r) { x.pdf = null; x.items.push({ blob: r.blob, ext: r.ext, name: file.name.replace(/\.[^.]+$/, ''), preview: URL.createObjectURL(r.blob) }); }).catch(function (e) { bad = e.message; });
+			});
+		}, Promise.resolve())).catch(function (e) { bad = e.message; }).then(function () {
+			rd.busy = false; $('rd-publish').disabled = false; rdChanged(); renderSide(k); if (bad) rdFail(bad);
+		});
+	}
+	SIDES.forEach(function (k) {
+		$('rd-' + k + '-files').addEventListener('change', function () { var f = Array.prototype.slice.call(this.files); this.value = ''; addSide(k, f); });
+		var drop = $('rd-' + k + '-drop');
+		['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('is-over'); }); });
+		['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('is-over'); }); });
+		drop.addEventListener('drop', function (e) { addSide(k, e.dataTransfer && e.dataTransfer.files); });
+	});
+	$('rd-kind').addEventListener('change', renderSides);
+	$('rd-form').addEventListener('input', function () { if (!rd.busy) rdChanged(); });
+	$('rd-form').addEventListener('submit', function (e) { e.preventDefault(); });
+	$('rd-new').addEventListener('click', function () { openRd(null); });
+	$('rd-back').addEventListener('click', function () { if (canLeave()) show('v-rd'); });
+	function rdBusy(on) { rd.busy = on; ['rd-publish', 'rd-delete', 'rd-back'].forEach(function (id) { $(id).disabled = on; }); $('rd-publish').textContent = on ? 'Publishing…' : 'Publish'; }
+	$('rd-publish').addEventListener('click', function () {
+		if (rd.busy) return;
+		msg($('rd-error'));
+		var title = $('rd-title').value.trim(), kind = $('rd-kind').value;
+		if (!title) { rdFail('Give this redesign a name.'); $('rd-title').focus(); return; }
+		if (!kind) { rdFail('Choose whether it’s a poster, flyer or brochure.'); $('rd-kind').focus(); return; }
+		if (!rd.before.items.length && !rd.before.pdf) { rdFail('Add the original design under Before.'); return; }
+		if (!rd.after.items.length && !rd.after.pdf) { rdFail('Add your redesign under After.'); return; }
+		var files = [];
+		SIDES.forEach(function (k) {
+			var x = rd[k];
+			files = files.concat(x.items.filter(function (it) { return it.blob; }));
+			if (x.pdf && x.pdf.blob) {
+				if (!x.pdf.up) x.pdf.up = [{ blob: x.pdf.blob, ext: 'pdf', name: x.pdf.fname }, { blob: x.pdf.thumbBlob, ext: 'jpg', name: x.pdf.fname + '-cover' }];
+				files = files.concat(x.pdf.up);
+			}
+		});
+		var todo = files.filter(function (f) { return !f.path; }), sent = 0;
+		rdBusy(true); rdStatus('Publishing', 'Saving to your website…', 4);
+		todo.reduce(function (chain, f) {
+			return chain.then(function () {
+				rdStatus('Uploading files', 'File ' + (sent + 1) + ' of ' + todo.length, (sent + .3) / (todo.length + 1) * 100);
+				return toBase64(f.blob).then(function (data) { return api('upload', { name: f.name, ext: f.ext, data: data }); }).then(function (r) { f.path = r.path; f.sha = r.sha; sent++; });
+			});
+		}, Promise.resolve()).then(function () {
+			rdStatus('Publishing', 'Saving to your website…', 92);
+			var out = { title: title, kind: kind, date: $('rd-date').value, seen_at: $('rd-seen').value, changes: $('rd-changes').value, software: rd.software };
+			SIDES.forEach(function (k) {
+				var x = rd[k], up = x.pdf && x.pdf.up;
+				out[k] = { images: x.items.map(function (it) { return it.path; }), trifold: !!x.trifold, pdf: x.pdf ? { file: up ? up[0].path : x.pdf.file, thumb: up ? up[1].path : x.pdf.thumb, pages: x.pdf.pages } : null };
+			});
+			return api('save-redesign', { slug: rd.editing ? rd.editing.slug : null, redesign: out, uploads: files.map(function (f) { return { path: f.path, sha: f.sha }; }) });
+		}).then(function (r) {
+			rd.dirty = false; rdBusy(false);
+			showDone(rd.editing ? 'Changes published' : 'Published', 'Your website updates in about a minute. If the page isn’t there yet, wait a moment and refresh.', r.url, rd.after.pdf ? rd.after.pdf.preview : rd.after.items[0].preview, title, true);
+			loadProjects();
+		}).catch(function (err) {
+			rdBusy(false); rdStatus('Not published', 'Fix the problem above, then press Publish again.', 0);
+			rdFail(err.message + (sent ? ' The files that already uploaded are kept, so just press Publish again.' : ''));
+		});
+	});
+	$('rd-delete').addEventListener('click', function () {
+		var p = rd.editing; if (!p || rd.busy) return;
+		if (!confirm('Delete “' + p.title + '” from your website?')) return;
+		rdBusy(true); rdStatus('Deleting', 'Removing it from your website…', 50);
+		api('delete', { slug: p.slug }).then(function () {
+			rd.dirty = false; rdBusy(false);
+			showDone('Deleted', '“' + p.title + '” will disappear from your website in about a minute.', '/portfolio/#redesigns', '', '✓', true);
+			loadProjects();
+		}).catch(function (err) { rdBusy(false); rdStatus('Not deleted', '', 0); rdFail(err.message); });
+	});
+
+	// ---------- visitors ----------
+	var vis = { days: 30, ask: 0 };
+	var PAGE_NAMES = { '/': 'Home', '/portfolio/': 'Portfolio', '/about-me/': 'About me', '/contact/': 'Contact', '/recommend/': 'Testimonial form', '/thanks/': 'Thank-you page' };
+	function shortDay(d) { return new Date(d + 'T00:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); }
+	function loadVisits() {
+		var ask = ++vis.ask;
+		Array.prototype.forEach.call($('vis-range').children, function (b) { b.setAttribute('aria-pressed', String(+b.dataset.days === vis.days)); });
+		msg($('vis-msg')); $('vis-body').style.opacity = .5;
+		api('visits?days=' + vis.days + '&tz=' + -new Date().getTimezoneOffset()).then(function (d) {
+			if (ask !== vis.ask) return; // a newer period was picked meanwhile
+			$('vis-body').style.opacity = '';
+			if (d.note) msg($('vis-msg'), d.note);
+			renderVisits(d);
+		}).catch(function (e) { if (ask === vis.ask) { $('vis-body').style.opacity = ''; msg($('vis-msg'), e.message); } });
+	}
+	$('vis-range').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { vis.days = +b.dataset.days; loadVisits(); } });
+	function renderVisits(d) {
+		var days = d.days || [], sum = function (k) { return days.reduce(function (a, x) { return a + x[k]; }, 0); };
+		$('vis-who').textContent = sum('visitors').toLocaleString(); $('vis-views').textContent = sum('views').toLocaleString();
+		$('vis-today').textContent = days.length ? days[days.length - 1].visitors : '–';
+		$('vis-note').textContent = d.since ? 'Counting since ' + fmtDate(d.since) + '.' : 'No visits counted yet. They appear here as people open your website.';
+		drawDays(days);
+		var rows = days.slice().reverse().map(function (x) { return '<tr><td>' + shortDay(x.date) + '</td><td>' + x.visitors + '</td><td>' + x.views + '</td></tr>'; }).join('');
+		$('vis-table').innerHTML = '<table><thead><tr><th>Day</th><th>Visitors</th><th>Pages opened</th></tr></thead><tbody>' + rows + '</tbody></table>';
+		var titles = {};
+		state.projects.concat(rd.list).forEach(function (p) { titles['/work/' + p.slug + '/'] = p.title; });
+		bars('vis-pages', d.pages, function (n) { return titles[n] || PAGE_NAMES[n] || n; }, ['time', 'times']);
+		bars('vis-from', d.from, function (n) { return n === 'direct' ? 'Direct link, WhatsApp or typed in' : n; }, ['visitor', 'visitors']);
+		bars('vis-dev', d.devices, function (n) { return { m: 'Phone', t: 'Tablet', c: 'Computer' }[n] || n; }, ['visitor', 'visitors']);
+		var names = window.Intl && Intl.DisplayNames ? new Intl.DisplayNames(undefined, { type: 'region' }) : null;
+		bars('vis-geo', d.countries, function (n) { try { return /^[A-Z]{2}$/.test(n) && n !== 'XX' && names ? names.of(n) : 'Unknown'; } catch (e) { return n; } }, ['visitor', 'visitors']);
+	}
+	function bars(id, list, label, unit) {
+		var ul = $(id); ul.innerHTML = '';
+		if (!list || !list.length) { ul.innerHTML = '<li><span>Nothing yet.</span></li>'; return; }
+		list.forEach(function (x) {
+			var li = document.createElement('li'), b = document.createElement('b'), n = document.createElement('span'), bar = document.createElement('i');
+			b.textContent = label(x.name); b.title = b.textContent; n.textContent = plural(x.count, unit[0], unit[1]);
+			bar.style.setProperty('--w', Math.max(2, Math.round(x.count / list[0].count * 100)) + '%');
+			li.appendChild(b); li.appendChild(n); li.appendChild(bar); ul.appendChild(li);
+		});
+	}
+	function drawDays(days) {
+		var box = $('vis-plot'); box.innerHTML = '';
+		if (!days.length) return;
+		var W = Math.max(260, box.clientWidth), H = 220, L = 30, B = 24, T = 10, ph = H - B - T;
+		var top = Math.max.apply(null, days.map(function (x) { return x.visitors; }));
+		var unit = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000].filter(function (u) { return top / u <= 4; })[0] || 10000;
+		var max = Math.max(unit, Math.ceil(top / unit) * unit), step = (W - L) / days.length, w = Math.min(24, Math.max(1.5, step - (step > 8 ? 4 : 1.5)));
+		var y = function (v) { return T + ph - v / max * ph; }, out = '';
+		for (var g = 0; g <= max; g += unit) out += '<line x1="' + L + '" x2="' + W + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="#E6ECF1"/><text x="' + (L - 8) + '" y="' + (y(g) + 4) + '" text-anchor="end">' + g + '</text>';
+		var every = Math.ceil(days.length / Math.max(2, Math.floor((W - L) / 70)));
+		days.forEach(function (x, i) {
+			var cx = L + step * (i + .5), h = x.visitors / max * ph, q = Math.min(4, w / 2, h), x0 = cx - w / 2, b = T + ph;
+			out += '<g data-i="' + i + '">' + (h ? '<path class="bar-m" d="M' + x0 + ' ' + b + 'V' + (b - h + q) + 'q0 ' + -q + ' ' + q + ' ' + -q + 'h' + (w - 2 * q) + 'q' + q + ' 0 ' + q + ' ' + q + 'V' + b + 'z"/>' : '') +
+				'<rect class="hit" x="' + (L + step * i) + '" y="0" width="' + step + '" height="' + (H - B) + '"/></g>';
+			if ((days.length - 1 - i) % every === 0) out += '<text x="' + Math.min(cx, W - 18) + '" y="' + (H - 4) + '" text-anchor="middle">' + shortDay(x.date) + '</text>';
+		});
+		box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Visitors each day. The same numbers are in the table below.">' + out + '</svg><div class="vis-tip" hidden></div>';
+		var tip = box.lastChild;
+		var over = function (e) {
+			var g = e.target.closest && e.target.closest('g[data-i]'); if (!g) { tip.hidden = true; return; }
+			var i = +g.dataset.i, x = days[i];
+			tip.innerHTML = '<b>' + plural(x.visitors, 'visitor', 'visitors') + '</b>' + plural(x.views, 'page opened', 'pages opened') + '<br>' + shortDay(x.date);
+			tip.hidden = false;
+			var half = tip.offsetWidth / 2;
+			tip.style.left = Math.max(half, Math.min(W - half, L + step * (i + .5))) + 'px';
+			tip.style.top = Math.max(tip.offsetHeight, y(x.visitors) - 8) + 'px';
+		};
+		box.firstChild.addEventListener('pointermove', over); box.firstChild.addEventListener('pointerdown', over);
+		box.firstChild.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') tip.hidden = true; });
+		vis.last = days;
+	}
+	var visT; window.addEventListener('resize', function () { clearTimeout(visT); visT = setTimeout(function () { if (!$('v-vis').hidden && vis.last) drawDays(vis.last); }, 150); });
 
 	// ---------- testimonials ----------
 	var tst = { list: [], editing: -1, dirty: false, busy: false };

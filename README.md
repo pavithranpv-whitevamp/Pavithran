@@ -55,6 +55,8 @@ Cloudflare's free KV plan allows 1 GB of storage in total and about 1,000 saves 
   (a mix of the newest, from projects with "Show on the Home page" on). Tapping a tile plays it right there; arrows go to the next piece. YouTube Shorts
   links (`youtube.com/shorts/…`) are shown vertical, other links wide. Nothing to set up — it's
   built from your projects automatically.
+- **Showcase on project pages:** any project with 3 or more photos gets a 3D stage with a timeline strip, then a wall
+  of every photo in its own shape. It is built automatically from the project's photos, in their admin order.
 - **PDFs:** in the admin page, **PDFs → Add a PDF** (up to 10 MB each). Each one gets a card on the project
   page that opens a separate viewer with page buttons, zoom and download. Files are saved in `pdfs/`;
   the viewer is `src/_pdf.html`, `src/assets/js/pdf-viewer.js` and the pdf.js library in `src/assets/pdfjs/`.

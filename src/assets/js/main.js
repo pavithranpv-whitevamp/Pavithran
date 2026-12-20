@@ -217,7 +217,7 @@
 	}
 
 	// Project images: click to view large, with previous/next and Esc to close
-	var shots = Array.prototype.slice.call(document.querySelectorAll('.entry .gallery img'));
+	var shots = Array.prototype.slice.call(document.querySelectorAll('.entry .pw img'));
 	if (shots.length) {
 		var lb = document.createElement('div');
 		lb.className = 'lightbox';
@@ -247,6 +247,127 @@
 			if (e.key === 'ArrowLeft') { show(cur - 1); }
 			if (e.key === 'ArrowRight') { show(cur + 1); }
 		});
+	}
+
+	// Showcase on project pages: a 3D stage you can swipe, drag or play, with a timeline strip below it.
+	// "pos" is the position along the pictures (2.5 = halfway from the 3rd to the 4th) and always eases to "goal".
+	document.querySelectorAll('.sc').forEach(function (sc) {
+		var $$ = function (q) { return Array.prototype.slice.call(sc.querySelectorAll(q)); };
+		var stage = sc.querySelector('.sc-stage'), cards = $$('.sc-card'), clips = $$('.sc-clip'), glows = $$('.sc-glow i');
+		var tl = sc.querySelector('.sc-tl'), head = sc.querySelector('.sc-head'), num = sc.querySelector('.sc-count b'), playBtn = sc.querySelector('.sc-play');
+		var n = cards.length, pos = 0, goal = 0, now = -1, raf = 0, W = 1, HOLD = 4000;
+		var playing = !calm, seen = false, hover = false, spent = 0, last = 0, drag = null, moved = false;
+		var mod = function (v) { return ((v % n) + n) % n; };
+		var away = function (i, at) { return mod(i - at + n / 2) - n / 2; }; // shortest way round
+		var load = function (i) { var im = cards[mod(i)].firstElementChild; if (!im.src) { im.src = im.getAttribute('data-src'); } };
+
+		var setNow = function (i) {
+			if (i === now) { return; }
+			now = i;
+			for (var k = -2; k <= 2; k++) { load(i + k); }
+			num.textContent = (i < 9 ? '0' : '') + (i + 1);
+			cards.forEach(function (c, j) { c.classList.toggle('is-now', j === i); c.tabIndex = j === i ? 0 : -1; });
+			clips.forEach(function (c, j) { c.classList.toggle('is-now', j === i); if (j === i) { c.setAttribute('aria-current', 'true'); } else { c.removeAttribute('aria-current'); } });
+			var off = glows[0].classList.contains('is-on') ? 1 : 0;
+			glows[off].style.backgroundImage = 'url("' + cards[i].firstElementChild.getAttribute('data-src') + '")';
+			glows[off].classList.add('is-on'); glows[1 - off].classList.remove('is-on');
+			var c = clips[i];
+			tl.scrollTo({ left: c.offsetLeft - (tl.clientWidth - c.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' });
+		};
+		var render = function () {
+			var side = W < 600 ? 0.44 : 0.3, next = W < 600 ? 0.2 : 0.15;
+			cards.forEach(function (c, i) {
+				var d = away(i, pos), a = Math.abs(d), s = d < 0 ? -1 : 1, near = Math.min(a, 1);
+				var show = Math.max(0, Math.min(1, (Math.min(2.9, n / 2) - a) * 2.2));
+				c.style.visibility = show ? 'visible' : 'hidden';
+				c.style.opacity = show.toFixed(3);
+				c.style.zIndex = 100 - Math.round(a * 10);
+				c.style.setProperty('--dim', Math.min(0.62, a * 0.34).toFixed(3));
+				c.style.transform = 'translate(-50%, -50%) translate3d(' + (s * (near * side + Math.max(0, a - 1) * next) * W).toFixed(1) + 'px,0,' + (-near * 190 - Math.max(0, a - 1) * 130).toFixed(1) + 'px) rotateY(' + (-s * near * 34).toFixed(2) + 'deg)';
+			});
+			var at = mod(Math.round(pos));
+			setNow(at);
+			// the playhead runs across the current clip while the slideshow plays
+			var c = clips[at], part = playing ? Math.min(1, spent / HOLD) : 0.5;
+			head.style.transform = 'translateX(' + (c.offsetLeft + c.offsetWidth * part).toFixed(1) + 'px)';
+		};
+		var tick = function (t) {
+			raf = 0;
+			var dt = last ? Math.min(60, t - last) : 16; last = t;
+			if (!drag) {
+				pos += (goal - pos) * (calm ? 1 : 1 - Math.exp(-dt / 130));
+				if (Math.abs(goal - pos) < 0.0008) { pos = goal = mod(goal); }
+				if (playing && seen && !hover && !document.hidden && !document.body.classList.contains('lb-open') && pos === goal) {
+					spent += dt;
+					if (spent >= HOLD) { spent = 0; goal += 1; }
+				}
+			}
+			render();
+			if (drag || pos !== goal || (playing && seen)) { wake(); } else { last = 0; }
+		};
+		var wake = function () { if (!raf) { raf = requestAnimationFrame(tick); } };
+		var setPlay = function (v) { playing = v; spent = 0; sc.classList.toggle('is-still', !v); playBtn.setAttribute('aria-label', v ? 'Pause the slideshow' : 'Play the slideshow'); wake(); };
+		var step = function (d) { setPlay(false); goal = Math.round(goal) + d; wake(); };
+		var to = function (i) { setPlay(false); goal = Math.round(pos + away(i, pos)); wake(); };
+
+		sc.querySelector('.sc-prev').addEventListener('click', function () { step(-1); });
+		sc.querySelector('.sc-next').addEventListener('click', function () { step(1); });
+		playBtn.addEventListener('click', function () { setPlay(!playing); });
+		clips.forEach(function (c, i) { c.addEventListener('click', function () { to(i); }); });
+		cards.forEach(function (c, i) {
+			c.addEventListener('click', function () {
+				if (moved) { moved = false; return; }
+				if (i !== now) { to(i); return; }
+				setPlay(false);
+				if (shots[i]) { shots[i].click(); } // same picture in the wall below: opens it large
+			});
+		});
+		sc.addEventListener('keydown', function (e) {
+			if (document.body.classList.contains('lb-open')) { return; }
+			var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+			if (d) { e.preventDefault(); step(d); }
+		});
+		stage.addEventListener('pointerdown', function (e) { if (e.button) { return; } moved = false; drag = { x: e.clientX, from: pos, v: 0, lx: e.clientX, lt: e.timeStamp }; });
+		window.addEventListener('pointermove', function (e) {
+			if (!drag) { return; }
+			var dx = e.clientX - drag.x;
+			if (!moved && Math.abs(dx) < 6) { return; }
+			if (!moved) { moved = true; setPlay(false); stage.classList.add('is-drag'); }
+			drag.v = (e.clientX - drag.lx) / Math.max(1, e.timeStamp - drag.lt); drag.lx = e.clientX; drag.lt = e.timeStamp;
+			pos = drag.from - dx / (W * (W < 600 ? 0.6 : 0.34)); wake();
+		});
+		var drop = function () {
+			if (!drag) { return; }
+			var d = drag; drag = null; stage.classList.remove('is-drag');
+			if (moved) {
+				goal = Math.round(pos - d.v * 0.35);
+				if (goal === Math.round(d.from) && Math.abs(pos - d.from) > 0.14) { goal += pos > d.from ? 1 : -1; }
+				setTimeout(function () { moved = false; }, 60); // the click that ends a drag is not a tap
+			}
+			wake();
+		};
+		window.addEventListener('pointerup', drop); window.addEventListener('pointercancel', drop);
+		sc.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { hover = true; } });
+		sc.addEventListener('pointerleave', function () { hover = false; });
+		var size = function () { W = stage.clientWidth || 1; render(); };
+		window.addEventListener('resize', size);
+		sc.classList.toggle('is-still', !playing);
+		if (!playing) { playBtn.setAttribute('aria-label', 'Play the slideshow'); }
+		size();
+		if ('IntersectionObserver' in window) {
+			new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; if (seen) { wake(); } }, { threshold: 0.35 }).observe(stage);
+		} else { seen = true; wake(); }
+	});
+
+	// The wall's pictures rise into place one after another, the first time it is seen
+	var pw = document.querySelector('.pw');
+	if (pw && !calm && 'IntersectionObserver' in window && pw.getBoundingClientRect().top > window.innerHeight) {
+		pw.classList.add('is-wait');
+		Array.prototype.forEach.call(pw.children, function (f, i) { f.style.setProperty('--i', i); });
+		var pwIo = new IntersectionObserver(function (es) {
+			if (es[0].isIntersecting) { pwIo.disconnect(); pw.classList.remove('is-wait'); pw.classList.add('is-come'); }
+		}, { rootMargin: '0px 0px -60px' });
+		pwIo.observe(pw);
 	}
 
 	// Videos on project pages: show the thumbnail, load YouTube only when someone presses play

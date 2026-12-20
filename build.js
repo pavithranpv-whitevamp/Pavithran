@@ -309,6 +309,59 @@ const compare = (p) => {
 			</div>`;
 };
 
+// Split pictures into rows that all fill the full width, so every picture keeps its own shape and the edges
+// still line up. Tries every way to break the list and keeps the one with the most even row heights.
+// Returns, for each picture, its share of the row and how many gaps that row has.
+function rows(ratios, min, max, want) {
+  const n = ratios.length, best = [0], from = [0];
+  for (let end = 1; end <= n; end++) {
+    best[end] = Infinity;
+    for (let size = 1; size <= Math.min(max, end); size++) {
+      const sum = ratios.slice(end - size, end).reduce((a, r) => a + r, 0);
+      const cost = best[end - size] + Math.log(sum / want) ** 2 * size + (size < min && n >= min ? 1 : 0);
+      if (cost < best[end]) { best[end] = cost; from[end] = end - size; }
+    }
+  }
+  const out = [];
+  for (let end = n; end > 0; end = from[end]) {
+    const row = ratios.slice(from[end], end), sum = row.reduce((a, r) => a + r, 0);
+    out.unshift(...row.map((r) => ({ share: r / sum, gaps: row.length - 1 })));
+  }
+  return out;
+}
+
+// How a project's pictures are shown: a 3D stage with a timeline strip (3 or more pictures; needs JavaScript),
+// then a wall with every picture in its own shape.
+function showcase(p, shots) {
+  const n = shots.length;
+  const ratios = shots.map((src) => Math.max(0.4, Math.min(2.6, ratioOf(src) || 0.8)));
+  const alt = (i) => `${esc(p.title)} — image ${i + 1}`;
+  const two = (x) => String(x).padStart(2, '0');
+  const stage = n < 3 ? '' : `<section class="sc" aria-roledescription="carousel" aria-label="${esc(p.title)} showcase">
+				<div class="sc-glow" aria-hidden="true"><i></i><i></i></div>
+				<div class="sc-top"><span class="sc-name">${esc(p.title)}</span><span class="sc-count" aria-live="off"><b>01</b> / ${two(n)}</span></div>
+				<div class="sc-stage">
+${shots.map((src, i) => `					<button type="button" class="sc-card" style="--r:${ratios[i].toFixed(4)}" aria-label="${alt(i)}"><img data-src="${esc(src)}" alt="" draggable="false" decoding="async"></button>`).join('\n')}
+				</div>
+				<div class="sc-bar">
+					<button type="button" class="sc-btn sc-play" aria-label="Pause the slideshow"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M4.5 3h2.4v10H4.5zM9.1 3h2.4v10H9.1z"/><path class="i-play" d="M5 2.8v10.4L13 8z"/></svg></button>
+					<div class="sc-tl"><div class="sc-track">
+${shots.map((src, i) => `						<button type="button" class="sc-clip" style="--r:${ratios[i].toFixed(4)}" aria-label="Show image ${i + 1}"><img src="${esc(src)}" alt="" loading="lazy" decoding="async" draggable="false"></button>`).join('\n')}
+						<span class="sc-head" aria-hidden="true"></span>
+					</div></div>
+					<button type="button" class="sc-btn sc-prev" aria-label="Previous image">&larr;</button>
+					<button type="button" class="sc-btn sc-next" aria-label="Next image">&rarr;</button>
+				</div>
+			</section>`;
+  const wide = rows(ratios, 2, 5, 3.1), phone = rows(ratios, 2, 3, 1.7);
+  const wall = `<div class="pw${n === 1 ? ' pw--one' : ''}">
+${shots.map((src, i) => `				<figure style="--r:${ratios[i].toFixed(4)};--w:${wide[i].share.toFixed(5)};--g:${wide[i].gaps};--mw:${phone[i].share.toFixed(5)};--mg:${phone[i].gaps}"><img src="${esc(src)}" alt="${alt(i)}" loading="${n < 3 ? 'eager' : 'lazy'}" decoding="async"></figure>`).join('\n')}
+			</div>`;
+  return `${stage}${n < 3 ? '' : `
+			<h2 class="pw-h">All ${n} designs</h2>`}
+			${wall}`;
+}
+
 function projectBody(p, i) {
   const prev = projects[i - 1], next = projects[i + 1];
   const lite = (v, n) => `<a class="yt-lite${v.short ? ' yt-lite--v' : ''}" href="${v.short ? `https://www.youtube.com/shorts/${v.id}` : `https://www.youtube.com/watch?v=${v.id}`}" data-yt="${v.id}" data-label="${esc(p.title)}${p.vids.length > 1 ? ` — video ${n + 1}` : ''}" target="_blank" rel="noopener" aria-label="Play ${esc(p.title)}${p.vids.length > 1 ? ` video ${n + 1}` : ''}">${thumbImg({ kind: 'video', ...v }, '', n < 4 ? ' loading="eager"' : '')}<span class="piece-play" aria-hidden="true"></span></a>`;
@@ -319,13 +372,7 @@ function projectBody(p, i) {
   ].filter(Boolean).join('\n\t\t\t');
   // On a redesign page the first "after" image is already in the comparison, so the gallery shows the rest
   const shots = p.redesign && p.before ? p.images.slice(1) : p.images;
-  // All frames in a project share one shape (the middle one of its pictures), so rows line up; the picture is shown whole.
-  const ratios = shots.map(ratioOf).filter(Boolean).sort((a, b) => a - b);
-  const frame = ratios.length ? Math.max(0.5, Math.min(2, ratios[Math.floor(ratios.length / 2)])) : 1;
-  const cols = shots.length === 1 ? 1 : frame > 1.2 || shots.length === 2 || shots.length === 4 ? 2 : 3;
-  const gallery = shots.length
-    ? `<div class="gallery gallery--${cols}${frame > 1.2 ? ' gallery--wide' : ''}" style="--frame:${frame.toFixed(4)}">\n${shots.map((src, n) => `				<figure><img src="${esc(src)}" alt="${esc(p.title)} — image ${n + 1}" loading="${n < 2 ? 'eager' : 'lazy'}"></figure>`).join('\n')}\n			</div>`
-    : '';
+  const gallery = shots.length ? showcase(p, shots) : '';
   const pdfs = p.pdfs.length
     ? `<div class="pdf-list">${p.pdfs.map((x, n) => `<a class="pdf-card" href="/work/${p.slug}/pdf-${n + 1}/">
 				<span class="pdf-thumb">${x.thumb ? `<img src="${esc(x.thumb)}" alt="" loading="lazy" decoding="async">` : '<b>PDF</b>'}</span>

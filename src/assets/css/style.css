@@ -732,8 +732,6 @@ body.lb-open { overflow: hidden; }
 .yt-lite .piece-play { width: 4.4rem; height: 4.4rem; margin: -2.2rem 0 0 -2.2rem; }
 .yt-lite:hover .piece-play { background: var(--gold); border-color: var(--gold); transform: scale(1.1); }
 .yt-lite:hover .piece-play::before { border-left-color: var(--navy); }
-.yt-lite.is-playing .piece-play { display: none; }
-.yt-lite iframe { z-index: 3; position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .shorts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-block: 2.5rem; max-width: var(--wrap) !important; }
 .shorts--few { grid-template-columns: repeat(auto-fit, minmax(0, 320px)); justify-content: center; }
 .shorts .yt-lite { aspect-ratio: 9 / 16; height: auto; border-radius: var(--r-md); }
@@ -1072,6 +1070,30 @@ body.lb-open { overflow: hidden; }
 .sc-clip.is-now::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--gold); border-radius: inherit; }
 .sc-head { position: absolute; left: 0; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--gold); pointer-events: none; }
 .sc-head::before { content: ""; position: absolute; left: 50%; top: 0; width: 12px; height: 11px; margin-left: -6px; background: var(--gold); clip-path: polygon(0 0, 100% 0, 100% 45%, 50% 100%, 0 45%); }
+/* Video in the player: our own controls, hidden while it plays (main.js: ytVideo) */
+.yv { position: relative; width: 100%; height: 100%; background: #000; color: #fff; }
+.yv-ui { position: absolute; inset: 0; opacity: 0; transition: opacity .25s; cursor: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; background: linear-gradient(transparent 68%, rgba(8, 24, 38, .8)); }
+.yv.is-ui .yv-ui { opacity: 1; cursor: pointer; }
+.yv.is-wait .yv-ui { display: none; }
+.yv:not(.is-ui) .yv-ui > * { pointer-events: none; }
+.player .yv-ui button { position: static; margin: 0; flex: none; width: 2.6rem; height: 2.6rem; padding: 0; background: none; color: #fff; }
+.player .yv-ui button:hover { color: var(--gold); transform: none; }
+.yv-ui svg { width: 22px; height: 22px; fill: currentColor; }
+.player .yv-ui .yv-big { position: absolute; left: 50%; top: 50%; width: 4.4rem; height: 4.4rem; margin: -2.2rem 0 0 -2.2rem; background: rgba(15, 44, 67, .72); border: 2px solid rgba(255, 255, 255, .85); }
+.player .yv-ui .yv-big:hover { background: var(--gold); border-color: var(--gold); color: var(--navy); }
+.yv-big svg { width: 30px; height: 30px; }
+.yv .i-play, .yv .i-mute, .yv.is-paused .i-pause, .yv.is-mute .i-loud { display: none; }
+.yv.is-paused .i-play, .yv.is-mute .i-mute { display: inline; }
+.yv-bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: .5rem; padding: .4rem .6rem .5rem 1rem; cursor: default; font: 600 .78rem/1 var(--font-mono); }
+.yv-seek { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 2rem; margin: 0; background: none; cursor: pointer; --at: 0%; }
+.yv-seek::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--gold) var(--at), rgba(255, 255, 255, .35) 0); }
+.yv-seek::-moz-range-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--gold) var(--at), rgba(255, 255, 255, .35) 0); }
+.yv-seek::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: var(--gold); }
+.yv-seek::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--gold); }
+.yv :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.player.is-short .yv-bar { gap: .25rem; padding-left: .75rem; }
+.player.is-short .yv-len { display: none; }
+
 @media (max-width: 600px) {
 	.js .sc { --h: clamp(280px, 42vh, 380px); border-radius: 18px; }
 	.sc-stage { height: calc(var(--h) + 2.5rem); }

@@ -56,7 +56,7 @@
 			}
 		};
 		// a video takes over the mouse, so hide the follower instead of leaving it stuck on top
-		var onVideo = function (e) { return e.target && e.target.tagName === 'IFRAME'; };
+		var onVideo = function (e) { return e.target && e.target.closest && e.target.closest('iframe, .yv'); };
 		document.addEventListener('mousemove', function (e) {
 			if (onVideo(e)) { root.classList.remove('cursor-on'); return; }
 			x = e.clientX;
@@ -370,23 +370,107 @@
 		pwIo.observe(pw);
 	}
 
-	// Videos on project pages: show the thumbnail, load YouTube only when someone presses play
-	document.querySelectorAll('.yt-lite').forEach(function (a) {
-		a.addEventListener('click', function (e) {
-			e.preventDefault();
-			var f = document.createElement('iframe');
-			f.src = 'https://www.youtube-nocookie.com/embed/' + a.getAttribute('data-yt') + '?autoplay=1&rel=0&playsinline=1';
-			f.title = a.getAttribute('data-label') || 'Video';
-			f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
-			f.allowFullscreen = true;
-			a.appendChild(f);
-			a.classList.add('is-playing'); // hides the play button so it doesn't sit on top of the video
-			a.removeAttribute('href');
-		}, { once: true });
-	});
+	// A YouTube video with its own buttons switched off and ours on top. Ours stay hidden while it plays: they
+	// show when the mouse moves over the video, or on a tap on touch screens, and fade out again after a moment.
+	var ytApi = null;
+	var loadYtApi = function () {
+		if (!ytApi) {
+			ytApi = new Promise(function (ok, no) {
+				if (window.YT && window.YT.Player) { ok(window.YT); return; }
+				window.onYouTubeIframeAPIReady = function () { ok(window.YT); };
+				var sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api';
+				sc.onerror = function () { ytApi = null; no(new Error('YouTube API did not load')); };
+				document.head.appendChild(sc);
+			});
+		}
+		return ytApi;
+	};
+	var ytVideo = function (stage, id, title) {
+		var src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1';
+		var box = document.createElement('div'); box.className = 'yv is-wait';
+		var f = document.createElement('iframe');
+		f.src = src + '&controls=0&disablekb=1&fs=0&iv_load_policy=3&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
+		f.title = title; f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture'; f.allowFullscreen = true;
+		box.appendChild(f);
+		var ui = document.createElement('div'); ui.className = 'yv-ui';
+		ui.innerHTML = '<button class="yv-big" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="i-play" d="M8 4.8v14.4L19.5 12z"/></svg></button>' +
+			'<div class="yv-bar"><span class="yv-now">0:00</span><input class="yv-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Position in the video"><span class="yv-len">0:00</span>' +
+			'<button class="yv-mute" type="button" aria-label="Mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.2L12 19V5L7.2 9.5z"/><path class="i-loud" d="M15 8.5a5 5 0 0 1 0 7M17.6 6a8.6 8.6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="i-mute" d="M15.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>' +
+			'<button class="yv-full" type="button" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
+		box.appendChild(ui); stage.appendChild(box);
+		var q = function (c) { return ui.querySelector(c); };
+		var big = q('.yv-big'), seek = q('.yv-seek'), muteB = q('.yv-mute'), fullB = q('.yv-full');
+		var yt = null, on = false, dead = false, hideT = null, poll = null, sliding = false, giveUp = null;
+		var time = function (t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); };
+		var hide = function () { clearTimeout(hideT); if (on && !sliding) { box.classList.remove('is-ui'); } };
+		var show = function () { box.classList.add('is-ui'); clearTimeout(hideT); hideT = setTimeout(hide, 2500); };
+		var update = function () {
+			if (!yt || !yt.getDuration) { return; }
+			var len = yt.getDuration() || 0, at = yt.getCurrentTime() || 0;
+			q('.yv-len').textContent = time(len);
+			if (!sliding) { q('.yv-now').textContent = time(at); seek.value = len ? Math.round(at / len * 1000) : 0; }
+			seek.style.setProperty('--at', seek.value / 10 + '%');
+		};
+		var toggle = function () { if (!yt) { return; } if (on) { yt.pauseVideo(); } else { yt.playVideo(); } };
+		var state = function (st) {
+			if (dead) { return; }
+			if (st === 0) { yt.seekTo(0, true); yt.pauseVideo(); } // finished: back to the start instead of YouTube's "more videos"
+			if (st === 1) { box.classList.remove('is-wait'); } // until it has started, taps go to YouTube itself: iPhones insist on that
+			if (st === 1 || st === 2 || st === 0) {
+				var was = on; on = st === 1;
+				box.classList.toggle('is-paused', !on);
+				big.setAttribute('aria-label', on ? 'Pause' : 'Play');
+				if (!on) { clearTimeout(hideT); box.classList.add('is-ui'); } else if (!was) { hideT = setTimeout(hide, 900); }
+			}
+			update();
+		};
+		// If our controls can't connect, fall back to YouTube's own player rather than a video nobody can control
+		var plain = function () { if (dead || yt) { return; } dead = true; ui.remove(); f.src = src; };
+		giveUp = setTimeout(plain, 15000);
+		loadYtApi().then(function (YT) {
+			if (dead) { return; }
+			var p = new YT.Player(f, { events: {
+				onReady: function () { if (dead) { return; } clearTimeout(giveUp); yt = p; state(p.getPlayerState()); poll = setInterval(update, 250); },
+				onStateChange: function (e) { if (!yt && !dead) { clearTimeout(giveUp); yt = p; } state(e.data); },
+				onError: function () { box.classList.add('is-wait'); box.classList.remove('is-ui'); }, // let YouTube's own message show
+			} });
+		}).catch(plain);
 
-	// On-page player for the work wall: tap a piece to watch it here, arrows for the next one
-	var pieces = Array.prototype.slice.call(document.querySelectorAll('.piece[data-yt], .piece[data-img]'));
+		ui.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') { show(); } });
+		box.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { hide(); } });
+		var touch = false;
+		ui.addEventListener('pointerdown', function (e) { touch = e.pointerType !== 'mouse'; });
+		ui.addEventListener('click', function (e) {
+			if (e.target !== ui) { return; }
+			if (!touch) { toggle(); show(); } else if (box.classList.contains('is-ui')) { hide(); } else { show(); }
+		});
+		big.addEventListener('click', function () { toggle(); show(); });
+		seek.addEventListener('input', function () {
+			if (!yt) { return; }
+			sliding = true; show();
+			var t = seek.value / 1000 * yt.getDuration();
+			q('.yv-now').textContent = time(t); seek.style.setProperty('--at', seek.value / 10 + '%'); yt.seekTo(t, false);
+		});
+		seek.addEventListener('change', function () { if (yt) { yt.seekTo(seek.value / 1000 * yt.getDuration(), true); } sliding = false; show(); });
+		muteB.addEventListener('click', function () {
+			if (!yt) { return; }
+			var m = !box.classList.contains('is-mute');
+			if (m) { yt.mute(); } else { yt.unMute(); }
+			box.classList.toggle('is-mute', m); muteB.setAttribute('aria-label', m ? 'Turn the sound on' : 'Mute'); show();
+		});
+		var goFull = box.requestFullscreen || box.webkitRequestFullscreen;
+		if (!goFull) { fullB.remove(); } else { // iPhones have no full screen for pages
+			fullB.addEventListener('click', function () {
+				if (document.fullscreenElement || document.webkitFullscreenElement) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } else { goFull.call(box); }
+				show();
+			});
+		}
+		ui.addEventListener('focusin', function (e) { if (e.target.matches(':focus-visible')) { show(); } });
+		return { toggle: function () { toggle(); show(); }, destroy: function () { dead = true; clearTimeout(giveUp); clearTimeout(hideT); clearInterval(poll); box.remove(); } };
+	};
+
+	// On-page player: tap a piece on the Home page wall, or a video on a project page, to watch it large; arrows for the next one
+	var pieces = Array.prototype.slice.call(document.querySelectorAll('.piece[data-yt], .piece[data-img], .yt-lite[data-yt]'));
 	if (pieces.length) {
 		var pv = document.createElement('div');
 		pv.className = 'player';
@@ -396,34 +480,34 @@
 		pv.innerHTML = '<div class="player-stage"></div><button class="pv-close" type="button" aria-label="Close">&times;</button><button class="pv-prev" type="button" aria-label="Previous piece">&larr;</button><button class="pv-next" type="button" aria-label="Next piece">&rarr;</button><div class="player-cap"><span class="pt"></span><span class="ct"></span><a class="pp" href="#">Open project &rarr;</a></div>';
 		document.body.appendChild(pv);
 		var stage = pv.querySelector('.player-stage');
-		var plCur = 0, plList = [], opener = null;
+		var plCur = 0, plList = [], opener = null, video = null;
+		var clear = function () { if (video) { video.destroy(); video = null; } stage.innerHTML = ''; };
 		var visible = function () { return pieces.filter(function (x) { return !x.hidden; }); };
 		var play = function (i) {
 			plCur = (i + plList.length) % plList.length;
 			var el = plList[plCur], yt = el.getAttribute('data-yt');
-			stage.innerHTML = '';
-			pv.classList.toggle('is-short', el.hasAttribute('data-short'));
+			var lite = el.classList.contains('yt-lite');
+			clear();
+			pv.classList.toggle('is-short', el.hasAttribute('data-short') || el.classList.contains('yt-lite--v'));
 			pv.classList.toggle('is-img', !yt);
 			if (yt) {
-				var f = document.createElement('iframe');
-				f.src = 'https://www.youtube-nocookie.com/embed/' + yt + '?autoplay=1&rel=0&playsinline=1';
-				f.title = el.getAttribute('aria-label') || 'Video';
-				f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
-				f.allowFullscreen = true;
-				stage.appendChild(f);
+				video = ytVideo(stage, yt, el.getAttribute('data-label') || el.getAttribute('aria-label') || 'Video');
 			} else {
 				var im = document.createElement('img');
 				im.src = el.getAttribute('data-img'); im.alt = el.getAttribute('aria-label') || '';
 				stage.appendChild(im);
 			}
-			pv.querySelector('.pt').textContent = el.getAttribute('data-title') || '';
+			pv.querySelector('.pt').textContent = el.getAttribute('data-title') || el.getAttribute('data-label') || '';
 			pv.querySelector('.ct').textContent = (plCur + 1) + ' / ' + plList.length;
-			pv.querySelector('.pp').href = el.getAttribute('data-project') || '/portfolio/';
+			var pp = pv.querySelector('.pp'); // on a project page the project is already open, so link to YouTube instead
+			pp.href = lite ? el.href : el.getAttribute('data-project') || '/portfolio/';
+			pp.textContent = lite ? 'YouTube ↗' : 'Open project →';
+			if (lite) { pp.target = '_blank'; pp.rel = 'noopener'; } else { pp.removeAttribute('target'); }
 			var many = plList.length > 1;
 			pv.querySelector('.pv-prev').hidden = !many; pv.querySelector('.pv-next').hidden = !many;
 		};
 		var close = function () {
-			pv.classList.remove('is-open'); stage.innerHTML = ''; document.body.classList.remove('lb-open');
+			pv.classList.remove('is-open'); clear(); document.body.classList.remove('lb-open');
 			if (opener) { opener.focus(); }
 		};
 		pieces.forEach(function (el) {
@@ -444,6 +528,8 @@
 		document.addEventListener('keydown', function (e) {
 			if (!pv.classList.contains('is-open')) { return; }
 			if (e.key === 'Escape') { close(); }
+			if (e.key === ' ' && video && e.target.tagName !== 'BUTTON') { e.preventDefault(); video.toggle(); }
+			if (e.target.type === 'range') { return; } // arrows move the slider there
 			if (e.key === 'ArrowLeft') { play(plCur - 1); }
 			if (e.key === 'ArrowRight') { play(plCur + 1); }
 		});

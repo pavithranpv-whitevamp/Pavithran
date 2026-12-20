@@ -18,5 +18,13 @@
     "/images/gurusastha-trifold-brochure-07-20261219173145-v9fy.jpg",
     "/images/gurusastha-trifold-brochure-08-20261219173147-2lo6.jpg"
   ],
+  "pdfs": [
+    {
+      "file": "/pdfs/gurusastha-trifold-brochure-20261220101104-0lrm.pdf",
+      "title": "Gurusastha Trifold Brochure",
+      "thumb": "/images/gurusastha-trifold-brochure-cover-20261220101107-b5xj.jpg",
+      "pages": 8
+    }
+  ],
   "hidden": []
 }

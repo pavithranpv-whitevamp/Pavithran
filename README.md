@@ -58,7 +58,7 @@ Cloudflare's free KV plan allows 1 GB of storage in total and about 1,000 saves 
 - **Showcase on project pages:** any project with 3 or more photos gets a 3D stage with a timeline strip, then a wall
   of every photo in its own shape. It is built automatically from the project's photos, in their admin order.
 - **PDFs:** in the admin page, **PDFs → Add a PDF** (up to 10 MB each). Each one gets a card on the project
-  page that opens a separate viewer with page buttons and zoom. Files are saved in `pdfs/`;
+  page that opens a separate viewer: a book whose pages turn, or a list of all pages with zoom. Files are saved in `pdfs/`;
   **+ New brochure from photos** does the same with photos already in the project: tap them in page order.
   The viewer is `src/_pdf.html`, `src/assets/js/pdf-viewer.js` and the pdf.js library in `src/assets/pdfjs/`.
 - **Testimonials:** admin page → **Testimonials**. Send colleagues the link

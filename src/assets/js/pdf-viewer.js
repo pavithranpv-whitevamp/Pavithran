@@ -1,5 +1,6 @@
 // The separate PDF viewer. Pages are drawn with pdf.js (src/assets/pdfjs/), so it works on phones
 // that can't show a PDF inside a website. Only pages near the screen are drawn, to save memory.
+// Opens as a book whose pages turn (src/assets/page-flip/); "All pages" shows them in a list, with zoom.
 // It also shows booklets: photos from a project, one per page (data-images instead of data-pdf).
 const box = document.getElementById('pages');
 const msg = document.getElementById('msg');
@@ -7,7 +8,10 @@ const $ = (id) => document.getElementById(id);
 const file = document.body.dataset.pdf;
 const LIB = '/assets/pdfjs/';
 
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 let zoom = 1, current = 1, pages = [];
+let book = null; // the open book: { flip, leaves, single, ... }, or null in the "All pages" list
 
 const fitWidth = (p) => {
 	const cs = getComputedStyle(box);
@@ -60,6 +64,7 @@ function layout() {
 }
 
 function count() {
+	if (book) return;
 	const mid = box.scrollTop + box.clientHeight / 2;
 	let n = pages.findIndex((p) => p.el.offsetTop + p.el.offsetHeight + 8 > mid) + 1;
 	const atEnd = box.scrollTop > 0 && box.scrollTop + box.clientHeight >= box.scrollHeight - 2;
@@ -74,18 +79,152 @@ const go = (n) => {
 };
 const setZoom = (z) => { zoom = Math.max(1, Math.min(4, z)); layout(); count(); };
 
-$('prev').onclick = () => go(current - 1);
-$('next').onclick = () => go(current + 1);
-$('in').onclick = () => setZoom(zoom + 0.5);
+
+// ---------- the book ----------
+const middle = () => pages.map((p) => p.ratio).sort((a, b) => a - b)[Math.floor((pages.length - 1) / 2)];
+// Pages of a very different shape (a flat print sheet after the folded panels) don't fit in a book; the list still has them.
+const bookPages = () => { const m = middle(); return pages.filter((p) => p.ratio / m < 1.35 && m / p.ratio < 1.35); };
+
+function drop(l) {
+	if (l.task) l.task.cancel();
+	if (l.url) URL.revokeObjectURL(l.url);
+	l.task = l.url = null; l.el.replaceChildren();
+}
+
+// Draw the pages around the open one; drop the ones far away to save memory.
+function fillLeaves() {
+	const b = book, at = b.flip.getCurrentPageIndex();
+	b.leaves.forEach((l, i) => {
+		const near = Math.abs(i - at) <= 4;
+		if (!l.p.pdf) { if (near && !l.el.firstChild) { const im = new Image(); im.alt = ''; im.draggable = false; im.src = l.p.src; l.el.append(im); } return; }
+		if (!near) { drop(l); return; }
+		if (l.task) return;
+		const base = l.p.pdf.getViewport({ scale: 1 });
+		const scale = Math.min((Math.min(b.w, b.h * l.p.ratio) / base.width) * Math.min(window.devicePixelRatio || 1, 2) * 1.15, Math.sqrt(8e6 / (base.width * base.height)));
+		const viewport = l.p.pdf.getViewport({ scale }), canvas = document.createElement('canvas');
+		canvas.width = Math.floor(viewport.width); canvas.height = Math.floor(viewport.height);
+		const task = l.task = l.p.pdf.render({ canvas, canvasContext: canvas.getContext('2d'), viewport });
+		// as a picture, because the turning page is a copy and a copied canvas comes out blank
+		task.promise.then(() => new Promise((ok) => canvas.toBlob(ok, 'image/jpeg', 0.93))).then((blob) => {
+			canvas.width = canvas.height = 0;
+			if (l.task !== task || !blob) return;
+			const im = new Image();
+			im.alt = ''; im.draggable = false; im.src = l.url = URL.createObjectURL(blob);
+			l.el.replaceChildren(im);
+		}, (e) => { if (e.name !== 'RenderingCancelledException') console.error(e); });
+	});
+}
+
+// A closed book shows only its front (or back) cover, so slide that page to the middle.
+function centre(i) {
+	const b = book, n = b.leaves.length;
+	const x = b.single ? 0 : i === 0 ? -25 : i === n - 1 && n % 2 === 0 ? 25 : 0;
+	b.move.style.transform = `translateX(${x}%)`;
+}
+
+function bookCount() {
+	const b = book, n = b.leaves.length, i = b.flip.getCurrentPageIndex();
+	const two = !b.single && i > 0 && i + 1 < n;
+	current = pages.indexOf(b.leaves[i].p) + 1;
+	$('count').textContent = (two ? `${i + 1}–${i + 2}` : i + 1) + ' / ' + n;
+	$('prev').disabled = i === 0; $('next').disabled = (two ? i + 1 : i) >= n - 1;
+}
+
+function turn(d) {
+	const b = book, n = b.leaves.length, i = b.flip.getCurrentPageIndex();
+	if (b.flip.getState() !== 'read') return;
+	if (d > 0 ? $('next').disabled : $('prev').disabled) return;
+	const to = b.single ? i + d : d > 0 ? (i === 0 ? 1 : i + 2) : Math.max(0, i === 1 ? 0 : i - 2);
+	centre(Math.min(n - 1, to));
+	if (calm) { b.flip.turnToPage(to); } else if (d > 0) { b.flip.flipNext('bottom'); } else { b.flip.flipPrev('bottom'); }
+}
+
+let PageFlip = null;
+function openBook() {
+	closeBook();
+	const list = bookPages(), host = $('book'), ratio = middle();
+	box.hidden = true; host.hidden = false;
+	const cs = getComputedStyle(host);
+	const W = host.clientWidth - parseFloat(cs.paddingLeft) * 2, H = host.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+	// two pages side by side on wide screens; one page at a time on phones and for wide pages
+	const single = W < 640 || ratio > 1.15;
+	const h = Math.floor(Math.min(H, W / (single ? 1 : 2) / ratio)), w = Math.floor(h * ratio);
+	const move = document.createElement('div'), root = document.createElement('div');
+	move.className = 'book-move' + (single ? ' is-single' : '');
+	move.style.width = (single ? w : w * 2) + 'px'; move.style.height = h + 'px';
+	move.append(root); host.replaceChildren(move);
+	const leaves = list.map((p) => {
+		const el = document.createElement('div');
+		el.className = 'leaf'; el.setAttribute('role', 'img'); el.setAttribute('aria-label', `Page ${pages.indexOf(p) + 1}`);
+		return { p, el, task: null };
+	});
+	root.append(...leaves.map((l) => l.el));
+	const start = Math.max(0, list.indexOf(pages[current - 1]));
+	const flip = new PageFlip(root, {
+		width: w, height: h, size: 'fixed', showCover: true, usePortrait: single, startPage: start,
+		flippingTime: 800, maxShadowOpacity: 0.45, mobileScrollSupport: false, swipeDistance: 20, showPageCorners: !calm, autoSize: false,
+	});
+	flip.loadFromHTML(leaves.map((l) => l.el));
+	leaves.forEach((l, i) => flip.getPage(i).setDensity('soft')); // covers bend like paper, not like board
+	// With one page on screen the library only turns it if dragged right off the edge; a third of the way is enough.
+	if (single) {
+		const fc = flip.getFlipController(), stop = fc.stopMove;
+		fc.stopMove = function () {
+			const pos = this.calc && this.calc.getPosition(), r = this.getBoundsRect();
+			if (pos && pos.x > 0 && pos.x < r.pageWidth * 0.67 && this.state === 'user_fold') {
+				this.animateFlippingTo(pos, { x: -r.pageWidth, y: this.calc.getCorner() === 'bottom' ? r.height : 0 }, true);
+			} else { stop.call(this); }
+		};
+	}
+	// the library skips quick taps on touch screens: right half = next page, left half = back
+	let tap = null;
+	root.addEventListener('touchstart', (e) => { const t = e.changedTouches[0]; tap = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, at: Date.now() } : null; }, { passive: true });
+	root.addEventListener('touchend', (e) => {
+		const t = e.changedTouches[0];
+		if (!tap || Date.now() - tap.at > 240 || Math.hypot(t.clientX - tap.x, t.clientY - tap.y) > 10) return;
+		const r = root.getBoundingClientRect();
+		turn(t.clientX < r.left + r.width * (single ? 0.35 : 0.5) ? -1 : 1);
+	});
+	book = { flip, leaves, single, move, w, h, W: innerWidth, H: innerHeight };
+	document.body.classList.add('is-book');
+	const sync = () => { centre(flip.getCurrentPageIndex()); bookCount(); fillLeaves(); };
+	flip.on('flip', () => { $('tip').hidden = true; sync(); });
+	sync();
+	$('view').textContent = `All ${pages.length} pages`;
+}
+
+function closeBook() {
+	if (!book) return;
+	const b = book; book = null;
+	b.leaves.forEach(drop);
+	try { b.flip.destroy(); } catch (e) { /* already gone */ }
+	$('book').replaceChildren(); $('book').hidden = true; $('tip').hidden = true; box.hidden = false;
+	document.body.classList.remove('is-book');
+	$('view').textContent = 'Book';
+}
+
+// Leave the book for the list, at the same page
+function openList(z) {
+	const at = current;
+	closeBook();
+	zoom = z || 1; current = at; layout();
+	box.scrollTop = pages[at - 1].el.offsetTop - 16;
+	count();
+}
+
+$('view').onclick = () => { if (book) { openList(1); } else { openBook(); } };
+$('prev').onclick = () => (book ? turn(-1) : go(current - 1));
+$('next').onclick = () => (book ? turn(1) : go(current + 1));
+$('in').onclick = () => (book ? openList(1.5) : setZoom(zoom + 0.5));
 $('out').onclick = () => setZoom(zoom - 0.5);
 $('fit').onclick = () => setZoom(1);
 document.addEventListener('keydown', (e) => {
 	if (e.ctrlKey || e.metaKey || e.altKey) return;
-	if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go(current + 1); }
-	if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(current - 1); }
-	if (e.key === '+' || e.key === '=') setZoom(zoom + 0.5);
-	if (e.key === '-') setZoom(zoom - 0.5);
-	if (e.key === '0') setZoom(1);
+	if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); $('next').onclick(); }
+	if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); $('prev').onclick(); }
+	if (e.key === '+' || e.key === '=') $('in').onclick();
+	if (e.key === '-' && !book) setZoom(zoom - 0.5);
+	if (e.key === '0' && !book) setZoom(1);
 });
 
 function start(list) {
@@ -95,7 +234,19 @@ function start(list) {
 	$('bar').hidden = false;
 	layout(); count();
 	box.addEventListener('scroll', count, { passive: true });
-	let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { layout(); count(); }, 120); });
+	let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => {
+		if (!book) { layout(); count(); return; }
+		// a phone's address bar sliding away is not worth rebuilding the book for
+		if (innerWidth !== book.W || Math.abs(innerHeight - book.H) > 120) openBook();
+	}, 150); });
+	if (bookPages().length > 1) {
+		import('/assets/page-flip/page-flip.module.js').then((m) => {
+			PageFlip = m.PageFlip;
+			$('view').hidden = false;
+			openBook();
+			if (!calm) $('tip').hidden = false;
+		}).catch((e) => console.error(e)); // the list still works without it
+	}
 }
 function pageBox(i, total) {
 	const el = document.createElement('div');
@@ -112,7 +263,7 @@ function pageBox(i, total) {
 				const el = pageBox(i, list.length), img = new Image();
 				img.alt = ''; img.decoding = 'async'; img.loading = i < 2 ? 'eager' : 'lazy'; img.src = src;
 				el.append(img);
-				return { el, ratio };
+				return { el, ratio, src };
 			}));
 			return;
 		}

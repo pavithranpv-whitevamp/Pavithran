@@ -243,7 +243,7 @@ const cardImg = (p) => {
 const card = (p) => `<a class="card${p.redesign ? ' card--rd' : ''} reveal" href="/work/${p.slug}/" data-cats="${p.categories.map(catSlug).join(' ')}" data-sw="${p.software.map(swSlug).join(' ')}"${p.category ? ` data-main="${esc(p.category)}"` : ''}>
 	<div class="card-media">
 		${p.cover ? cardImg(p) : `<span class="card-ph" aria-hidden="true">${esc(p.title.charAt(0))}</span>`}
-		${p.redesign && p.before ? `<img class="card-before" src="${esc(p.before)}" alt="" loading="lazy" decoding="async"><span class="card-split" aria-hidden="true"><i>Before</i><i>After</i></span>` : ''}
+		${p.redesign && p.before ? `<img class="card-before" src="${esc(p.before)}" alt="" loading="lazy" decoding="async"><span class="card-split" aria-hidden="true"><i class="is-b">Before</i><i class="is-a">After</i><span class="card-knob"></span></span>` : ''}
 		${p.redesign ? '<span class="card-badge">Redesign</span>' : ''}
 		<span class="card-hover" aria-hidden="true"><span class="card-view">${p.redesign ? 'See the redesign' : 'View project'} &rarr;</span></span>
 	</div>

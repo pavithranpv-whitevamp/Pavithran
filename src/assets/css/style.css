@@ -936,19 +936,20 @@ body.lb-open { overflow: hidden; }
 .card-stats span { display: inline-flex; align-items: center; gap: .3rem; }
 .card-stats svg { width: 15px; height: 15px; }
 
-/* Redesign cards: split Before | After; hovering wipes the Before away to reveal the redesign */
-.card-before { z-index: 1; clip-path: inset(0 50% 0 0); filter: saturate(.8); }
+/* Redesign cards: the gold line is a wiper (main.js). Wipe left = more After, wipe right = more Before */
+.card--rd .card-media { --pos: 50%; touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; }
+.card--rd .card-media img { -webkit-user-drag: none; pointer-events: none; }
+.card-before { z-index: 1; clip-path: inset(0 calc(100% - var(--pos)) 0 0); transition: none; }
 .card-split { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.card-split::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; margin-left: -1.5px; background: var(--gold); box-shadow: 0 0 0 1px rgba(15, 44, 67, .25); transition: left .6s cubic-bezier(.2, .8, .2, 1); }
-.card-split i { position: absolute; top: .7rem; font: 700 .6rem/1 var(--font-display); font-style: normal; letter-spacing: .12em; text-transform: uppercase; padding: .4rem .55rem; border-radius: var(--r-pill); transition: opacity .3s; }
-.card-split i:first-child { left: .7rem; background: rgba(15, 44, 67, .82); color: var(--paper); }
-.card-split i:last-child { right: .7rem; background: var(--gold); color: var(--navy); }
-.card--rd:hover .card-before, .card--rd:focus-visible .card-before { clip-path: inset(0 100% 0 0); }
-.card--rd:hover .card-split::before, .card--rd:focus-visible .card-split::before { left: 0; }
-.card--rd:hover .card-split i:first-child { opacity: 0; }
+.card-split::before { content: ""; position: absolute; top: 0; bottom: 0; left: var(--pos); width: 3px; margin-left: -1.5px; background: var(--gold); box-shadow: 0 0 0 1px rgba(15, 44, 67, .25); }
+.card-knob { position: absolute; top: 50%; left: var(--pos); width: 2.5rem; height: 2.5rem; margin: -1.25rem 0 0 -1.25rem; border-radius: 50%; background: var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M16 14l-6 6 6 6zM24 14l6 6-6 6z' fill='%23163B58'/%3E%3C/svg%3E") center / contain; box-shadow: 0 6px 16px -4px rgba(0, 0, 0, .45); }
+.card-split i { position: absolute; top: .7rem; font: 700 .6rem/1 var(--font-display); font-style: normal; letter-spacing: .12em; text-transform: uppercase; padding: .4rem .55rem; border-radius: var(--r-pill); transition: opacity .2s; }
+.card-split .is-b { left: .7rem; background: rgba(15, 44, 67, .82); color: var(--paper); }
+.card-split .is-a { right: .7rem; background: var(--gold); color: var(--navy); }
+.card-media[data-side="a"] .is-b, .card-media[data-side="b"] .is-a { opacity: 0; }
 .card--rd:hover .card-img { transform: none; }
+.card--rd .card-hover { background: none; pointer-events: none; }
 .card-badge { position: absolute; z-index: 2; left: .7rem; bottom: .7rem; font: 700 .6rem/1 var(--font-display); letter-spacing: .12em; text-transform: uppercase; color: var(--paper); background: rgba(15, 44, 67, .82); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); padding: .4rem .55rem; border-radius: var(--r-pill); }
-.card--rd:hover .card-badge { opacity: 0; }
 .card-before + .card-split + .card-badge { display: none; }
 
 .rd-intro { display: flex; align-items: center; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; padding: 1.25rem 1.4rem; margin-bottom: 1.5rem; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 12px; }
@@ -984,12 +985,6 @@ body.lb-open { overflow: hidden; }
 	.pf-cover-word { -webkit-text-stroke-width: 1px; }
 	.pf-tools, .pf-avail { display: none; }
 }
-@media (hover: none) {
-	.card--rd .card-before { animation: rd-peek 5s ease-in-out infinite; }
-	.card--rd .card-split::before { animation: rd-line 5s ease-in-out infinite; }
-}
-@keyframes rd-peek { 0%, 35% { clip-path: inset(0 50% 0 0); } 50%, 85% { clip-path: inset(0 100% 0 0); } 100% { clip-path: inset(0 50% 0 0); } }
-@keyframes rd-line { 0%, 35% { left: 50%; } 50%, 85% { left: 0; } 100% { left: 50%; } }
 
 /* ==========================================================================
    19. Project page — Behance-style case study + Before/After for redesigns

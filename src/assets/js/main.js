@@ -581,6 +581,56 @@
 		}
 	});
 
+	// Wiper on the redesign cards: wipe left to see After, right to see Before. A plain click or tap still opens the page.
+	document.querySelectorAll('.card--rd').forEach(function (card) {
+		var box = card.querySelector('.card-media');
+		if (!box || !box.querySelector('.card-before')) { return; }
+		var pos = 50, startX = 0, down = false, wiped = false, touched = false;
+		var set = function (v) {
+			pos = Math.max(0, Math.min(100, v));
+			box.style.setProperty('--pos', pos + '%');
+			box.setAttribute('data-side', pos < 25 ? 'a' : pos > 75 ? 'b' : '');
+		};
+		var at = function (e) {
+			var r = box.getBoundingClientRect(), v = (e.clientX - r.left) / r.width * 100;
+			set(v < 4 ? 0 : v > 96 ? 100 : v);
+		};
+		box.addEventListener('dragstart', function (e) { e.preventDefault(); });
+		card.addEventListener('dragstart', function (e) { e.preventDefault(); });
+		box.addEventListener('pointerdown', function (e) { if (e.button) { return; } down = true; wiped = false; touched = true; startX = e.clientX; });
+		box.addEventListener('pointermove', function (e) {
+			if (down && !wiped && Math.abs(e.clientX - startX) > 6) {
+				wiped = true;
+				if (box.setPointerCapture) { try { box.setPointerCapture(e.pointerId); } catch (x) {} }
+			}
+			// a mouse moves the wiper just by passing over; a finger has to wipe
+			if (wiped && down || !down && e.pointerType === 'mouse') { touched = true; at(e); }
+		});
+		['pointerup', 'pointercancel'].forEach(function (t) { box.addEventListener(t, function () { down = false; }); });
+		card.addEventListener('click', function (e) { if (wiped) { e.preventDefault(); wiped = false; } });
+		card.addEventListener('keydown', function (e) {
+			var d = e.key === 'ArrowLeft' ? -10 : e.key === 'ArrowRight' ? 10 : 0;
+			if (d) { e.preventDefault(); touched = true; set(pos + d); }
+		});
+		// the first time a card is seen, the line glides once to show that it moves
+		if (!calm && 'IntersectionObserver' in window) {
+			var seen = new IntersectionObserver(function (es) {
+				if (!es[es.length - 1].isIntersecting) { return; }
+				seen.disconnect();
+				var t0 = null;
+				var glide = function (t) {
+					if (touched) { return; }
+					if (t0 === null) { t0 = t; }
+					var k = Math.min(1, (t - t0) / 1600);
+					set(50 - Math.sin(k * Math.PI * 2) * 22);
+					if (k < 1) { requestAnimationFrame(glide); }
+				};
+				setTimeout(function () { requestAnimationFrame(glide); }, 500);
+			}, { threshold: 0.6 });
+			seen.observe(box);
+		}
+	});
+
 	// Before / After slider on redesign pages
 	document.querySelectorAll('.rd-compare').forEach(function (box) {
 		var range = box.querySelector('.rd-range');

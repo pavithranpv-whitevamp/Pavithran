@@ -282,6 +282,17 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 .vid-sw .up-state { font-size: .62rem; }
 .vid-thumb { width: 72px; aspect-ratio: 16 / 9; border-radius: 8px; background: var(--mist) center / cover no-repeat; display: grid; place-items: center; color: var(--muted); font-size: .7rem; text-align: center; }
 .vid .rm { width: 48px; min-height: 50px; border-radius: 12px; border: 0; background: var(--paper); color: var(--danger); font: 700 1.05rem/1 var(--display); cursor: pointer; }
+.books { display: grid; gap: 14px; }
+.book { border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: var(--white); }
+.book-top { display: grid; grid-template-columns: 1fr 48px; gap: 10px; align-items: center; }
+.book-top .rm { width: 48px; min-height: 50px; border-radius: 12px; border: 0; background: var(--paper); color: var(--danger); font: 700 1.05rem/1 var(--display); cursor: pointer; }
+.book-info { margin: 12px 0 8px; font-size: .88rem; color: var(--muted); }
+.book-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+.book-pick button { position: relative; padding: 0; border: 0; border-radius: 10px; overflow: hidden; aspect-ratio: 3 / 4; background: var(--mist) center / contain no-repeat; cursor: pointer; opacity: .6; }
+.book-pick button[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 3px var(--gold); }
+.book-pick b { position: absolute; left: 5px; top: 5px; min-width: 26px; height: 26px; padding: 0 6px; display: grid; place-items: center; border-radius: 8px; background: var(--gold); color: var(--navy); font: 700 .82rem/1 var(--display); }
+.book-also { display: flex; gap: 10px; align-items: center; margin-top: 12px; min-height: 32px; font-size: .9rem; cursor: pointer; }
+.book-also input { width: 20px; height: 20px; flex: none; accent-color: var(--navy); }
 .vid--pdf { grid-template-columns: 56px 1fr 48px; }
 .vid--pdf .vid-thumb { width: 56px; aspect-ratio: 4 / 5; background-size: contain; }
 .vid--pdf .up-state { display: block; margin-top: 4px; }
@@ -552,6 +563,10 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 					<span>Add a PDF</span>
 					<small>A picture of the first page is made for you.</small>
 				</label>
+				<h3 style="margin-top:26px">Make one from your photos</h3>
+				<p class="help">No PDF file? Tap photos from this project in page order. They open together in the same viewer, like a brochure.</p>
+				<div class="books" id="books"></div>
+				<button class="link-btn" type="button" id="book-add">+ New brochure from photos</button>
 			</section>
 
 			<section class="sec">
@@ -673,7 +688,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 	var DEFAULT_CATS = ['Graphic Design', 'Social Media Posters', 'Branding', 'Motion Graphics', 'Video Editing'];
 	var NEW_CAT = '__new__';
 	var $ = function (id) { return document.getElementById(id); };
-	var state = { projects: [], editing: null, items: [], pdfs: [], beforeKey: null, coverKey: null, extraCover: '', coverFile: null, also: [], dirty: false, busy: false };
+	var state = { projects: [], editing: null, items: [], pdfs: [], books: [], beforeKey: null, coverKey: null, extraCover: '', coverFile: null, also: [], dirty: false, busy: false };
 	var keySeq = 0;
 
 	// ---------- helpers ----------
@@ -897,7 +912,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 
 	// ---------- editor ----------
 	function openEditor(p) {
-		state.editing = p; state.items = []; state.pdfs = p && p.pdfs ? p.pdfs.map(function (x) { return { file: x.file, title: x.title, thumb: x.thumb, pages: x.pages, preview: x.thumb }; }) : []; state.beforeKey = null; state.coverKey = null; state.extraCover = ''; state.coverFile = null;
+		state.editing = p; state.items = []; state.pdfs = p && p.pdfs ? p.pdfs.map(function (x) { return { file: x.file, title: x.title, thumb: x.thumb, pages: x.pages, preview: x.thumb }; }) : []; state.books = []; state.beforeKey = null; state.coverKey = null; state.extraCover = ''; state.coverFile = null;
 		var cats = p ? (p.categories && p.categories.length ? p.categories : (p.category ? [p.category] : [])) : [];
 		state.also = cats.slice(1);
 		msg($('edit-error'));
@@ -924,6 +939,11 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 				if (p.redesign && p.before === path && !state.beforeKey) state.beforeKey = it.key;
 			});
 			if (p.cover && !state.coverKey) state.extraCover = p.cover;
+			state.books = (p.booklets || []).map(function (b) {
+				return { title: b.title, also: b.also, keys: b.pages.map(function (path) {
+					var it = state.items.filter(function (x) { return x.path === path; })[0]; return it && it.key;
+				}).filter(Boolean) };
+			});
 		}
 		renderTrack(); renderPdfs();
 		$('vids').innerHTML = '';
@@ -981,7 +1001,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 		renderTrack(); toast('Cover removed — the first photo is used');
 	});
 	function renderTrack() {
-		renderCover();
+		renderCover(); renderBooks();
 		var box = $('track'); box.innerHTML = '';
 		var ci = coverIndex();
 		state.items.forEach(function (it, i) {
@@ -1158,6 +1178,55 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 	['dragleave', 'drop'].forEach(function (ev) { $('pdf-drop').addEventListener(ev, function (e) { e.preventDefault(); this.classList.remove('is-over'); }); });
 	$('pdf-drop').addEventListener('drop', function (e) { addPdfs(e.dataTransfer && e.dataTransfer.files); });
 
+	// ---------- brochures made from this project's photos ----------
+	function renderBooks() {
+		var box = $('books'); box.innerHTML = '';
+		var have = state.items.map(function (it) { return it.key; });
+		var changed = function () { state.dirty = true; setStatus('Not published yet', 'Press Publish to update your website.', 0); };
+		state.books.forEach(function (b, bi) {
+			b.keys = b.keys.filter(function (k) { return have.indexOf(k) !== -1; }); // a removed photo leaves its brochure too
+			var el = document.createElement('div'); el.className = 'book';
+			var top = document.createElement('div'); top.className = 'book-top';
+			var inp = document.createElement('input'); inp.className = 'in'; inp.type = 'text'; inp.maxLength = 120; inp.placeholder = 'Name, e.g. Kaai Kinnam Flyer'; inp.value = b.title || '';
+			inp.setAttribute('aria-label', 'Name of brochure ' + (bi + 1));
+			inp.addEventListener('input', function () { b.title = inp.value; state.dirty = true; });
+			var rm = document.createElement('button'); rm.type = 'button'; rm.className = 'rm'; rm.textContent = '✕'; rm.setAttribute('aria-label', 'Remove brochure ' + (bi + 1) + ' (your photos stay)');
+			rm.addEventListener('click', function () { state.books.splice(bi, 1); changed(); renderBooks(); toast('Brochure removed. Your photos are still here.'); });
+			top.appendChild(inp); top.appendChild(rm); el.appendChild(top);
+			var info = document.createElement('p'); info.className = 'book-info'; el.appendChild(info);
+			var pick = document.createElement('div'); pick.className = 'book-pick'; el.appendChild(pick);
+			var btns = state.items.map(function (it, i) {
+				var t = document.createElement('button'); t.type = 'button';
+				t.style.backgroundImage = 'url("' + it.preview.replace(/"/g, '%22') + '")';
+				t.addEventListener('click', function () {
+					var at = b.keys.indexOf(it.key);
+					if (at === -1) b.keys.push(it.key); else b.keys.splice(at, 1);
+					changed(); paint();
+				});
+				pick.appendChild(t); return t;
+			});
+			var paint = function () {
+				info.textContent = !state.items.length ? 'Add photos above first.' : b.keys.length ? plural(b.keys.length, 'page', 'pages') + '. Tap a photo again to take it out.' : 'Tap your photos in page order.';
+				btns.forEach(function (t, i) {
+					var at = b.keys.indexOf(state.items[i].key);
+					t.setAttribute('aria-pressed', at === -1 ? 'false' : 'true');
+					t.setAttribute('aria-label', 'Photo ' + (i + 1) + (at === -1 ? '' : ', page ' + (at + 1)));
+					t.innerHTML = at === -1 ? '' : '<b>' + (at + 1) + '</b>';
+				});
+			};
+			paint();
+			var lab = document.createElement('label'); lab.className = 'book-also';
+			var ck = document.createElement('input'); ck.type = 'checkbox'; ck.checked = !!b.also;
+			ck.addEventListener('change', function () { b.also = ck.checked; changed(); });
+			lab.appendChild(ck); lab.appendChild(document.createTextNode('Also show these photos one by one in the project')); el.appendChild(lab);
+			box.appendChild(el);
+		});
+	}
+	$('book-add').addEventListener('click', function () {
+		state.books.push({ title: '', also: false, keys: [] }); state.dirty = true; renderBooks();
+		$('books').lastElementChild.querySelector('input').focus();
+	});
+
 	// ---------- videos ----------
 	function addVid(value, off) {
 		var row = document.createElement('div'); row.className = 'vid' + (off ? ' is-off' : '');
@@ -1250,6 +1319,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 		if (!title) { fail('Add a project title.'); $('f-title').focus(); return; }
 		if (badLink) { fail('This isn’t a YouTube link: ' + badLink); return; }
 		if (!state.items.length && !links.length && !state.pdfs.length) { fail('Add at least one photo, PDF or YouTube link.'); return; }
+		if (state.books.some(function (b) { return !b.keys.length; })) { fail('One of your brochures has no pages. Tap the photos you want in it, or remove it with ✕.'); return; }
 		var isRd = $('f-redesign').checked;
 		var beforeItem = isRd ? state.items.filter(function (it) { return it.key === state.beforeKey; })[0] : null;
 		if (isRd && state.items.length < 2) { fail('A redesign needs two photos: the original design (Before) and your redesign (After).'); return; }
@@ -1294,6 +1364,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 					title: title, category: main, categories: [main].concat(also).filter(Boolean),
 					date: $('f-date').value, show_on_home: $('f-home').checked,
 					cover: cover || '', description: $('f-desc').value, software: (state.software || []).slice(), youtube: links, images: images,
+					booklets: state.books.map(function (b) { return { title: (b.title || '').trim(), also: !!b.also, pages: b.keys.map(function (k) { return state.items.filter(function (it) { return it.key === k; })[0].path; }) }; }),
 					pdfs: state.pdfs.map(function (x) { return { file: x.up ? x.up[0].path : x.file, title: (x.title || '').trim(), thumb: x.up ? (x.up[1] ? x.up[1].path : '') : x.thumb, pages: x.pages }; }),
 					hidden: state.items.filter(function (it) { return it.off; }).map(function (it) { return it.path; }).concat(offLinks),
 					redesign: isRd, before: beforeItem ? beforeItem.path : '', seen_at: isRd ? $('f-seen').value : '', changes: isRd ? $('f-changes').value : ''

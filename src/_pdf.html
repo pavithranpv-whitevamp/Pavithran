@@ -5,23 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0F2C43">
-<title>{{TITLE}} (PDF) &ndash; Pavithran</title>
+<title>{{TITLE}} &ndash; Pavithran</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700&display=swap">
 <link rel="stylesheet" href="/assets/css/pdf-viewer.css">
 <link rel="icon" href="/images/cropped-Site-Icon-New-1-32x32.png" sizes="32x32">
 <script type="module" src="/assets/js/pdf-viewer.js"></script>
 </head>
-<body data-pdf="{{FILE}}">
+<body {{SOURCE}}>
 <header class="top">
 	<a class="back" href="{{BACK}}" aria-label="Back to the project">&larr;<span>Back</span></a>
 	<h1>{{TITLE}}</h1>
-	<a class="dl" href="{{FILE}}" download>Download</a>
+	<span class="side" aria-hidden="true"></span>
 </header>
-<main id="pages" tabindex="0" aria-label="PDF pages">
-	<p class="msg" id="msg" role="status">Opening the PDF&hellip;</p>
-	<noscript><p class="msg"><a href="{{FILE}}">Open the PDF file</a></p></noscript>
+<main id="pages" tabindex="0" aria-label="Pages">
+	<p class="msg" id="msg" role="status">Opening&hellip;</p>
+	<noscript><p class="msg">Please turn on JavaScript to see the pages.</p></noscript>
 </main>
-<div class="bar" id="bar" role="toolbar" aria-label="PDF controls" hidden>
+<div class="bar" id="bar" role="toolbar" aria-label="Page controls" hidden>
 	<button type="button" id="prev" aria-label="Previous page">&larr;</button>
 	<span class="count" id="count" aria-live="polite"></span>
 	<button type="button" id="next" aria-label="Next page">&rarr;</button>

@@ -123,6 +123,15 @@ const projects = (fs.existsSync(PROJECTS) ? fs.readdirSync(PROJECTS) : [])
       .map((x) => (typeof x === 'string' ? { file: x } : x || {}))
       .map((x) => ({ file: '/' + String(x.file || '').trim().replace(/^\/+/, ''), title: String(x.title || '').trim(), thumb: imgPath(x.thumb), pages: Math.max(0, parseInt(x.pages, 10) || 0) }))
       .filter((x) => /^\/pdfs\/[A-Za-z0-9._-]+\.pdf$/i.test(x.file));
+    // Booklets: photos of this project picked in the admin page to open like one PDF. [{title, pages: ["/images/a.jpg"], also}]
+    // Their photos leave the project's picture wall, unless "also" is on.
+    const inBook = new Set();
+    for (const b of Array.isArray(d.booklets) ? d.booklets : []) {
+      const imgs = asList(b && b.pages).filter((src, i, a) => own.includes(src) && a.indexOf(src) === i);
+      if (!imgs.length) continue;
+      pdfs.push({ imgs, title: String(b.title || '').trim(), thumb: imgs[0], pages: imgs.length });
+      if (b.also !== true) imgs.forEach((src) => inBook.add(src));
+    }
     const pickedCover = hidden.has(imgPath(d.cover)) ? '' : imgPath(d.cover);
     const cover = (pickedCover && pickedCover !== before ? pickedCover : '') || own[0] || (yts[0] ? `https://i.ytimg.com/vi/${yts[0]}/hqdefault.jpg` : '') || (pdfs.find((x) => x.thumb) || {}).thumb || before;
     return {
@@ -142,7 +151,7 @@ const projects = (fs.existsSync(PROJECTS) ? fs.readdirSync(PROJECTS) : [])
       software: (Array.isArray(d.software) ? d.software : [d.software])
         .map((x) => String(x || '').trim()).filter(Boolean)
         .filter((x, i, a) => a.findIndex((y) => y.toLowerCase() === x.toLowerCase()) === i),
-      cover, images: own, yts, vids, pdfs,
+      cover, images: own, yts, vids, pdfs, inBook,
       redesign, before,
       seenAt: redesign ? String(d.seen_at || '').trim() : '',
       changes: redesign ? String(d.changes || '').split(/\n/).map((x) => x.replace(/^\s*[-•*\d.)]+\s*/, '').trim()).filter(Boolean) : [],
@@ -371,12 +380,12 @@ function projectBody(p, i) {
     tall.length ? `<div class="shorts${tall.length < 3 ? ' shorts--few' : ''}">${tall.map((v) => lite(v, p.vids.indexOf(v))).join('')}</div>` : '',
   ].filter(Boolean).join('\n\t\t\t');
   // On a redesign page the first "after" image is already in the comparison, so the gallery shows the rest
-  const shots = p.redesign && p.before ? p.images.slice(1) : p.images;
+  const shots = (p.redesign && p.before ? p.images.slice(1) : p.images).filter((src) => !p.inBook.has(src));
   const gallery = shots.length ? showcase(p, shots) : '';
   const pdfs = p.pdfs.length
     ? `<div class="pdf-list">${p.pdfs.map((x, n) => `<a class="pdf-card" href="/work/${p.slug}/pdf-${n + 1}/">
 				<span class="pdf-thumb">${x.thumb ? `<img src="${esc(x.thumb)}" alt="" loading="lazy" decoding="async">` : '<b>PDF</b>'}</span>
-				<span class="pdf-txt"><b>${esc(x.title || p.title)}</b><small>PDF${x.pages ? ` · ${plural(x.pages, 'page', 'pages')}` : ''}</small><span class="pdf-open">Open PDF &rarr;</span></span>
+				<span class="pdf-txt"><b>${esc(x.title || p.title)}</b><small>${[x.imgs ? '' : 'PDF', x.pages ? plural(x.pages, 'page', 'pages') : ''].filter(Boolean).join(' · ')}</small><span class="pdf-open">Open &rarr;</span></span>
 			</a>`).join('\n')}</div>`
     : '';
   const crumb = p.redesign
@@ -535,7 +544,7 @@ projects.forEach((p, i) => {
   p.pdfs.forEach((x, n) => {
     const d = path.join(dir, `pdf-${n + 1}`);
     fs.mkdirSync(d, { recursive: true });
-    fs.writeFileSync(path.join(d, 'index.html'), pdfTpl.split('{{TITLE}}').join(esc(x.title || p.title)).split('{{FILE}}').join(esc(x.file)).split('{{BACK}}').join(`/work/${p.slug}/`));
+    fs.writeFileSync(path.join(d, 'index.html'), pdfTpl.split('{{TITLE}}').join(esc(x.title || p.title)).split('{{SOURCE}}').join(x.imgs ? `data-images="${esc(JSON.stringify(x.imgs.map((src) => [src, +(ratioOf(src) || 0.7071).toFixed(4)])))}"` : `data-pdf="${esc(x.file)}"`).split('{{BACK}}').join(`/work/${p.slug}/`));
   });
 });
 
@@ -632,7 +641,7 @@ fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallo
 
 // ---------- report ----------
 const missing = [];
-for (const p of projects) for (const src of [p.cover, ...p.images, ...p.pdfs.flatMap((x) => [x.file, x.thumb])]) {
+for (const p of projects) for (const src of [p.cover, ...p.images, ...p.pdfs.flatMap((x) => [x.file || '', x.thumb])]) {
   if (src && src.startsWith('/') && !fs.existsSync(path.join(OUT, src))) missing.push(`${p.slug}: ${src}`);
 }
 console.log(`Built ${projects.length} project(s): ${projects.map((p) => p.slug).join(', ') || 'none'}`);

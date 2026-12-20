@@ -1,5 +1,6 @@
 // The separate PDF viewer. Pages are drawn with pdf.js (src/assets/pdfjs/), so it works on phones
 // that can't show a PDF inside a website. Only pages near the screen are drawn, to save memory.
+// It also shows booklets: photos from a project, one per page (data-images instead of data-pdf).
 const box = document.getElementById('pages');
 const msg = document.getElementById('msg');
 const $ = (id) => document.getElementById(id);
@@ -18,7 +19,7 @@ const fitWidth = (p) => {
 
 async function draw(p) {
 	const width = Math.round(p.el.clientWidth);
-	if (!p.near || p.drawn === width) return;
+	if (!p.pdf || !p.near || p.drawn === width) return;
 	p.drawn = width;
 	if (p.task) p.task.cancel();
 	const base = p.pdf.getViewport({ scale: 1 });
@@ -87,8 +88,34 @@ document.addEventListener('keydown', (e) => {
 	if (e.key === '0') setZoom(1);
 });
 
+function start(list) {
+	pages = list;
+	msg.remove();
+	box.append(...pages.map((p) => p.el));
+	$('bar').hidden = false;
+	layout(); count();
+	box.addEventListener('scroll', count, { passive: true });
+	let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { layout(); count(); }, 120); });
+}
+function pageBox(i, total) {
+	const el = document.createElement('div');
+	el.className = 'page'; el.dataset.n = i + 1;
+	el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Page ' + (i + 1) + ' of ' + total);
+	return el;
+}
+
 (async () => {
 	try {
+		if (document.body.dataset.images) {
+			const list = JSON.parse(document.body.dataset.images);
+			start(list.map(([src, ratio], i) => {
+				const el = pageBox(i, list.length), img = new Image();
+				img.alt = ''; img.decoding = 'async'; img.loading = i < 2 ? 'eager' : 'lazy'; img.src = src;
+				el.append(img);
+				return { el, ratio };
+			}));
+			return;
+		}
 		const pdfjs = await import(LIB + 'pdf.min.mjs');
 		pdfjs.GlobalWorkerOptions.workerSrc = LIB + 'pdf.worker.min.mjs';
 		const doc = await pdfjs.getDocument({ url: file, wasmUrl: LIB + 'wasm/', iccUrl: LIB + 'iccs/', standardFontDataUrl: LIB + 'standard_fonts/' }).promise;
@@ -98,24 +125,14 @@ document.addEventListener('keydown', (e) => {
 			p.near = e.isIntersecting;
 			p.near ? draw(p) : clear(p);
 		}), { root: box, rootMargin: '100% 0px' });
-		pages = loaded.map((pdf, i) => {
+		start(loaded.map((pdf, i) => {
 			const v = pdf.getViewport({ scale: 1 });
-			const el = document.createElement('div');
-			el.className = 'page'; el.dataset.n = i + 1;
-			el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Page ' + (i + 1) + ' of ' + doc.numPages);
-			return { pdf, el, ratio: v.width / v.height, near: false, drawn: 0, task: null };
-		});
-		msg.remove();
-		box.append(...pages.map((p) => p.el));
-		$('bar').hidden = false;
-		layout(); count();
+			return { pdf, el: pageBox(i, doc.numPages), ratio: v.width / v.height, near: false, drawn: 0, task: null };
+		}));
 		pages.forEach((p) => near.observe(p.el));
-		box.addEventListener('scroll', count, { passive: true });
-		let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { layout(); count(); }, 120); });
 	} catch (e) {
 		console.error(e);
-		msg.textContent = 'The PDF could not be shown here. ';
-		const a = document.createElement('a'); a.href = file; a.textContent = 'Open the file instead'; msg.append(a);
+		msg.textContent = 'These pages could not be shown. Please refresh and try again.';
 		if (!msg.isConnected) box.prepend(msg);
 	}
 })();

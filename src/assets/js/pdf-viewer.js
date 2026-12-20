@@ -166,6 +166,25 @@ function openBook() {
 	});
 	flip.loadFromHTML(leaves.map((l) => l.el));
 	leaves.forEach((l, i) => flip.getPage(i).setDensity('soft')); // covers bend like paper, not like board
+	// Two things the library gets wrong while a page turns, put right after each frame it draws.
+	const render = flip.getRender(), frame = render.drawFrame;
+	render.drawFrame = function () {
+		frame.call(this);
+		const sheet = this.flippingPage, forward = this.direction === 0;
+		if (!sheet) return;
+		if (single) {
+			// one page on screen: the back of the sheet was a second copy of the same page; show paper instead
+			if (forward) sheet.getElement().classList.add('is-back');
+			return;
+		}
+		// turning to a cover: nothing lies underneath, so the old page stayed put until the end; cut away what has lifted
+		if (this.bottomPage !== sheet) return;
+		const old = forward ? this.rightPage : this.leftPage, calc = flip.getFlipController().calc;
+		if (!old || old === sheet || !calc) return;
+		const lifted = calc.getBottomClipArea().filter(Boolean).map((q) => `${(forward ? q.x : w - q.x).toFixed(1)} ${q.y.toFixed(1)}`);
+		if (lifted.length > 2) old.getElement().style.clipPath = `path(evenodd, "M0 0H${w}V${h}H0Z M${lifted.join('L')}Z")`;
+		this.outerShadow.style.display = 'none'; // no page there for it to fall on
+	};
 	// With one page on screen the library only turns it if dragged right off the edge; a third of the way is enough.
 	if (single) {
 		const fc = flip.getFlipController(), stop = fc.stopMove;

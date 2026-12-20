@@ -912,7 +912,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 
 	// ---------- editor ----------
 	function openEditor(p) {
-		state.editing = p; state.items = []; state.pdfs = p && p.pdfs ? p.pdfs.map(function (x) { return { file: x.file, title: x.title, thumb: x.thumb, pages: x.pages, preview: x.thumb }; }) : []; state.books = []; state.beforeKey = null; state.coverKey = null; state.extraCover = ''; state.coverFile = null;
+		state.editing = p; state.items = []; state.pdfs = p && p.pdfs ? p.pdfs.map(function (x) { return { file: x.file, title: x.title, thumb: x.thumb, pages: x.pages, trifold: x.trifold, preview: x.thumb }; }) : []; state.books = []; state.beforeKey = null; state.coverKey = null; state.extraCover = ''; state.coverFile = null;
 		var cats = p ? (p.categories && p.categories.length ? p.categories : (p.category ? [p.category] : [])) : [];
 		state.also = cats.slice(1);
 		msg($('edit-error'));
@@ -940,7 +940,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 			});
 			if (p.cover && !state.coverKey) state.extraCover = p.cover;
 			state.books = (p.booklets || []).map(function (b) {
-				return { title: b.title, also: b.also, keys: b.pages.map(function (path) {
+				return { title: b.title, also: b.also, trifold: b.trifold, keys: b.pages.map(function (path) {
 					var it = state.items.filter(function (x) { return x.path === path; })[0]; return it && it.key;
 				}).filter(Boolean) };
 			});
@@ -1123,6 +1123,14 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 	$('drop').addEventListener('drop', function (e) { addFiles(e.dataTransfer && e.dataTransfer.files); });
 
 	// ---------- PDFs ----------
+	// "It's a tri-fold" tick box, for PDFs and for brochures made from photos
+	function foldBox(it, hint) {
+		var lab = document.createElement('label'); lab.className = 'book-also';
+		var ck = document.createElement('input'); ck.type = 'checkbox'; ck.checked = !!it.trifold;
+		ck.addEventListener('change', function () { it.trifold = ck.checked; state.dirty = true; setStatus('Not published yet', 'Press Publish to update your website.', 0); });
+		var tx = document.createElement('span'); tx.textContent = 'It’s a tri-fold: fold it open in 3D. ' + hint;
+		lab.appendChild(ck); lab.appendChild(tx); return lab;
+	}
 	function renderPdfs() {
 		var box = $('pdfs'); box.innerHTML = '';
 		state.pdfs.forEach(function (it, i) {
@@ -1135,6 +1143,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 			inp.addEventListener('input', function () { it.title = inp.value; state.dirty = true; });
 			var st = document.createElement('span'); st.className = 'up-state'; st.textContent = it.pages ? plural(it.pages, 'page', 'pages') : '';
 			mid.appendChild(inp); mid.appendChild(st);
+			mid.appendChild(foldBox(it, 'The PDF needs the two full flat sheets, outside first, then inside.'));
 			var rm = document.createElement('button'); rm.type = 'button'; rm.className = 'rm'; rm.textContent = '✕'; rm.setAttribute('aria-label', 'Remove PDF ' + (i + 1));
 			rm.addEventListener('click', function () { state.pdfs.splice(i, 1); state.dirty = true; renderPdfs(); setStatus('Not published yet', 'Press Publish to update your website.', 0); });
 			row.appendChild(th); row.appendChild(mid); row.appendChild(rm); box.appendChild(row);
@@ -1218,6 +1227,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 			var lab = document.createElement('label'); lab.className = 'book-also';
 			var ck = document.createElement('input'); ck.type = 'checkbox'; ck.checked = !!b.also;
 			ck.addEventListener('change', function () { b.also = ck.checked; changed(); });
+			el.appendChild(foldBox(b, 'Pick the two full flat sheets, outside first, then inside.'));
 			lab.appendChild(ck); lab.appendChild(document.createTextNode('Also show these photos one by one in the project')); el.appendChild(lab);
 			box.appendChild(el);
 		});
@@ -1364,8 +1374,8 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 					title: title, category: main, categories: [main].concat(also).filter(Boolean),
 					date: $('f-date').value, show_on_home: $('f-home').checked,
 					cover: cover || '', description: $('f-desc').value, software: (state.software || []).slice(), youtube: links, images: images,
-					booklets: state.books.map(function (b) { return { title: (b.title || '').trim(), also: !!b.also, pages: b.keys.map(function (k) { return state.items.filter(function (it) { return it.key === k; })[0].path; }) }; }),
-					pdfs: state.pdfs.map(function (x) { return { file: x.up ? x.up[0].path : x.file, title: (x.title || '').trim(), thumb: x.up ? (x.up[1] ? x.up[1].path : '') : x.thumb, pages: x.pages }; }),
+					booklets: state.books.map(function (b) { return { title: (b.title || '').trim(), also: !!b.also, trifold: !!b.trifold, pages: b.keys.map(function (k) { return state.items.filter(function (it) { return it.key === k; })[0].path; }) }; }),
+					pdfs: state.pdfs.map(function (x) { return { file: x.up ? x.up[0].path : x.file, title: (x.title || '').trim(), thumb: x.up ? (x.up[1] ? x.up[1].path : '') : x.thumb, pages: x.pages, trifold: !!x.trifold }; }),
 					hidden: state.items.filter(function (it) { return it.off; }).map(function (it) { return it.path; }).concat(offLinks),
 					redesign: isRd, before: beforeItem ? beforeItem.path : '', seen_at: isRd ? $('f-seen').value : '', changes: isRd ? $('f-changes').value : ''
 				}

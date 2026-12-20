@@ -1,6 +1,7 @@
 // The separate PDF viewer. Pages are drawn with pdf.js (src/assets/pdfjs/), so it works on phones
 // that can't show a PDF inside a website. Only pages near the screen are drawn, to save memory.
 // Opens as a book whose pages turn (src/assets/page-flip/); "All pages" shows them in a list, with zoom.
+// Tri-folds (data-trifold) fold open in 3D instead: see trifold.js.
 // It also shows booklets: photos from a project, one per page (data-images instead of data-pdf).
 const box = document.getElementById('pages');
 const msg = document.getElementById('msg');
@@ -131,6 +132,7 @@ function bookCount() {
 }
 
 function turn(d) {
+	if (book.tri) { book.tri.turn(d); return; }
 	const b = book, n = b.leaves.length, i = b.flip.getCurrentPageIndex();
 	if (b.flip.getState() !== 'read') return;
 	if (d > 0 ? $('next').disabled : $('prev').disabled) return;
@@ -139,9 +141,42 @@ function turn(d) {
 	if (calm) { b.flip.turnToPage(to); } else if (d > 0) { b.flip.flipNext('bottom'); } else { b.flip.flipPrev('bottom'); }
 }
 
+// ---------- the tri-fold ----------
+// The two widest sheets, in order: the outside, then the inside
+const flatSheets = () => ('trifold' in document.body.dataset ? pages.filter((p) => p.ratio > 1.15).slice(0, 2) : []);
+let trifold = null; // trifold.js, once loaded
+let lastStop = 0;
+
+function openTri() {
+	const [out, inn] = flatSheets(), host = $('book');
+	box.hidden = true; host.hidden = false;
+	out.url = out.src || out.url; inn.url = inn.src || inn.url;
+	const t = trifold.openTrifold(host, { outside: out, inside: inn, ratio: out.ratio, start: lastStop, calm, onStop: (i, name, n) => {
+		lastStop = i; current = pages.indexOf(i === 1 || i === 2 ? inn : out) + 1;
+		$('count').textContent = name;
+		$('prev').disabled = i === 0; $('next').disabled = i === n - 1;
+		if (i) $('tip').hidden = true;
+	} });
+	book = { tri: t, W: innerWidth, H: innerHeight };
+	document.body.classList.add('is-book', 'is-tri');
+	$('view').textContent = `All ${pages.length} pages`;
+	for (const p of [out, inn]) {
+		if (p.url || !p.pdf) continue;
+		const base = p.pdf.getViewport({ scale: 1 });
+		const scale = Math.min((t.px / base.width) * Math.min(window.devicePixelRatio || 1, 2), Math.sqrt(11e6 / (base.width * base.height)));
+		const viewport = p.pdf.getViewport({ scale }), canvas = document.createElement('canvas');
+		canvas.width = Math.floor(viewport.width); canvas.height = Math.floor(viewport.height);
+		p.pdf.render({ canvas, canvasContext: canvas.getContext('2d'), viewport }).promise
+			.then(() => new Promise((ok) => canvas.toBlob(ok, 'image/jpeg', 0.93)))
+			.then((blob) => { canvas.width = canvas.height = 0; if (blob) { p.url = URL.createObjectURL(blob); if (book && book.tri) book.tri.setImages(); } })
+			.catch((e) => console.error(e));
+	}
+}
+
 let PageFlip = null;
 function openBook() {
 	closeBook();
+	if (trifold) { openTri(); return; }
 	const list = bookPages(), host = $('book'), ratio = middle();
 	box.hidden = true; host.hidden = false;
 	const cs = getComputedStyle(host);
@@ -215,11 +250,13 @@ function openBook() {
 function closeBook() {
 	if (!book) return;
 	const b = book; book = null;
-	b.leaves.forEach(drop);
-	try { b.flip.destroy(); } catch (e) { /* already gone */ }
+	if (b.tri) { b.tri.destroy(); } else {
+		b.leaves.forEach(drop);
+		try { b.flip.destroy(); } catch (e) { /* already gone */ }
+	}
 	$('book').replaceChildren(); $('book').hidden = true; $('tip').hidden = true; box.hidden = false;
-	document.body.classList.remove('is-book');
-	$('view').textContent = 'Book';
+	document.body.classList.remove('is-book', 'is-tri');
+	$('view').textContent = trifold ? 'Fold' : 'Book';
 }
 
 // Leave the book for the list, at the same page
@@ -258,7 +295,14 @@ function start(list) {
 		// a phone's address bar sliding away is not worth rebuilding the book for
 		if (innerWidth !== book.W || Math.abs(innerHeight - book.H) > 120) openBook();
 	}, 150); });
-	if (bookPages().length > 1) {
+	if (flatSheets().length === 2) {
+		import('/assets/js/trifold.js').then((m) => {
+			trifold = m;
+			$('view').hidden = false;
+			openBook();
+			if (!calm) { $('tip').textContent = 'Tap, drag or swipe to unfold'; $('tip').hidden = false; }
+		}).catch((e) => console.error(e));
+	} else if (bookPages().length > 1) {
 		import('/assets/page-flip/page-flip.module.js').then((m) => {
 			PageFlip = m.PageFlip;
 			$('view').hidden = false;

@@ -121,7 +121,7 @@ const projects = (fs.existsSync(PROJECTS) ? fs.readdirSync(PROJECTS) : [])
     // PDFs: each gets its own viewer page. [{file: "/pdfs/a.pdf", title, thumb: "/images/a.jpg", pages}]
     const pdfs = (Array.isArray(d.pdfs) ? d.pdfs : [])
       .map((x) => (typeof x === 'string' ? { file: x } : x || {}))
-      .map((x) => ({ file: '/' + String(x.file || '').trim().replace(/^\/+/, ''), title: String(x.title || '').trim(), thumb: imgPath(x.thumb), pages: Math.max(0, parseInt(x.pages, 10) || 0) }))
+      .map((x) => ({ file: '/' + String(x.file || '').trim().replace(/^\/+/, ''), title: String(x.title || '').trim(), thumb: imgPath(x.thumb), pages: Math.max(0, parseInt(x.pages, 10) || 0), trifold: x.trifold === true }))
       .filter((x) => /^\/pdfs\/[A-Za-z0-9._-]+\.pdf$/i.test(x.file));
     // Booklets: photos of this project picked in the admin page to open like one PDF. [{title, pages: ["/images/a.jpg"], also}]
     // Their photos leave the project's picture wall, unless "also" is on.
@@ -129,7 +129,7 @@ const projects = (fs.existsSync(PROJECTS) ? fs.readdirSync(PROJECTS) : [])
     for (const b of Array.isArray(d.booklets) ? d.booklets : []) {
       const imgs = asList(b && b.pages).filter((src, i, a) => own.includes(src) && a.indexOf(src) === i);
       if (!imgs.length) continue;
-      pdfs.push({ imgs, title: String(b.title || '').trim(), thumb: imgs[0], pages: imgs.length });
+      pdfs.push({ imgs, trifold: b.trifold === true, title: String(b.title || '').trim(), thumb: imgs[0], pages: imgs.length });
       if (b.also !== true) imgs.forEach((src) => inBook.add(src));
     }
     const pickedCover = hidden.has(imgPath(d.cover)) ? '' : imgPath(d.cover);
@@ -385,7 +385,7 @@ function projectBody(p, i) {
   const pdfs = p.pdfs.length
     ? `<div class="pdf-list">${p.pdfs.map((x, n) => `<a class="pdf-card" href="/work/${p.slug}/pdf-${n + 1}/">
 				<span class="pdf-thumb">${x.thumb ? `<img src="${esc(x.thumb)}" alt="" loading="lazy" decoding="async">` : '<b>PDF</b>'}</span>
-				<span class="pdf-txt"><b>${esc(x.title || p.title)}</b><small>${[x.imgs ? '' : 'PDF', x.pages ? plural(x.pages, 'page', 'pages') : ''].filter(Boolean).join(' · ')}</small><span class="pdf-open">Open &rarr;</span></span>
+				<span class="pdf-txt"><b>${esc(x.title || p.title)}</b><small>${[x.imgs ? '' : 'PDF', x.pages ? plural(x.pages, 'page', 'pages') : '', x.trifold ? 'Tri-fold' : ''].filter(Boolean).join(' · ')}</small><span class="pdf-open">Open &rarr;</span></span>
 			</a>`).join('\n')}</div>`
     : '';
   const crumb = p.redesign
@@ -544,7 +544,7 @@ projects.forEach((p, i) => {
   p.pdfs.forEach((x, n) => {
     const d = path.join(dir, `pdf-${n + 1}`);
     fs.mkdirSync(d, { recursive: true });
-    fs.writeFileSync(path.join(d, 'index.html'), pdfTpl.split('{{TITLE}}').join(esc(x.title || p.title)).split('{{SOURCE}}').join(x.imgs ? `data-images="${esc(JSON.stringify(x.imgs.map((src) => [src, +(ratioOf(src) || 0.7071).toFixed(4)])))}"` : `data-pdf="${esc(x.file)}"`).split('{{BACK}}').join(`/work/${p.slug}/`));
+    fs.writeFileSync(path.join(d, 'index.html'), pdfTpl.split('{{TITLE}}').join(esc(x.title || p.title)).split('{{SOURCE}}').join(x.imgs ? `data-images="${esc(JSON.stringify(x.imgs.map((src) => [src, +(ratioOf(src) || 0.7071).toFixed(4)])))}"` : `data-pdf="${esc(x.file)}"`).split('{{FOLD}}').join(x.trifold ? ' data-trifold' : '').split('{{BACK}}').join(`/work/${p.slug}/`));
   });
 });
 

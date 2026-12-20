@@ -27,6 +27,17 @@ body { margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: 
 .is-single .leaf::after { opacity: .55; transform: none; }
 .leaf.is-back { background: linear-gradient(90deg, #fff, #e9e9e6); }
 .leaf.is-back img { transform: scaleX(-1); opacity: .09; } /* print showing faintly through the paper */
+/* Tri-fold: three hinged panels, each with an inside and an outside face (src/assets/js/trifold.js) */
+.tri-stage { position: relative; perspective: 2600px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; filter: drop-shadow(0 22px 26px rgba(0, 0, 0, .5)); }
+.tri-stage.is-drag { cursor: grabbing; }
+.tri, .tri-panel { position: absolute; inset: 0; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; will-change: transform; }
+.tri-panel--l { right: 100%; left: auto; width: 100%; transform-origin: 100% 50%; }
+.tri-panel--r { left: 100%; right: auto; width: 100%; transform-origin: 0 50%; }
+.tri-face { position: absolute; inset: 0; overflow: hidden; background: #fff; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.tri-face--out { transform: rotateY(180deg); }
+.tri-face img { position: absolute; top: 0; left: calc(var(--at) * -100%); width: 300%; height: 100%; max-width: none; pointer-events: none; -webkit-user-drag: none; }
+/* shade as a panel turns from the light, and a soft line along each crease */
+.tri-face::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0, 0, 0, .16), transparent 5%, transparent 95%, rgba(0, 0, 0, .16)), rgba(6, 18, 30, var(--shade, 0)); }
 .tip { position: fixed; left: 50%; bottom: 5.2rem; transform: translateX(-50%); margin: 0; padding: .55rem .95rem; border-radius: 999px; background: rgba(8, 24, 38, .86); font-size: .82rem; line-height: 1.2; white-space: nowrap; pointer-events: none; animation: tip 4.5s ease both; }
 @keyframes tip { 0% { opacity: 0; } 12%, 80% { opacity: 1; } 100% { opacity: 0; } }
 .msg { margin: 20vh auto 0; max-width: 34ch; text-align: center; }
@@ -35,6 +46,7 @@ body { margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: 
 .bar .pct { min-width: 3.4rem; font-size: .8rem; }
 .bar button:disabled { opacity: .35; cursor: default; }
 .bar .view { padding: 0 1rem; margin-left: .2rem; background: var(--gold); color: var(--navy); font-size: .8rem; white-space: nowrap; }
+.is-tri .bar .count { min-width: 5.4rem; }
 .is-book #out, .is-book #fit { display: none; }
 .bar .count { min-width: 3.6rem; text-align: center; font-size: .85rem; white-space: nowrap; }
 .bar i { width: 1px; height: 1.5rem; background: rgba(245, 245, 245, .25); }

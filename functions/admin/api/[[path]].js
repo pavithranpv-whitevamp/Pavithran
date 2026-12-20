@@ -157,12 +157,14 @@ function normaliseProject(input) {
     title: clean(x && x.title, 120),
     thumb: IMAGE_PATH_RE.test(String((x && x.thumb) || '').trim()) ? String(x.thumb).trim() : '',
     pages: Math.max(0, Math.min(9999, parseInt(x && x.pages, 10) || 0)),
+    ...(x && x.trifold === true ? { trifold: true } : {}),
   })).filter((x) => PDF_PATH_RE.test(x.file)).slice(0, 20);
   // Booklets: photos of this project that open together like one PDF
   const booklets = (Array.isArray(input.booklets) ? input.booklets : []).map((b) => ({
     title: clean(b && b.title, 120),
     pages: (Array.isArray(b && b.pages) ? b.pages : []).map((x) => String(x || '').trim()).filter((x, i, a) => images.includes(x) && a.indexOf(x) === i),
     also: !!b && b.also === true,
+    ...(b && b.trifold === true ? { trifold: true } : {}),
   })).filter((b) => b.pages.length).slice(0, 20);
   let cover = String(input.cover || '').trim();
   if (!IMAGE_PATH_RE.test(cover)) cover = '';
@@ -217,8 +219,8 @@ function parseProjectFile(name, text) {
     youtube: asList(d.youtube),
     images: asList(d.images).map((p) => (/^https?:/.test(p) ? p : '/' + p.replace(/^\/+/, ''))),
     pdfs: (Array.isArray(d.pdfs) ? d.pdfs : []).map((x) => (typeof x === 'string' ? { file: x } : x || {}))
-      .map((x) => ({ file: '/' + String(x.file || '').replace(/^\/+/, ''), title: x.title || '', thumb: x.thumb || '', pages: x.pages || 0 })),
-    booklets: (Array.isArray(d.booklets) ? d.booklets : []).map((b) => ({ title: (b && b.title) || '', also: !!b && b.also === true, pages: asList(b && b.pages).map((x) => '/' + x.replace(/^\/+/, '')) })),
+      .map((x) => ({ file: '/' + String(x.file || '').replace(/^\/+/, ''), title: x.title || '', thumb: x.thumb || '', pages: x.pages || 0, trifold: x.trifold === true })),
+    booklets: (Array.isArray(d.booklets) ? d.booklets : []).map((b) => ({ title: (b && b.title) || '', also: !!b && b.also === true, trifold: !!b && b.trifold === true, pages: asList(b && b.pages).map((x) => '/' + x.replace(/^\/+/, '')) })),
     hidden: (Array.isArray(d.hidden) ? d.hidden : []).map((h) => { h = String(h || '').trim(); return /^https?:|^\//.test(h) || !h ? h : '/' + h; }).filter(Boolean),
     redesign: d.redesign === true,
     before: d.redesign === true && d.before ? '/' + String(d.before).replace(/^\/+/, '') : '',

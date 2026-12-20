@@ -90,14 +90,13 @@ function copyDir(from, to) {
 
 // ---------- read projects ----------
 const problems = [];
-const RD_KINDS = ['poster', 'flyer', 'brochure'];
+const RD_KINDS = { poster: 'Poster', flyer: 'Flyer', bifold: 'Bi-fold Brochure', trifold: 'Tri-fold Brochure' };
 const rdSide = (x) => {
   x = x && typeof x === 'object' ? x : {};
   const file = x.pdf && '/' + String(x.pdf.file || '').trim().replace(/^\/+/, '');
   return {
     images: asList(x.images),
     pdf: file && /^\/pdfs\/[A-Za-z0-9._-]+\.pdf$/i.test(file) ? { file, thumb: imgPath(x.pdf.thumb), pages: Math.max(0, parseInt(x.pdf.pages, 10) || 0) } : null,
-    trifold: x.trifold === true,
   };
 };
 const projects = (fs.existsSync(PROJECTS) ? fs.readdirSync(PROJECTS) : [])
@@ -123,11 +122,11 @@ const projects = (fs.existsSync(PROJECTS) ? fs.readdirSync(PROJECTS) : [])
       vids.push({ id, short: /\/shorts\//i.test(l) });
     }
     const yts = vids.map((v) => v.id);
-    // Unsolicited Redesign: { redesign: true, kind: "poster|flyer|brochure", before: side, after: side }
-    // where a side is { images: [...], pdf: { file, thumb, pages } or null, trifold }.
+    // Unsolicited Redesign: { redesign: true, kind: "poster|flyer|bifold|trifold", before: side, after: side }
+    // where a side is { images: [...], pdf: { file, thumb, pages } or null }.
     // "before" is someone else's original design, so it is only ever shown next to the redesign.
     const redesign = d.redesign === true;
-    const kind = RD_KINDS.includes(String(d.kind || '').toLowerCase()) ? String(d.kind).toLowerCase() : 'poster';
+    const kind = RD_KINDS[d.kind] ? d.kind : d.kind === 'brochure' ? 'bifold' : 'poster';
     const sides = redesign ? { before: rdSide(d.before), after: rdSide(d.after) } : null;
     const before = sides ? sides.before.images[0] || (sides.before.pdf && sides.before.pdf.thumb) || '' : '';
     const own = sides ? sides.after.images : images;
@@ -139,8 +138,8 @@ const projects = (fs.existsSync(PROJECTS) ? fs.readdirSync(PROJECTS) : [])
     // Flyers and brochures open in the same page-turning viewer as the portfolio work: the redesign first, then the original
     if (sides) for (const key of ['after', 'before']) {
       const x = sides[key], title = key === 'after' ? 'My redesign' : 'The original';
-      if (x.pdf) pdfs.push({ ...x.pdf, title, side: key, trifold: x.trifold });
-      else if (kind !== 'poster' && x.images.length) pdfs.push({ imgs: x.images, title, side: key, trifold: x.trifold, thumb: x.images[0], pages: x.images.length });
+      if (x.pdf) pdfs.push({ ...x.pdf, title, side: key, trifold: kind === 'trifold', bifold: kind === 'bifold' });
+      else if (kind !== 'poster' && x.images.length) pdfs.push({ imgs: x.images, title, side: key, trifold: kind === 'trifold', bifold: kind === 'bifold', thumb: x.images[0], pages: x.images.length });
     }
     // Booklets: photos of this project picked in the admin page to open like one PDF. [{title, pages: ["/images/a.jpg"], also}]
     // Their photos leave the project's picture wall, unless "also" is on.
@@ -158,7 +157,7 @@ const projects = (fs.existsSync(PROJECTS) ? fs.readdirSync(PROJECTS) : [])
       title: String(d.title || slugify(f).replace(/-/g, ' ')).trim(),
       // "category" is the main one; "categories" can add more (the project then shows up under each)
       ...(() => {
-        const list = (redesign ? [kind.charAt(0).toUpperCase() + kind.slice(1)] : [d.category, ...(Array.isArray(d.categories) ? d.categories : [])])
+        const list = (redesign ? [RD_KINDS[kind]] : [d.category, ...(Array.isArray(d.categories) ? d.categories : [])])
           .map((c) => String(c || '').trim()).filter(Boolean)
           .filter((c, i, a) => a.findIndex((x) => x.toLowerCase() === c.toLowerCase()) === i);
         return { category: list[0] || '', categories: list };
@@ -413,7 +412,7 @@ function projectBody(p, i) {
   const pdfs = p.pdfs.length
     ? `<div class="pdf-list">${p.pdfs.map((x, n) => `<a class="pdf-card${x.side ? ` pdf-card--${x.side}` : ''}" href="/work/${p.slug}/pdf-${n + 1}/">
 				<span class="pdf-thumb">${x.thumb ? `<img src="${esc(x.thumb)}" alt="" loading="lazy" decoding="async">` : '<b>PDF</b>'}</span>
-				<span class="pdf-txt">${x.side ? `<i class="pdf-side">${x.side === 'after' ? 'After' : 'Before'}</i>` : ''}<b>${esc(x.title || p.title)}</b><small>${[x.imgs ? '' : 'PDF', x.pages ? plural(x.pages, 'page', 'pages') : '', x.trifold ? 'Tri-fold' : ''].filter(Boolean).join(' · ')}</small><span class="pdf-open">Open &rarr;</span></span>
+				<span class="pdf-txt">${x.side ? `<i class="pdf-side">${x.side === 'after' ? 'After' : 'Before'}</i>` : ''}<b>${esc(x.title || p.title)}</b><small>${[x.imgs ? '' : 'PDF', x.pages ? plural(x.pages, 'page', 'pages') : '', x.trifold ? 'Tri-fold' : '', x.bifold ? 'Bi-fold' : ''].filter(Boolean).join(' · ')}</small><span class="pdf-open">Open &rarr;</span></span>
 			</a>`).join('\n')}</div>`
     : '';
   const crumb = p.redesign
@@ -573,7 +572,7 @@ projects.forEach((p, i) => {
   p.pdfs.forEach((x, n) => {
     const d = path.join(dir, `pdf-${n + 1}`);
     fs.mkdirSync(d, { recursive: true });
-    fs.writeFileSync(path.join(d, 'index.html'), pdfTpl.split('{{TITLE}}').join(esc(x.side ? `${p.title} (${x.side === 'after' ? 'my redesign' : 'the original'})` : x.title || p.title)).split('{{SOURCE}}').join(x.imgs ? `data-images="${esc(JSON.stringify(x.imgs.map((src) => [src, +(ratioOf(src) || 0.7071).toFixed(4)])))}"` : `data-pdf="${esc(x.file)}"`).split('{{FOLD}}').join(x.trifold ? ' data-trifold' : '').split('{{BACK}}').join(`/work/${p.slug}/`));
+    fs.writeFileSync(path.join(d, 'index.html'), pdfTpl.split('{{TITLE}}').join(esc(x.side ? `${p.title} (${x.side === 'after' ? 'my redesign' : 'the original'})` : x.title || p.title)).split('{{SOURCE}}').join(x.imgs ? `data-images="${esc(JSON.stringify(x.imgs.map((src) => [src, +(ratioOf(src) || 0.7071).toFixed(4)])))}"` : `data-pdf="${esc(x.file)}"`).split('{{FOLD}}').join(x.trifold ? ' data-trifold' : x.bifold ? ' data-bifold' : '').split('{{BACK}}').join(`/work/${p.slug}/`));
   });
 });
 

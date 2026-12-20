@@ -79,12 +79,13 @@ The Portfolio page has two tabs: **Work** (your own projects) and **Unsolicited 
 (someone else's design you saw, redone in your style).
 
 To add one: admin page → **Unsolicited Redesigns** → **Add a redesign** → name it → choose
-**Poster, Flyer or Brochure** → add the original under **Before** and yours under **After**
+**Poster, Flyer, Bi-fold brochure or Tri-fold brochure** → add the original under **Before** and yours under **After**
 (photos in page order, or one PDF) → Publish.
 
 - **Poster**: a drag-to-compare slider. With several photos, photo 2 is compared with photo 2, and so on.
-- **Flyer / Brochure**: the slider for the first page, and each version opens as a page-turning book.
-- **Brochure** also has an "It's a tri-fold" tick on each side (needs the two full flat sheets).
+- **Flyer**: the slider for the first page, and each version opens as a page-turning book.
+- **Bi-fold**: the same book. Two flat sheets (outside, then inside) are cut at the fold into cover, inside and back; four separate pages also work.
+- **Tri-fold**: folds open in 3D. Needs the two full flat sheets, outside first. Anything else opens as a book.
 
 Each one is a file in `content/projects/` with `"redesign": true`, a `kind`, and a `before` and `after` side.
 The page carries a short note that it's a personal concept, not commissioned by the original business.

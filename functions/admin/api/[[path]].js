@@ -195,17 +195,16 @@ function normaliseProject(input) {
 }
 
 // ---------- Unsolicited Redesigns (saved next to the projects, with "redesign": true) ----------
-const RD_KINDS = ['poster', 'flyer', 'brochure'];
+const RD_KINDS = ['poster', 'flyer', 'bifold', 'trifold'];
 
 // One side ("before" or "after"): photos, or one PDF
-function normaliseSide(x, kind) {
+function normaliseSide(x) {
   x = x && typeof x === 'object' ? x : {};
   const file = String((x.pdf && x.pdf.file) || '').trim(), thumb = String((x.pdf && x.pdf.thumb) || '').trim();
   const pdf = PDF_PATH_RE.test(file) && IMAGE_PATH_RE.test(thumb) ? { file, thumb, pages: Math.max(0, Math.min(9999, parseInt(x.pdf.pages, 10) || 0)) } : null;
   return {
     images: pdf ? [] : (Array.isArray(x.images) ? x.images : []).map((p) => String(p || '').trim()).filter((p, i, a) => IMAGE_PATH_RE.test(p) && a.indexOf(p) === i).slice(0, 60),
     pdf,
-    ...(kind === 'brochure' && x.trifold === true ? { trifold: true } : {}),
   };
 }
 const sideFiles = (x) => [...x.images, ...(x.pdf ? [x.pdf.file, x.pdf.thumb] : [])];
@@ -218,8 +217,8 @@ function normaliseRedesign(input) {
     kind,
     date: /^\d{4}-\d{2}-\d{2}$/.test(String(input.date || '')) ? input.date : new Date().toISOString().slice(0, 10),
     show_on_home: false,
-    before: normaliseSide(input.before, kind),
-    after: normaliseSide(input.after, kind),
+    before: normaliseSide(input.before),
+    after: normaliseSide(input.after),
     seen_at: clean(input.seen_at, 120),
     changes: clean(input.changes, 1500),
     software: (Array.isArray(input.software) ? input.software : []).map((x) => clean(x, 60)).filter(Boolean).slice(0, 12),
@@ -248,7 +247,7 @@ function parseProjectFile(name, text) {
     booklets: (Array.isArray(d.booklets) ? d.booklets : []).map((b) => ({ title: (b && b.title) || '', also: !!b && b.also === true, trifold: !!b && b.trifold === true, pages: asList(b && b.pages).map((x) => '/' + x.replace(/^\/+/, '')) })),
     hidden: (Array.isArray(d.hidden) ? d.hidden : []).map((h) => { h = String(h || '').trim(); return /^https?:|^\//.test(h) || !h ? h : '/' + h; }).filter(Boolean),
     redesign: d.redesign === true,
-    ...(d.redesign === true ? { kind: RD_KINDS.includes(d.kind) ? d.kind : 'poster', before: normaliseSide(d.before, d.kind), after: normaliseSide(d.after, d.kind) } : {}),
+    ...(d.redesign === true ? { kind: RD_KINDS.includes(d.kind) ? d.kind : d.kind === 'brochure' ? 'bifold' : 'poster', before: normaliseSide(d.before), after: normaliseSide(d.after) } : {}),
     seen_at: d.seen_at || '',
     changes: d.changes || '',
     broken: !!d._broken,
@@ -424,7 +423,7 @@ async function saveRedesign(request, env) {
   if (!body || !body.redesign) return fail(400, 'Nothing to save.');
   const rd = normaliseRedesign(body.redesign);
   if (!rd.title) return fail(400, 'Please give the redesign a name.');
-  if (!rd.kind) return fail(400, 'Choose whether it is a poster, flyer or brochure.');
+  if (!rd.kind) return fail(400, 'Choose whether it is a poster, flyer, bi-fold or tri-fold.');
   if (!sideFiles(rd.before).length) return fail(400, 'Add the original design under Before.');
   if (!sideFiles(rd.after).length) return fail(400, 'Add your redesign under After.');
   return store(env, body, rd, [...sideFiles(rd.before), ...sideFiles(rd.after)], 'redesign');

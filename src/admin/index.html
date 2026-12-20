@@ -351,7 +351,6 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 @media (min-width: 760px) { .rd-two { grid-template-columns: 1fr 1fr; align-items: start; } }
 .rd-side { border-top: 5px solid var(--navy); }
 #rd-after { border-top-color: var(--gold); }
-.rd-side .book-also { margin-top: 14px; }
 .rd-pdf { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 14px; }
 .rd-pdf img { width: 64px; height: 84px; object-fit: contain; background: var(--mist); border-radius: 8px; flex: none; }
 .rd-pdf b { display: block; font: 600 .92rem/1.3 var(--display); color: var(--navy); overflow-wrap: anywhere; }
@@ -654,7 +653,8 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 						<option value="">Choose one</option>
 						<option value="poster">Poster</option>
 						<option value="flyer">Flyer</option>
-						<option value="brochure">Brochure</option>
+						<option value="bifold">Bi-fold brochure</option>
+						<option value="trifold">Tri-fold brochure</option>
 					</select>
 					<span class="hint" id="rd-kind-hint"></span>
 				</div>
@@ -667,9 +667,8 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 					<label class="drop" id="rd-before-drop">
 						<input type="file" id="rd-before-files" accept="image/*,application/pdf,.pdf" multiple>
 						<span id="rd-before-add">Add photos or a PDF</span>
-						<small>Photos in page order, or one PDF up to 10 MB.</small>
+						<small id="rd-before-tip"></small>
 					</label>
-					<div id="rd-before-fold"></div>
 				</section>
 				<section class="sec rd-side" id="rd-after">
 					<h3>After</h3>
@@ -678,9 +677,8 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 					<label class="drop" id="rd-after-drop">
 						<input type="file" id="rd-after-files" accept="image/*,application/pdf,.pdf" multiple>
 						<span id="rd-after-add">Add photos or a PDF</span>
-						<small>Photos in page order, or one PDF up to 10 MB.</small>
+						<small id="rd-after-tip"></small>
 					</label>
-					<div id="rd-after-fold"></div>
 				</section>
 			</div>
 			<section class="sec">
@@ -1260,10 +1258,10 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 
 	// ---------- PDFs ----------
 	// "It's a tri-fold" tick box, for PDFs and for brochures made from photos
-	function foldBox(it, hint, changed) {
+	function foldBox(it, hint) {
 		var lab = document.createElement('label'); lab.className = 'book-also';
 		var ck = document.createElement('input'); ck.type = 'checkbox'; ck.checked = !!it.trifold;
-		ck.addEventListener('change', function () { it.trifold = ck.checked; if (changed) { changed(); return; } state.dirty = true; setStatus('Not published yet', 'Press Publish to update your website.', 0); });
+		ck.addEventListener('change', function () { it.trifold = ck.checked; state.dirty = true; setStatus('Not published yet', 'Press Publish to update your website.', 0); });
 		var tx = document.createElement('span'); tx.textContent = 'It’s a tri-fold: fold it open in 3D. ' + hint;
 		lab.appendChild(ck); lab.appendChild(tx); return lab;
 	}
@@ -1557,11 +1555,12 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 	// ---------- Unsolicited Redesigns ----------
 	var rd = { list: [], editing: null, before: null, after: null, software: [], dirty: false, busy: false, loaded: false };
 	var SIDES = ['before', 'after'];
-	var KIND_HINT = {
-		'': 'This decides how it opens on your website.',
-		poster: 'Visitors drag a slider to compare Before and After.',
-		flyer: 'A slider for the first page. Each version also opens as a page-turning book.',
-		brochure: 'A slider for the first page. Each version also opens as a page-turning book, or as a tri-fold.'
+	var KINDS = {
+		'': { hint: 'This decides how it opens on your website.', tip: 'Photos in page order, or one PDF up to 10 MB.' },
+		poster: { name: 'Poster', hint: 'Visitors drag a slider to compare Before and After.', tip: 'Photos, or one PDF up to 10 MB.' },
+		flyer: { name: 'Flyer', hint: 'A slider for the first page. Each version also opens as a page-turning book.', tip: 'Photos in page order, or one PDF up to 10 MB.' },
+		bifold: { name: 'Bi-fold brochure', hint: 'A slider for the first page. Each version also opens like a real bi-fold: cover, inside, back.', tip: 'The two flat sheets, outside first, then inside. Or the four pages in order. Photos, or one PDF up to 10 MB.' },
+		trifold: { name: 'Tri-fold brochure', hint: 'A slider for the first sheet. Each version also folds open in 3D like a real tri-fold.', tip: 'The two flat sheets, outside first, then inside. Photos, or one PDF up to 10 MB.' }
 	};
 	function rdStatus(main, sub, pct) { $('rd-status').textContent = main; $('rd-sub').textContent = sub || ''; $('rd-progress').style.width = (pct || 0) + '%'; }
 	function rdChanged() { rd.dirty = true; rdStatus('Not published yet', 'Changes go live when you press Publish.', 0); }
@@ -1585,7 +1584,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 			var m = document.createElement('span'); m.className = 'tile-media tile-media--two';
 			SIDES.forEach(function (k) { var i = document.createElement('i'), t = sideThumb(p[k]); if (t) i.style.backgroundImage = css(t); m.appendChild(i); });
 			var t = document.createElement('span'); t.className = 'tile-title'; t.textContent = p.title;
-			var c = document.createElement('span'); c.className = 'tile-cat'; c.textContent = p.kind.charAt(0).toUpperCase() + p.kind.slice(1);
+			var c = document.createElement('span'); c.className = 'tile-cat'; c.textContent = KINDS[p.kind].name;
 			b.appendChild(m); b.appendChild(t); b.appendChild(c);
 			b.addEventListener('click', function () { openRd(p); });
 			li.appendChild(b); ul.appendChild(li);
@@ -1595,7 +1594,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 		rd.editing = p;
 		SIDES.forEach(function (k) {
 			var x = p ? p[k] : { images: [] };
-			rd[k] = { trifold: !!x.trifold, items: x.images.map(function (path) { return { path: path, preview: path }; }), pdf: x.pdf ? { file: x.pdf.file, thumb: x.pdf.thumb, pages: x.pdf.pages, preview: x.pdf.thumb, title: 'PDF' } : null };
+			rd[k] = { items: x.images.map(function (path) { return { path: path, preview: path }; }), pdf: x.pdf ? { file: x.pdf.file, thumb: x.pdf.thumb, pages: x.pdf.pages, preview: x.pdf.thumb, title: 'PDF' } : null };
 		});
 		msg($('rd-error'));
 		$('rd-h').textContent = p ? p.title : 'New redesign';
@@ -1611,7 +1610,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 		show('v-rde');
 		if (!p) $('rd-title').focus();
 	}
-	function renderSides() { $('rd-kind-hint').textContent = KIND_HINT[$('rd-kind').value]; SIDES.forEach(renderSide); }
+	function renderSides() { $('rd-kind-hint').textContent = KINDS[$('rd-kind').value].hint; SIDES.forEach(renderSide); }
 	function renderSide(k) {
 		var x = rd[k], name = k === 'before' ? 'Before' : 'After', box = $('rd-' + k + '-track'); box.innerHTML = '';
 		if (x.pdf) {
@@ -1634,8 +1633,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 			d.appendChild(tools); box.appendChild(d);
 		});
 		$('rd-' + k + '-add').textContent = x.pdf ? 'Use something else' : x.items.length ? 'Add more photos' : 'Add photos or a PDF';
-		var fold = $('rd-' + k + '-fold'); fold.innerHTML = '';
-		if ($('rd-kind').value === 'brochure') fold.appendChild(foldBox(x, 'It needs the two full flat sheets, outside first, then inside.', rdChanged));
+		$('rd-' + k + '-tip').textContent = KINDS[$('rd-kind').value].tip;
 	}
 	function addSide(k, files) {
 		if (rd.busy) return;
@@ -1678,7 +1676,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 		msg($('rd-error'));
 		var title = $('rd-title').value.trim(), kind = $('rd-kind').value;
 		if (!title) { rdFail('Give this redesign a name.'); $('rd-title').focus(); return; }
-		if (!kind) { rdFail('Choose whether it’s a poster, flyer or brochure.'); $('rd-kind').focus(); return; }
+		if (!kind) { rdFail('Choose whether it’s a poster, flyer, bi-fold or tri-fold.'); $('rd-kind').focus(); return; }
 		if (!rd.before.items.length && !rd.before.pdf) { rdFail('Add the original design under Before.'); return; }
 		if (!rd.after.items.length && !rd.after.pdf) { rdFail('Add your redesign under After.'); return; }
 		var files = [];
@@ -1702,7 +1700,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 			var out = { title: title, kind: kind, date: $('rd-date').value, seen_at: $('rd-seen').value, changes: $('rd-changes').value, software: rd.software };
 			SIDES.forEach(function (k) {
 				var x = rd[k], up = x.pdf && x.pdf.up;
-				out[k] = { images: x.items.map(function (it) { return it.path; }), trifold: !!x.trifold, pdf: x.pdf ? { file: up ? up[0].path : x.pdf.file, thumb: up ? up[1].path : x.pdf.thumb, pages: x.pdf.pages } : null };
+				out[k] = { images: x.items.map(function (it) { return it.path; }), pdf: x.pdf ? { file: up ? up[0].path : x.pdf.file, thumb: up ? up[1].path : x.pdf.thumb, pages: x.pdf.pages } : null };
 			});
 			return api('save-redesign', { slug: rd.editing ? rd.editing.slug : null, redesign: out, uploads: files.map(function (f) { return { path: f.path, sha: f.sha }; }) });
 		}).then(function (r) {

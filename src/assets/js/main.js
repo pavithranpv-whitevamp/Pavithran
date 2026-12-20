@@ -425,14 +425,14 @@
 			update();
 		};
 		// If our controls can't connect, fall back to YouTube's own player rather than a video nobody can control
-		var plain = function () { if (dead || yt) { return; } dead = true; ui.remove(); f.src = src; };
+		var plain = function () { if (dead) { return; } dead = true; clearTimeout(giveUp); clearTimeout(hideT); clearInterval(poll); ui.remove(); box.className = 'yv'; f.src = src; };
 		giveUp = setTimeout(plain, 15000);
 		loadYtApi().then(function (YT) {
 			if (dead) { return; }
 			var p = new YT.Player(f, { events: {
 				onReady: function () { if (dead) { return; } clearTimeout(giveUp); yt = p; state(p.getPlayerState()); poll = setInterval(update, 250); },
 				onStateChange: function (e) { if (!yt && !dead) { clearTimeout(giveUp); yt = p; } state(e.data); },
-				onError: function () { box.classList.add('is-wait'); box.classList.remove('is-ui'); }, // let YouTube's own message show
+				onError: plain, // YouTube sometimes refuses the version without its buttons but plays the normal one
 			} });
 		}).catch(plain);
 
@@ -466,7 +466,7 @@
 			});
 		}
 		ui.addEventListener('focusin', function (e) { if (e.target.matches(':focus-visible')) { show(); } });
-		return { toggle: function () { toggle(); show(); }, destroy: function () { dead = true; clearTimeout(giveUp); clearTimeout(hideT); clearInterval(poll); box.remove(); } };
+		return { toggle: function () { if (!dead) { toggle(); show(); } }, destroy: function () { dead = true; clearTimeout(giveUp); clearTimeout(hideT); clearInterval(poll); box.remove(); } };
 	};
 
 	// On-page player: tap a piece on the Home page wall, or a video on a project page, to watch it large; arrows for the next one

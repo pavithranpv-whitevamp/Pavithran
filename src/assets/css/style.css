@@ -817,6 +817,7 @@ body.lb-open { overflow: hidden; }
 .tm { padding-block: var(--section); }
 .tm h2 em { font-style: normal; color: var(--gold); }
 .tm-grid { --n: 3; position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - (var(--n) - 1) * 1.25rem) / var(--n)); gap: 1.25rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding: .75rem 4px 1rem; margin-inline: -4px; scroll-padding-inline: 4px; -webkit-overflow-scrolling: touch; }
+.tm-grid.is-rolling { scroll-snap-type: none; scroll-padding: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
 .tm-grid::-webkit-scrollbar { display: none; }
 .tm-nav { display: flex; gap: .6rem; }
 .tm-nav[hidden] { display: none; }

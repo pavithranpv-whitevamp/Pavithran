@@ -554,31 +554,55 @@
 	document.querySelectorAll('.tm').forEach(function (sec) {
 		var row = sec.querySelector('.tm-grid'), nav = sec.querySelector('.tm-nav');
 		if (!row || !nav) { return; }
-		var hold = false, inView = false, timer = null;
-		var overflow = function () { return row.scrollWidth - row.clientWidth > 4; };
-		var go = function (d) {
-			var cards = row.children, max = row.scrollWidth - row.clientWidth;
-			var w = cards[1].offsetLeft - cards[0].offsetLeft;
-			var x = row.scrollLeft, to = (Math.round(x / w) + d) * w;
-			if (d > 0 && x >= max - 4) { to = 0; } else if (d < 0 && x <= 4) { to = max; }
-			row.scrollTo({ left: Math.max(0, Math.min(max, to)), behavior: calm ? 'auto' : 'smooth' });
-		};
-		var stop = function () { if (timer) { clearInterval(timer); timer = null; } };
-		var fit = function () { nav.hidden = !overflow(); };
-		fit(); window.addEventListener('resize', fit);
-		nav.querySelector('.tm-prev').addEventListener('click', function () { stop(); go(-1); });
-		nav.querySelector('.tm-next').addEventListener('click', function () { stop(); go(1); });
-		['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(function (t) {
-			row.addEventListener(t, function (e) { if (t !== 'wheel' || Math.abs(e.deltaX) > Math.abs(e.deltaY)) { stop(); } }, { passive: true });
-		});
-		sec.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { hold = true; } });
-		sec.addEventListener('pointerleave', function () { hold = false; });
-		sec.addEventListener('focusin', function () { hold = true; });
-		sec.addEventListener('focusout', function () { hold = false; });
-		if (!calm && 'IntersectionObserver' in window) {
-			new IntersectionObserver(function (es) { inView = es[es.length - 1].isIntersecting; }, { threshold: 0.4 }).observe(row);
-			timer = setInterval(function () { if (inView && !hold && !document.hidden && overflow()) { go(1); } }, 5000);
+		// The cards roll past without end. Copies on both sides fill the loop; they are hidden from screen readers.
+		var cards = Array.prototype.slice.call(row.children), n = cards.length;
+		if (calm) { // "reduce motion" is on: no rolling, but arrows and swiping work
+			var step = function (d) { row.scrollBy({ left: d * (cards[1].offsetLeft - cards[0].offsetLeft) }); };
+			nav.hidden = row.scrollWidth - row.clientWidth < 5;
+			nav.querySelector('.tm-prev').addEventListener('click', function () { step(-1); });
+			nav.querySelector('.tm-next').addEventListener('click', function () { step(1); });
+			return;
 		}
+		var copies = Math.max(2, Math.ceil(12 / n)), k;
+		for (k = 0; k < copies; k++) {
+			cards.forEach(function (c) { var x = c.cloneNode(true); x.setAttribute('aria-hidden', 'true'); x.inert = true; row.appendChild(x); });
+		}
+		row.classList.add('is-rolling'); nav.hidden = false;
+		var loop = 0, x = 0, last = 0, rest = 0, hover = false, keys = false, touch = false, inView = true;
+		var measure = function () {
+			var old = loop; loop = row.children[n].offsetLeft - cards[0].offsetLeft;
+			x = old ? x / old * loop : loop; row.scrollLeft = x;
+		};
+		// always work in the second set, so there are cards to show on either side
+		var wrap = function () { if (loop && (x < loop * .5 || x >= loop * 1.5)) { x += x < loop * .5 ? loop : -loop; row.scrollLeft = x; } };
+		measure(); window.addEventListener('resize', measure);
+		var go = function (d) {
+			var w = loop / n; x = row.scrollLeft; wrap();
+			rest = performance.now() + 1600;
+			row.scrollTo({ left: (Math.round(x / w) + d) * w, behavior: 'smooth' });
+		};
+		nav.querySelector('.tm-prev').addEventListener('click', function () { go(-1); });
+		nav.querySelector('.tm-next').addEventListener('click', function () { go(1); });
+		// it waits while someone reads (mouse on a card), swipes or uses the keyboard, then carries on
+		row.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { hover = true; } });
+		row.addEventListener('pointerleave', function () { hover = false; });
+		row.addEventListener('touchstart', function () { touch = true; }, { passive: true });
+		['touchend', 'touchcancel'].forEach(function (t) { row.addEventListener(t, function () { touch = false; rest = performance.now() + 1800; }, { passive: true }); });
+		row.addEventListener('wheel', function (e) { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { rest = performance.now() + 1200; } }, { passive: true });
+		row.addEventListener('keydown', function () { rest = performance.now() + 2500; });
+		sec.addEventListener('focusin', function (e) { keys = e.target.matches(':focus-visible'); });
+		sec.addEventListener('focusout', function () { keys = false; });
+		if ('IntersectionObserver' in window) { new IntersectionObserver(function (es) { inView = es[es.length - 1].isIntersecting; }).observe(row); }
+		var speed = window.innerWidth < 700 ? 42 : 60; // pixels a second
+		var roll = function (now) {
+			var dt = Math.min(50, now - last); last = now;
+			if (inView && !hover && !keys && !touch && now > rest) {
+				if (Math.abs(row.scrollLeft - x) > 2) { x = row.scrollLeft; } // moved by hand: carry on from there
+				wrap(); x += speed * dt / 1000; row.scrollLeft = x;
+			}
+			requestAnimationFrame(roll);
+		};
+		requestAnimationFrame(roll);
 	});
 
 	// Wiper on the redesign cards: wipe left to see After, right to see Before. A plain click or tap still opens the page.

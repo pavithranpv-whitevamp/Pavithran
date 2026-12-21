@@ -498,13 +498,26 @@ export async function onRequest(context) {
     if (route === 'save-redesign' && method === 'POST') return await saveRedesign(request, env);
     if (route === 'visits' && method === 'GET') return await visits(request, env);
     if (route === 'site') {
-      // "Under construction" switch, read by functions/_middleware.js
+      // "Under construction", read by functions/_middleware.js: "on", "off", or "off-until:<time>"
       if (!env.VAULT) return fail(500, 'Storage (VAULT) is not connected.');
       if (method === 'POST') {
         const b = await request.json().catch(() => ({}));
-        await env.VAULT.put('site:construction', b.construction ? 'on' : 'off');
+        const until = parseInt(b.until, 10);
+        if (b.mode === 'until' && !(until > Date.now() + 60000 && until < Date.now() + 366 * 864e5)) return fail(400, 'Pick a time in the future (up to a year).');
+        await env.VAULT.put('site:construction', b.mode === 'off' ? 'off' : b.mode === 'until' ? `off-until:${until}` : 'on');
       }
-      return json({ construction: (await env.VAULT.get('site:construction')) !== 'off' });
+      const v = (await env.VAULT.get('site:construction')) || 'on';
+      const until = /^off-until:\d+$/.test(v) ? +v.slice(10) : 0;
+      return json({ construction: v === 'on' || (until > 0 && until <= Date.now()), until: until > Date.now() ? until : 0 });
+    }
+    if (route === 'preview' && method === 'POST') {
+      // "Unlock this browser": the same signed pass the secret unlock gives (see functions/_middleware.js)
+      const b = await request.json().catch(() => ({}));
+      if (!b.on) return json({ ok: true }, 200, { 'Set-Cookie': 'pv_preview=; Path=/; Max-Age=0' });
+      const exp = Date.now() + 30 * 864e5;
+      const k = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', enc.encode(`pv-preview|${env.ADMIN_PASSWORD}`)), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+      const sig = [...new Uint8Array(await crypto.subtle.sign('HMAC', k, enc.encode(String(exp))))].map((x) => x.toString(16).padStart(2, '0')).join('');
+      return json({ ok: true }, 200, { 'Set-Cookie': `pv_preview=${exp}.${sig}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${30 * 86400}` });
     }
     if (route === 'delete' && method === 'POST') return await deleteProject(request, env);
     if (route === 'testimonials' && method === 'GET') return await getTestimonials(env);

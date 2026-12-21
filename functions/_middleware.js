@@ -7,13 +7,16 @@ const DAYS = 30;
 const COOKIE = 'pv_preview';
 const OPEN = /^\/(?:admin(?:\/|$)|api\/|assets\/|images\/|robots\.txt$|favicon\.ico$)/; // always reachable
 const enc = new TextEncoder();
-let memo = { at: 0, on: true };
+let memo = { at: 0, v: null };
+// stored value: "on", "off", or "off-until:<time>" (open to everyone until then, then back under construction)
+const state = (v) => v === 'off' || (/^off-until:\d+$/.test(v || '') && +v.slice(10) > Date.now()) ? false : true;
 
 async function isOn(env) {
   if (!env.VAULT) return false;
-  if (Date.now() - memo.at < 20000) return memo.on;
-  try { memo = { at: Date.now(), on: (await env.VAULT.get('site:construction')) !== 'off' }; } catch { /* keep the last answer */ }
-  return memo.on;
+  if (Date.now() - memo.at > 20000) {
+    try { memo = { at: Date.now(), v: await env.VAULT.get('site:construction') }; } catch { /* keep the last answer */ }
+  }
+  return state(memo.v);
 }
 
 const key = (env) => crypto.subtle.digest('SHA-256', enc.encode(`pv-preview|${env.ADMIN_PASSWORD}`))

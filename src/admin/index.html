@@ -360,6 +360,19 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 .rd-side .clip-tools { bottom: 0; grid-template-columns: repeat(3, 1fr); }
 .tile-media--two { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; background: var(--gold); }
 .tile-media--two i { background: var(--mist) center / cover no-repeat; }
+/* Website status */
+.uc b { display: block; color: var(--ink); font-weight: 700; }
+.uc-pill { font: 700 .66rem/1 var(--display); letter-spacing: .1em; text-transform: uppercase; padding: .4rem .6rem; border-radius: 99px; background: #E3F4EA; color: #17663A; }
+.uc-pill.is-on { background: var(--navy); color: var(--gold); }
+.uc-pill.is-temp { background: #FFF3D6; color: #7A5200; }
+.uc-for, .uc-open, .uc-key { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.uc-for .chips { margin-top: 10px; }
+.uc-until { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.uc-until label { font-size: .88rem; color: var(--muted); }
+.uc-until .in { flex: 1; min-width: 190px; }
+.uc-open { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: .9rem; }
+.uc-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 6px; }
+.uc .hint { display: block; }
 /* Visitors */
 .vis { padding-top: 28px; padding-bottom: 60px; }
 .vis .panel { margin-bottom: 18px; }
@@ -477,10 +490,27 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 		<p class="msg msg--error" id="dash-msg" hidden></p>
 		<div class="panels">
 			<div style="display:grid;gap:18px">
-				<section class="panel">
-					<h3>Website status</h3>
+				<section class="panel uc">
+					<h3>Website status <span class="uc-pill" id="uc-pill">&hellip;</span></h3>
 					<div class="panel-body">
-						<label class="toggle"><span><b style="display:block;color:var(--ink)">Under construction</b><span class="hint" id="uc-hint">Checking&hellip;</span></span><input type="checkbox" id="uc" disabled></label>
+						<label class="toggle"><span><b>Under construction</b><span class="hint" id="uc-hint">Checking&hellip;</span></span><input type="checkbox" id="uc" disabled></label>
+						<div class="uc-for" id="uc-for" hidden>
+							<b>Open to everyone for a while</b>
+							<span class="hint">Then it goes back under construction by itself.</span>
+							<div class="chips" role="group" aria-label="Open for">
+								<button class="chip" type="button" data-h="1">1 hour</button>
+								<button class="chip" type="button" data-h="24">1 day</button>
+								<button class="chip" type="button" data-h="168">1 week</button>
+							</div>
+							<div class="uc-until"><label for="uc-at">Or until</label><input class="in" type="datetime-local" id="uc-at"><button class="btn btn--line" type="button" id="uc-at-go">Open</button></div>
+						</div>
+						<div class="uc-open" id="uc-open" hidden><span id="uc-open-txt"></span><button class="btn btn--line" type="button" id="uc-close">Close it now</button></div>
+						<div class="uc-key">
+							<b>Secret unlock</b>
+							<span class="hint">See the real site while visitors see the construction page. On pavithran.pages.dev, tap the round PV logo 5 times, then type your admin password in the box that appears. It lasts 30 days on that browser. Or use this button on this browser:</span>
+							<div class="uc-btns"><button class="btn btn--gold" type="button" id="uc-unlock">Unlock this browser</button><button class="btn btn--line" type="button" id="uc-lock">Lock this browser</button></div>
+							<span class="hint" id="uc-key-msg" aria-live="polite"></span>
+						</div>
 					</div>
 				</section>
 				<section class="panel">
@@ -1950,16 +1980,39 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 	}
 	// ---------- under construction ----------
 	var uc = { loaded: false };
-	function ucShow(on) {
-		$('uc').checked = on; $('uc').disabled = false; uc.loaded = true;
-		$('uc-hint').textContent = on ? 'On. Visitors see the construction page. To see your site: tap the logo on that page 5 times, then type your admin password.' : 'Off. Everyone can see your website.';
+	function ucWhen(t) { return new Date(t).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); }
+	function ucShow(d) {
+		uc.loaded = true; uc.d = d;
+		var on = d.construction, temp = !on && d.until;
+		$('uc').checked = on; $('uc').disabled = false;
+		$('uc-pill').textContent = on ? 'Hidden' : temp ? 'Open for now' : 'Live';
+		$('uc-pill').className = 'uc-pill' + (on ? ' is-on' : temp ? ' is-temp' : '');
+		$('uc-hint').textContent = on ? 'On. Visitors see the construction page.' : temp ? 'Off for now. Everyone can see your website.' : 'Off. Everyone can see your website.';
+		$('uc-for').hidden = !on;
+		$('uc-open').hidden = !temp;
+		if (temp) $('uc-open-txt').textContent = 'Open to everyone until ' + ucWhen(d.until) + '. Then it goes back under construction.';
 	}
-	function ucLoad() { if (!uc.loaded) api('site').then(function (d) { ucShow(d.construction); }).catch(function (e) { $('uc-hint').textContent = e.message; }); }
-	$('uc').addEventListener('change', function () {
-		var on = this.checked; this.disabled = true; $('uc-hint').textContent = 'Saving…';
-		api('site', { construction: on }).then(function (d) { ucShow(d.construction); $('uc-hint').textContent += ' Takes up to a minute.'; })
-			.catch(function (e) { $('uc').checked = !on; $('uc').disabled = false; $('uc-hint').textContent = e.message; });
+	function ucSave(body) {
+		$('uc').disabled = true; $('uc-hint').textContent = 'Saving…';
+		return api('site', body).then(function (d) { ucShow(d); $('uc-hint').textContent += ' Takes up to a minute.'; })
+			.catch(function (e) { if (uc.d) ucShow(uc.d); $('uc-hint').textContent = e.message; });
+	}
+	function ucLoad() { if (!uc.loaded) api('site').then(ucShow).catch(function (e) { $('uc-hint').textContent = e.message; }); }
+	$('uc').addEventListener('change', function () { ucSave({ mode: this.checked ? 'on' : 'off' }); });
+	$('uc-for').addEventListener('click', function (e) { var b = e.target.closest('[data-h]'); if (b) ucSave({ mode: 'until', until: Date.now() + b.dataset.h * 36e5 }); });
+	$('uc-at-go').addEventListener('click', function () {
+		var t = $('uc-at').value ? new Date($('uc-at').value).getTime() : 0;
+		if (!t || t < Date.now() + 60000) { $('uc-hint').textContent = 'Pick a date and time in the future.'; $('uc-at').focus(); return; }
+		ucSave({ mode: 'until', until: t });
 	});
+	$('uc-close').addEventListener('click', function () { ucSave({ mode: 'on' }); });
+	function ucKey(on) {
+		$('uc-key-msg').textContent = 'One moment…';
+		api('preview', { on: on }).then(function () { $('uc-key-msg').textContent = on ? 'Unlocked. This browser sees the real site for 30 days.' : 'Locked. This browser sees what visitors see.'; })
+			.catch(function (e) { $('uc-key-msg').textContent = e.message; });
+	}
+	$('uc-unlock').addEventListener('click', function () { ucKey(true); });
+	$('uc-lock').addEventListener('click', function () { ucKey(false); });
 
 	function renderDash() {
 		if (!$('v-app') || $('v-dash').hidden) return;

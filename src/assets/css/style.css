@@ -1181,3 +1181,9 @@ body.lb-open { overflow: hidden; }
 
 /* Opening /portfolio/#redesigns keeps the tabs in view below the header */
 .pf-panel { scroll-margin-top: 11rem; }
+
+/* Shown only to Pavithran while the site is under construction (functions/_middleware.js) */
+.uc-note { position: fixed; left: 50%; bottom: 14px; z-index: 9999; transform: translateX(-50%); display: flex; gap: .5rem; align-items: center; padding: .55rem .9rem; border-radius: 99px; background: var(--navy); color: var(--paper); font: 500 .78rem/1.2 var(--font-body); text-decoration: none; box-shadow: 0 8px 24px -8px rgba(0,0,0,.5); white-space: nowrap; }
+.uc-note b { color: var(--gold); font: 700 .78rem/1 var(--font-display); }
+.uc-note:hover { background: var(--navy-deep, #0F2C43); }
+@media (max-width: 600px) { .uc-note { bottom: 84px; } }

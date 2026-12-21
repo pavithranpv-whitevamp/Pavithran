@@ -497,6 +497,15 @@ export async function onRequest(context) {
     if (route === 'save' && method === 'POST') return await saveProject(request, env);
     if (route === 'save-redesign' && method === 'POST') return await saveRedesign(request, env);
     if (route === 'visits' && method === 'GET') return await visits(request, env);
+    if (route === 'site') {
+      // "Under construction" switch, read by functions/_middleware.js
+      if (!env.VAULT) return fail(500, 'Storage (VAULT) is not connected.');
+      if (method === 'POST') {
+        const b = await request.json().catch(() => ({}));
+        await env.VAULT.put('site:construction', b.construction ? 'on' : 'off');
+      }
+      return json({ construction: (await env.VAULT.get('site:construction')) !== 'off' });
+    }
     if (route === 'delete' && method === 'POST') return await deleteProject(request, env);
     if (route === 'testimonials' && method === 'GET') return await getTestimonials(env);
     if (route === 'testimonials' && method === 'POST') return await saveTestimonials(request, env);

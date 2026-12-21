@@ -478,6 +478,12 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 		<div class="panels">
 			<div style="display:grid;gap:18px">
 				<section class="panel">
+					<h3>Website status</h3>
+					<div class="panel-body">
+						<label class="toggle"><span><b style="display:block;color:var(--ink)">Under construction</b><span class="hint" id="uc-hint">Checking&hellip;</span></span><input type="checkbox" id="uc" disabled></label>
+					</div>
+				</section>
+				<section class="panel">
 					<h3>Quick Actions</h3>
 					<div class="panel-body qa">
 						<button class="q1" type="button" id="qa-new">+ Add new work</button>
@@ -877,7 +883,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 			n.classList.toggle('is-active', on);
 			if (on) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current');
 		});
-		if (view === 'v-dash') renderDash();
+		if (view === 'v-dash') { renderDash(); ucLoad(); }
 		if (view === 'v-vis') loadVisits();
 		closeSide();
 		window.scrollTo(0, 0);
@@ -1942,6 +1948,19 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 		var t = new Date(d + 'T00:00:00');
 		return isNaN(t) ? d : t.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 	}
+	// ---------- under construction ----------
+	var uc = { loaded: false };
+	function ucShow(on) {
+		$('uc').checked = on; $('uc').disabled = false; uc.loaded = true;
+		$('uc-hint').textContent = on ? 'On. Visitors see the construction page. To see your site: tap the logo on that page 5 times, then type your admin password.' : 'Off. Everyone can see your website.';
+	}
+	function ucLoad() { if (!uc.loaded) api('site').then(function (d) { ucShow(d.construction); }).catch(function (e) { $('uc-hint').textContent = e.message; }); }
+	$('uc').addEventListener('change', function () {
+		var on = this.checked; this.disabled = true; $('uc-hint').textContent = 'Saving…';
+		api('site', { construction: on }).then(function (d) { ucShow(d.construction); $('uc-hint').textContent += ' Takes up to a minute.'; })
+			.catch(function (e) { $('uc').checked = !on; $('uc').disabled = false; $('uc-hint').textContent = e.message; });
+	});
+
 	function renderDash() {
 		if (!$('v-app') || $('v-dash').hidden) return;
 		msg($('dash-msg'), dash.error);

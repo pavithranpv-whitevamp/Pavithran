@@ -123,6 +123,15 @@
 		});
 	}
 
+	// Under construction is on and this browser is unlocked: a small note, with a way to lock again
+	if (/(?:^|;\s*)pvHidden=1/.test(document.cookie)) {
+		var hid = document.createElement('a');
+		hid.href = '/__lock'; hid.className = 'uc-note';
+		hid.innerHTML = '<b>Hidden from visitors</b> Only you can see this &middot; Lock';
+		hid.title = 'Visitors see the Under construction page. Tap to lock this browser again.';
+		document.body.appendChild(hid);
+	}
+
 	// Visitor counter (admin page → Visitors): each page counts once per visit. No cookies, nothing personal.
 	// Not counted: the 404 page, automated browsers, and any browser that has opened the admin page.
 	(function () {

@@ -166,6 +166,12 @@ function normaliseProject(input) {
     also: !!b && b.also === true,
     ...(b && b.trifold === true ? { trifold: true } : {}),
   })).filter((b) => b.pages.length).slice(0, 20);
+  // "Making of" steps: title, text and an optional picture each
+  const story = (Array.isArray(input.story) ? input.story : []).map((x) => ({
+    title: clean(x && x.title, 120),
+    text: clean(x && x.text, 1500),
+    image: IMAGE_PATH_RE.test(String((x && x.image) || '').trim()) ? String(x.image).trim() : '',
+  })).filter((x) => x.title || x.text || x.image).slice(0, 12);
   let cover = String(input.cover || '').trim();
   if (!IMAGE_PATH_RE.test(cover)) cover = '';
   const date = /^\d{4}-\d{2}-\d{2}$/.test(String(input.date || '')) ? input.date : new Date().toISOString().slice(0, 10);
@@ -190,6 +196,7 @@ function normaliseProject(input) {
     images,
     ...(pdfs.length ? { pdfs } : {}),
     ...(booklets.length ? { booklets } : {}),
+    ...(story.length ? { story } : {}),
     hidden,
   };
 }
@@ -245,6 +252,7 @@ function parseProjectFile(name, text) {
     pdfs: (Array.isArray(d.pdfs) ? d.pdfs : []).map((x) => (typeof x === 'string' ? { file: x } : x || {}))
       .map((x) => ({ file: '/' + String(x.file || '').replace(/^\/+/, ''), title: x.title || '', thumb: x.thumb || '', pages: x.pages || 0, trifold: x.trifold === true })),
     booklets: (Array.isArray(d.booklets) ? d.booklets : []).map((b) => ({ title: (b && b.title) || '', also: !!b && b.also === true, trifold: !!b && b.trifold === true, pages: asList(b && b.pages).map((x) => '/' + x.replace(/^\/+/, '')) })),
+    story: (Array.isArray(d.story) ? d.story : []).map((x) => ({ title: (x && x.title) || '', text: (x && x.text) || '', image: x && x.image ? '/' + String(x.image).replace(/^\/+/, '') : '' })),
     hidden: (Array.isArray(d.hidden) ? d.hidden : []).map((h) => { h = String(h || '').trim(); return /^https?:|^\//.test(h) || !h ? h : '/' + h; }).filter(Boolean),
     redesign: d.redesign === true,
     ...(d.redesign === true ? { kind: RD_KINDS.includes(d.kind) ? d.kind : d.kind === 'brochure' ? 'bifold' : 'poster', before: normaliseSide(d.before), after: normaliseSide(d.after) } : {}),
@@ -370,6 +378,29 @@ async function visits(request, env) {
   });
 }
 
+// ---------- CV (the "Download CV" buttons; build.js links them to this file) ----------
+const CV_PATH = 'src/Pavithran-CV.pdf';
+async function cv(request, env, method) {
+  const api = gh(env);
+  if (method === 'POST') {
+    const body = await request.json().catch(() => ({}));
+    if (body.remove) {
+      await api.commit('Remove CV (via website admin)', [{ path: CV_PATH, delete: true }]).catch((e) => { if (e.status !== 422) throw e; });
+      return json({ exists: false });
+    }
+    if (typeof body.data !== 'string' || !body.data.startsWith('JVBER')) return fail(400, 'That file is not a PDF. Save your CV as a PDF and try again.');
+    if (body.data.length * 0.75 > MAX_PDF_BYTES) return fail(413, 'That PDF is too large (over 10 MB).');
+    const sha = await api.createBlob(body.data);
+    await api.commit('Update CV (via website admin)', [{ path: CV_PATH, sha }]);
+    return json({ exists: true, updated: new Date().toISOString() });
+  }
+  const list = await api.call('GET', `/repos/${api.repo}/commits?path=${encodeURIComponent(CV_PATH)}&sha=${api.branch}&per_page=1`).catch(() => []);
+  const last = Array.isArray(list) && list[0];
+  let exists = !!last;
+  if (exists) exists = await api.call('GET', `/repos/${api.repo}/contents/${CV_PATH}?ref=${api.branch}`).then(() => true, () => false);
+  return json({ exists, updated: exists ? last.commit.committer.date : '' });
+}
+
 // ---------- routes ----------
 async function login(request, env) {
   const body = await request.json().catch(() => ({}));
@@ -415,7 +446,7 @@ async function saveProject(request, env) {
   if (!project.title) return fail(400, 'Please give the project a title.');
   const pdfFiles = (project.pdfs || []).flatMap((x) => [x.file, x.thumb]);
   if (!project.images.length && !project.youtube.length && !pdfFiles.length) return fail(400, 'Add at least one image, PDF or YouTube link.');
-  return store(env, body, project, project.images.concat(project.cover, pdfFiles), 'project');
+  return store(env, body, project, project.images.concat(project.cover, pdfFiles, (project.story || []).map((x) => x.image).filter(Boolean)), 'project');
 }
 
 async function saveRedesign(request, env) {
@@ -510,6 +541,7 @@ export async function onRequest(context) {
       const until = /^off-until:\d+$/.test(v) ? +v.slice(10) : 0;
       return json({ construction: v === 'on' || (until > 0 && until <= Date.now()), until: until > Date.now() ? until : 0 });
     }
+    if (route === 'cv') return await cv(request, env, method);
     if (route === 'preview' && method === 'POST') {
       // "Unlock this browser": the same signed pass the secret unlock gives (see functions/_middleware.js)
       const b = await request.json().catch(() => ({}));

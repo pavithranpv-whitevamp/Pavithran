@@ -360,6 +360,29 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 .rd-side .clip-tools { bottom: 0; grid-template-columns: repeat(3, 1fr); }
 .tile-media--two { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; background: var(--gold); }
 .tile-media--two i { background: var(--mist) center / cover no-repeat; }
+/* Making of (editor) */
+.mk-ed { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 12px; }
+.mk-card { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 12px; background: var(--white); }
+.mk-card-h { display: flex; align-items: center; gap: 6px; }
+.mk-card-h b { flex: 1; font: 700 .9rem/1 var(--display); color: var(--navy); }
+.mk-card-h button { width: 40px; height: 36px; border: 1px solid var(--line); border-radius: 8px; background: var(--white); color: var(--navy); cursor: pointer; }
+.mk-card-h button:disabled { opacity: .35; cursor: default; }
+.mk-card-h button.rm { color: var(--danger); background: var(--danger-bg); border-color: transparent; }
+.mk-pic { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.mk-pic img { width: 88px; height: 66px; object-fit: cover; border-radius: 8px; background: var(--mist); }
+.mk-pic label { cursor: pointer; }
+/* Portfolio PDF picker */
+.pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; max-height: 300px; overflow: auto; }
+.pick-i { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font-size: .9rem; }
+.pick-i input { width: 18px; height: 18px; accent-color: var(--navy); flex: none; }
+.pick-i i { width: 36px; height: 36px; border-radius: 6px; background: var(--mist) center / cover; flex: none; }
+.pick-i span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* My CV */
+.cvv { padding-top: 28px; padding-bottom: 60px; }
+.cv-now { margin: 0 0 12px; }
+.cv-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.cvv .bar-progress { position: static; height: 4px; background: var(--mist); border-radius: 4px; overflow: hidden; }
+.cvv .bar-progress span { display: block; height: 100%; width: 0; background: var(--gold); transition: width .3s; }
 /* Website status */
 .uc b { display: block; color: var(--ink); font-weight: 700; }
 .uc-pill { font: 700 .66rem/1 var(--display); letter-spacing: .1em; text-transform: uppercase; padding: .4rem .6rem; border-radius: 99px; background: #E3F4EA; color: #17663A; }
@@ -458,6 +481,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 			<button class="nav-item" type="button" data-nav="v-rd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M6.5 12h2M15.5 12h2"/></svg>Unsolicited Redesigns</button>
 			<button class="nav-item" type="button" id="tst-btn" data-nav="v-tst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>Testimonials</button>
 			<p class="nav-label">Tools</p>
+			<button class="nav-item" type="button" data-nav="v-cv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>My CV</button>
 			<button class="nav-item" type="button" data-nav="v-vis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Visitors</button>
 			<a class="nav-item" href="/admin/vault/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Private vault</a>
 			<a class="nav-item" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>View website<span class="ext">&#8599;</span></a>
@@ -511,6 +535,15 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 							<div class="uc-btns"><button class="btn btn--gold" type="button" id="uc-unlock">Unlock this browser</button><button class="btn btn--line" type="button" id="uc-lock">Lock this browser</button></div>
 							<span class="hint" id="uc-key-msg" aria-live="polite"></span>
 						</div>
+					</div>
+				</section>
+				<section class="panel">
+					<h3>Portfolio PDF</h3>
+					<div class="panel-body">
+						<p class="hint" style="margin:0 0 12px">A ready-to-send PDF of your work: a cover page, one page per project, and your contact details. Untick projects to leave them out.</p>
+						<div class="pick" id="pdf-pick"><span class="hint">Loading&hellip;</span></div>
+						<button class="btn btn--gold" type="button" id="pdf-go" style="margin-top:12px">Make PDF</button>
+						<span class="hint">It opens in a new tab. In the print window, choose &ldquo;Save as PDF&rdquo;.</span>
 					</div>
 				</section>
 				<section class="panel">
@@ -652,6 +685,13 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 				</div>
 			</section>
 
+			<section class="sec">
+				<h3>Making of <span style="font-weight:500;color:var(--muted)">(optional)</span></h3>
+				<p class="help">Tell the story behind this project, step by step: the brief, your idea, the first draft, the final piece. It shows on the project page as a scrolling story.</p>
+				<ol class="mk-ed" id="mk-ed"></ol>
+				<button class="btn btn--line" type="button" id="mk-add">+ Add a step</button>
+			</section>
+
 			<div class="danger-zone" id="delete-zone" hidden>
 				<button class="btn btn--danger" type="button" id="delete-btn">Delete this project</button>
 				<p>Removes its page and card from your website. The photos stay saved in your GitHub repo.</p>
@@ -750,6 +790,30 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 			<button class="btn btn--gold" type="button" id="rd-publish">Publish</button>
 		</div>
 	</div>
+
+	<!-- My CV -->
+	<main class="wrap narrow cvv" id="v-cv" hidden>
+		<div class="page-h"><div><h2>My CV</h2><p>The file behind every &ldquo;Download CV&rdquo; button on your website.</p></div></div>
+		<p class="msg msg--error" id="cv-msg" hidden></p>
+		<section class="sec">
+			<h3>Current CV</h3>
+			<p class="cv-now" id="cv-now">Checking&hellip;</p>
+			<div class="cv-acts" id="cv-acts" hidden>
+				<a class="btn btn--line" id="cv-view" href="/Pavithran-CV.pdf" target="_blank" rel="noopener">View it</a>
+				<button class="btn btn--danger" type="button" id="cv-remove">Remove</button>
+			</div>
+		</section>
+		<section class="sec">
+			<h3 id="cv-up-h">Upload a new CV</h3>
+			<label class="drop" id="cv-drop">
+				<input type="file" id="cv-file" accept="application/pdf,.pdf">
+				<span id="cv-drop-t">Choose your CV (PDF)</span>
+				<small>Up to 10 MB. It replaces the current one.</small>
+			</label>
+			<div class="bar-progress" style="margin-top:12px"><span id="cv-progress"></span></div>
+			<p class="hint" id="cv-status" aria-live="polite"></p>
+		</section>
+	</main>
 
 	<!-- Visitors -->
 	<main class="wrap wide vis" id="v-vis" hidden>
@@ -900,7 +964,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 	}
 
 	// ---------- views ----------
-	var TITLES = { 'v-dash': 'Dashboard', 'v-list': 'Projects', 'v-edit': 'Projects', 'v-done': 'Projects', 'v-tst': 'Testimonials', 'v-rd': 'Unsolicited Redesigns', 'v-rde': 'Unsolicited Redesigns', 'v-vis': 'Visitors' };
+	var TITLES = { 'v-dash': 'Dashboard', 'v-list': 'Projects', 'v-edit': 'Projects', 'v-done': 'Projects', 'v-tst': 'Testimonials', 'v-rd': 'Unsolicited Redesigns', 'v-rde': 'Unsolicited Redesigns', 'v-vis': 'Visitors', 'v-cv': 'My CV' };
 	function show(view) {
 		Object.keys(TITLES).forEach(function (v) { $(v).hidden = v !== view; });
 		$('edit-bar').hidden = view !== 'v-edit';
@@ -915,6 +979,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 		});
 		if (view === 'v-dash') { renderDash(); ucLoad(); }
 		if (view === 'v-vis') loadVisits();
+		if (view === 'v-cv') loadCv();
 		closeSide();
 		window.scrollTo(0, 0);
 	}
@@ -974,7 +1039,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 			state.projects = (d.projects || []).filter(function (p) { return !p.redesign; });
 			rd.list = (d.projects || []).filter(function (p) { return p.redesign; }); rd.loaded = true;
 			dash.loaded = true; dash.error = '';
-			renderList(); renderRdList(); renderDash();
+			renderList(); renderRdList(); renderDash(); renderPdfPick();
 		}).catch(function (err) { msg($('list-msg'), err.message); $('head-stats').textContent = ''; if (!rd.loaded) $('rd-stats').textContent = err.message; dash.error = err.message; renderDash(); })
 			.then(function () { $('list-loading').hidden = true; });
 	}
@@ -1110,6 +1175,8 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 		renderSoftware();
 		$('f-date').value = (p && p.date) || new Date().toISOString().slice(0, 10);
 		$('f-home').checked = p ? p.show_on_home : true;
+		state.story = (p && p.story ? p.story : []).map(function (x) { return { title: x.title, text: x.text, image: x.image, preview: x.image }; });
+		renderStory();
 		if (p) {
 			p.images.forEach(function (path) {
 				var it = { key: 'k' + (++keySeq), kind: 'existing', path: path, preview: path, off: (p.hidden || []).indexOf(path) !== -1 };
@@ -1515,7 +1582,11 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 		});
 		var pdfUps = state.pdfs.reduce(function (a, x) { return a.concat(x.up || []); }, []);
 		newOnes = newOnes.concat(pdfUps.filter(function (u) { return !u.path; }));
+		// pictures in the Making-of steps
+		var storyUps = (state.story || []).map(function (x) { return x.up; }).filter(Boolean);
+		newOnes = newOnes.concat(storyUps.filter(function (u) { return !u.path; }));
 		var uploads = [];
+		storyUps.forEach(function (u) { if (u.path) uploads.push({ path: u.path, sha: u.sha }); });
 		pdfUps.forEach(function (u) { if (u.path) uploads.push({ path: u.path, sha: u.sha }); });
 		state.items.concat(state.coverFile ? [state.coverFile] : []).forEach(function (it) { if (it.kind === 'new' && it.path && it.sha) uploads.push({ path: it.path, sha: it.sha }); });
 		var done = 0, steps = newOnes.length + 1;
@@ -1546,6 +1617,7 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 					cover: cover || '', description: $('f-desc').value, software: (state.software || []).slice(), youtube: links, images: images,
 					booklets: state.books.map(function (b) { return { title: (b.title || '').trim(), also: !!b.also, trifold: !!b.trifold, pages: b.keys.map(function (k) { return state.items.filter(function (it) { return it.key === k; })[0].path; }) }; }),
 					pdfs: state.pdfs.map(function (x) { return { file: x.up ? x.up[0].path : x.file, title: (x.title || '').trim(), thumb: x.up ? (x.up[1] ? x.up[1].path : '') : x.thumb, pages: x.pages, trifold: !!x.trifold }; }),
+					story: (state.story || []).map(function (x) { return { title: x.title, text: x.text, image: x.up ? x.up.path : x.image || '' }; }),
 					hidden: state.items.filter(function (it) { return it.off; }).map(function (it) { return it.path; }).concat(offLinks)
 				}
 			});
@@ -1833,6 +1905,113 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 		vis.last = days;
 	}
 	var visT; window.addEventListener('resize', function () { clearTimeout(visT); visT = setTimeout(function () { if (!$('v-vis').hidden && vis.last) drawDays(vis.last); }, 150); });
+
+	// ---------- Making of (in the project editor) ----------
+	function storyChanged() { state.dirty = true; setStatus('Not published yet', 'Changes go live when you press Publish.', 0); }
+	function renderStory() {
+		var ol = $('mk-ed'); ol.innerHTML = '';
+		var list = state.story || (state.story = []);
+		list.forEach(function (x, i) {
+			var li = document.createElement('li'); li.className = 'mk-card';
+			var head = document.createElement('div'); head.className = 'mk-card-h';
+			var no = document.createElement('b'); no.textContent = 'Step ' + (i + 1); head.appendChild(no);
+			var mv = function (by) { return function () { list.splice(i, 1); list.splice(i + by, 0, x); storyChanged(); renderStory(); }; };
+			head.appendChild(tool('▲', 'Move step ' + (i + 1) + ' up', i === 0, mv(-1)));
+			head.appendChild(tool('▼', 'Move step ' + (i + 1) + ' down', i === list.length - 1, mv(1)));
+			var rm = tool('✕', 'Remove step ' + (i + 1), false, function () { if ((x.title || x.text || x.preview) && !confirm('Remove step ' + (i + 1) + '?')) return; list.splice(i, 1); storyChanged(); renderStory(); });
+			rm.className = 'rm'; head.appendChild(rm);
+			li.appendChild(head);
+			var t = document.createElement('input'); t.className = 'in'; t.maxLength = 120; t.placeholder = ['The brief', 'The idea', 'First draft', 'Final design'][i] || 'Step title'; t.value = x.title || '';
+			t.setAttribute('aria-label', 'Step ' + (i + 1) + ' title');
+			t.addEventListener('input', function () { x.title = t.value; storyChanged(); });
+			var d = document.createElement('textarea'); d.className = 'in'; d.maxLength = 1500; d.rows = 3; d.value = x.text || '';
+			d.placeholder = ['What did the client need?', 'What was your plan, and why?', 'What changed after feedback?', 'How did it turn out?'][i] || 'What happened in this step?';
+			d.setAttribute('aria-label', 'Step ' + (i + 1) + ' text');
+			d.addEventListener('input', function () { x.text = d.value; storyChanged(); });
+			li.appendChild(t); li.appendChild(d);
+			var pic = document.createElement('div'); pic.className = 'mk-pic';
+			if (x.preview) { var im = document.createElement('img'); im.src = x.preview; im.alt = 'Picture for step ' + (i + 1); pic.appendChild(im); }
+			var lab = document.createElement('label'); lab.className = 'btn btn--line';
+			var f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.hidden = true;
+			lab.appendChild(document.createTextNode(x.preview ? 'Change picture' : 'Add a picture')); lab.appendChild(f);
+			f.addEventListener('change', function () {
+				var file = f.files[0]; if (!file) return;
+				lab.firstChild.textContent = 'Preparing…';
+				prepareImage(file).then(function (r) {
+					x.up = { kind: 'new', blob: r.blob, ext: r.ext, name: file.name.replace(/\.[^.]+$/, '') };
+					x.preview = URL.createObjectURL(r.blob); x.image = '';
+					storyChanged(); renderStory();
+				}).catch(function (e) { fail(e.message); renderStory(); });
+			});
+			pic.appendChild(lab);
+			if (x.preview) {
+				var del = document.createElement('button'); del.type = 'button'; del.className = 'link-btn'; del.textContent = 'Remove picture';
+				del.addEventListener('click', function () { x.image = ''; x.up = null; x.preview = ''; storyChanged(); renderStory(); });
+				pic.appendChild(del);
+			}
+			li.appendChild(pic); ol.appendChild(li);
+		});
+		$('mk-add').textContent = list.length ? '+ Add another step' : '+ Add the first step';
+		$('mk-add').disabled = list.length >= 12;
+	}
+	$('mk-add').addEventListener('click', function () {
+		state.story.push({ title: '', text: '', image: '', preview: '' }); storyChanged(); renderStory();
+		var cards = $('mk-ed').querySelectorAll('.mk-card input.in'); cards[cards.length - 1].focus();
+	});
+
+	// ---------- Portfolio PDF (dashboard) ----------
+	var pdfSel = null;
+	function renderPdfPick() {
+		var box = $('pdf-pick'); box.innerHTML = '';
+		if (!pdfSel) { pdfSel = {}; state.projects.forEach(function (p) { pdfSel[p.slug] = p.show_on_home; }); }
+		if (!state.projects.length) { box.innerHTML = '<span class="hint">No projects yet.</span>'; return; }
+		state.projects.forEach(function (p) {
+			var l = document.createElement('label'); l.className = 'pick-i';
+			var c = document.createElement('input'); c.type = 'checkbox'; c.checked = pdfSel[p.slug] !== false;
+			c.addEventListener('change', function () { pdfSel[p.slug] = c.checked; });
+			var im = document.createElement('i'); if (p.cover || p.images[0]) im.style.backgroundImage = 'url("' + (p.cover || p.images[0]) + '")';
+			var t = document.createElement('span'); t.textContent = p.title;
+			l.appendChild(c); l.appendChild(im); l.appendChild(t); box.appendChild(l);
+		});
+	}
+	$('pdf-go').addEventListener('click', function () {
+		var slugs = state.projects.filter(function (p) { return pdfSel && pdfSel[p.slug] !== false; }).map(function (p) { return p.slug; });
+		if (!slugs.length) { alert('Tick at least one project.'); return; }
+		window.open('/admin/portfolio-pdf/?p=' + slugs.join(','), '_blank');
+	});
+
+	// ---------- My CV ----------
+	var cvState = { busy: false };
+	function cvShow(d) {
+		$('cv-now').textContent = d.exists ? 'Uploaded on ' + new Date(d.updated).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) + '. Visitors download it from the “Download CV” buttons.' : 'No CV uploaded. The “Download CV” buttons are hidden on your website until you upload one.';
+		$('cv-acts').hidden = !d.exists;
+		$('cv-up-h').textContent = d.exists ? 'Replace it with a new CV' : 'Upload your CV';
+	}
+	function loadCv() { msg($('cv-msg')); api('cv').then(cvShow).catch(function (e) { msg($('cv-msg'), e.message); }); }
+	function cvBusy(on, text, pct) { cvState.busy = on; $('cv-file').disabled = on; $('cv-remove').disabled = on; $('cv-status').textContent = text || ''; $('cv-progress').style.width = (pct || 0) + '%'; }
+	function cvUpload(file) {
+		if (!file || cvState.busy) return;
+		msg($('cv-msg'));
+		if (!(file.type === 'application/pdf' || /\.pdf$/i.test(file.name))) { msg($('cv-msg'), 'Please choose a PDF file.'); return; }
+		if (file.size > 10 * 1024 * 1024) { msg($('cv-msg'), 'That PDF is over 10 MB. Export it smaller and try again.'); return; }
+		cvBusy(true, 'Uploading ' + file.name + '…', 30);
+		toBase64(file).then(function (data) { cvBusy(true, 'Saving to your website…', 70); return api('cv', { data: data }); })
+			.then(function (d) { cvShow(d); cvBusy(false, 'Done. Your website shows the new CV in about a minute.', 100); })
+			.catch(function (e) { cvBusy(false, '', 0); msg($('cv-msg'), e.message); });
+	}
+	$('cv-file').addEventListener('change', function () { var f = this.files[0]; this.value = ''; cvUpload(f); });
+	(function () {
+		var drop = $('cv-drop');
+		['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('is-over'); }); });
+		['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('is-over'); }); });
+		drop.addEventListener('drop', function (e) { cvUpload(e.dataTransfer && e.dataTransfer.files[0]); });
+	})();
+	$('cv-remove').addEventListener('click', function () {
+		if (cvState.busy || !confirm('Remove your CV from the website? The “Download CV” buttons will be hidden.')) return;
+		cvBusy(true, 'Removing…', 50);
+		api('cv', { remove: true }).then(function (d) { cvShow(d); cvBusy(false, 'Removed. The buttons disappear in about a minute.', 100); })
+			.catch(function (e) { cvBusy(false, '', 0); msg($('cv-msg'), e.message); });
+	});
 
 	// ---------- testimonials ----------
 	var tst = { list: [], editing: -1, dirty: false, busy: false };

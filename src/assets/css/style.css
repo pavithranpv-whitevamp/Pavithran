@@ -1187,3 +1187,32 @@ body.lb-open { overflow: hidden; }
 .uc-note b { color: var(--gold); font: 700 .78rem/1 var(--font-display); }
 .uc-note:hover { background: var(--navy-deep, #0F2C43); }
 @media (max-width: 600px) { .uc-note { bottom: 84px; } }
+
+/* "Making of" story on project pages (build.js makingOf, main.js reveal) */
+.mk { position: relative; margin: 0 0 3rem; padding: clamp(1.5rem, 4vw, 3rem); border-radius: var(--r-lg); background: var(--navy-deep); color: var(--paper); overflow: hidden; }
+.mk::before { content: ""; position: absolute; right: -15%; top: -25%; width: 60%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(242,171,1,.22), transparent 70%); pointer-events: none; }
+.mk-head { position: relative; max-width: 40ch; margin-bottom: 2.5rem; }
+.mk-tag { font: 700 .72rem/1 var(--font-display); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+.mk-head h2 { margin: .5rem 0 .4rem; color: #fff; font: 800 clamp(1.8rem, 4.5vw, 2.6rem)/1.1 var(--font-display); letter-spacing: -.02em; }
+.mk-head p { margin: 0; color: rgba(245,245,245,.7); }
+.mk-steps { --p: 0; position: relative; list-style: none; margin: 0; padding: 0 0 0 2.4rem; display: grid; gap: clamp(2rem, 6vw, 4.5rem); }
+.mk-steps::before, .mk-steps::after { content: ""; position: absolute; left: .55rem; top: .4rem; bottom: .4rem; width: 3px; border-radius: 3px; background: rgba(255,255,255,.14); }
+.mk-steps::after { background: var(--gold); transform-origin: top; transform: scaleY(var(--p)); }
+.mk-step { position: relative; display: grid; gap: 1.25rem; align-items: start; }
+.mk-step::before { content: ""; position: absolute; left: -2.4rem; top: .35rem; width: 1.15rem; height: 1.15rem; margin-left: .5px; border-radius: 50%; background: var(--navy-deep); border: 3px solid var(--gold); z-index: 1; }
+.mk-no { display: block; font: 800 .8rem/1 var(--font-mono); color: var(--gold); margin-bottom: .6rem; letter-spacing: .1em; }
+.mk-txt h3 { margin: 0 0 .5rem; color: #fff; font: 700 clamp(1.2rem, 3vw, 1.5rem)/1.2 var(--font-display); }
+.mk-txt p { margin: 0 0 .7em; color: rgba(245,245,245,.8); }
+.mk-img { margin: 0; border-radius: var(--r-md); overflow: hidden; background: rgba(255,255,255,.06); box-shadow: 0 20px 40px -20px rgba(0,0,0,.6); }
+.mk-img img { display: block; width: 100%; height: auto; max-height: 70vh; object-fit: contain; }
+@media (min-width: 860px) {
+	.mk-step:not(.mk-step--text) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2.5rem; }
+	.mk-step:not(.mk-step--text):nth-child(even) .mk-txt { order: 2; }
+	.mk-step--text .mk-txt { max-width: 60ch; }
+}
+.mk-end { position: relative; display: inline-flex; gap: .5rem; margin-top: 2.5rem; margin-left: 2.4rem; padding: .8rem 1.3rem; border-radius: var(--r-pill); background: var(--gold); color: var(--navy); font: 700 .9rem/1 var(--font-display); text-decoration: none; }
+.mk.is-js .mk-step { opacity: 0; transform: translateY(40px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+.mk.is-js .mk-step.is-in { opacity: 1; transform: none; }
+.mk.is-js .mk-step .mk-img { transform: scale(.94); transition: transform .9s cubic-bezier(.2,.7,.2,1) .1s; }
+.mk.is-js .mk-step.is-in .mk-img { transform: none; }
+@media (prefers-reduced-motion: reduce) { .mk.is-js .mk-step, .mk.is-js .mk-step .mk-img { opacity: 1; transform: none; transition: none; } }

@@ -239,6 +239,25 @@
 		dockEl.addEventListener('mouseleave', function () { apps.forEach(function (a) { a.style.setProperty('--mag', 0); }); });
 	}
 
+	// "Making of" story: each step fades in as it scrolls into view, and the gold line fills up
+	document.querySelectorAll('.mk').forEach(function (mk) {
+		var list = mk.querySelector('.mk-steps'), steps = mk.querySelectorAll('.mk-step');
+		if (!('IntersectionObserver' in window)) { return; }
+		mk.classList.add('is-js');
+		var io = new IntersectionObserver(function (es) {
+			es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+		}, { rootMargin: '0px 0px -12% 0px' });
+		Array.prototype.forEach.call(steps, function (s) { io.observe(s); });
+		var busy = false;
+		var fill = function () {
+			busy = false;
+			var r = list.getBoundingClientRect(), mid = window.innerHeight * 0.6;
+			list.style.setProperty('--p', Math.max(0, Math.min(1, (mid - r.top) / (r.height || 1))).toFixed(3));
+		};
+		window.addEventListener('scroll', function () { if (!busy) { busy = true; requestAnimationFrame(fill); } }, { passive: true });
+		fill();
+	});
+
 	// Project images: click to view large, with previous/next and Esc to close
 	var shots = Array.prototype.slice.call(document.querySelectorAll('.entry .pw img'));
 	if (shots.length) {

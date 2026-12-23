@@ -170,6 +170,10 @@ const projects = (fs.existsSync(PROJECTS) ? fs.readdirSync(PROJECTS) : [])
         .map((x) => String(x || '').trim()).filter(Boolean)
         .filter((x, i, a) => a.findIndex((y) => y.toLowerCase() === x.toLowerCase()) === i),
       cover, images: own, yts, vids, pdfs, inBook,
+      // "Making of": the steps behind the project, shown on its page as a scrolling story
+      story: redesign ? [] : (Array.isArray(d.story) ? d.story : []).map((x) => ({
+        title: String((x && x.title) || '').trim(), text: String((x && x.text) || '').trim(), image: imgPath(x && x.image),
+      })).filter((x) => x.title || x.text || x.image).slice(0, 12),
       redesign, before, kind, sides,
       seenAt: redesign ? String(d.seen_at || '').trim() : '',
       changes: redesign ? String(d.changes || '').split(/\n/).map((x) => x.replace(/^\s*[-•*\d.)]+\s*/, '').trim()).filter(Boolean) : [],
@@ -449,7 +453,8 @@ function projectBody(p, i) {
 	</header>
 	<div class="wrap pj-wrap">
 		${rdCase}
-		<div class="entry pj-canvas">
+		${makingOf(p)}
+		<div class="entry pj-canvas" id="work">
 			${video}
 			${pdfs}
 			${pairs.length ? `<div class="rd-pairs">${pairs.map(([b, a], n) => compare(p, b, a, n + 1)).join('\n')}</div>` : ''}
@@ -481,6 +486,18 @@ ${more.map(card).join('\n')}
 		<a href="#main" class="pj-rail-btn"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5"/></svg><span>Top</span></a>
 	</div>`;
 }
+
+// "Making of" story on a project page. main.js reveals each step as it scrolls into view.
+const makingOf = (p) => !p.story.length ? '' : `<section class="mk" aria-labelledby="mk-h">
+			<div class="mk-head"><span class="mk-tag">Making of</span><h2 id="mk-h">How it was made</h2><p>${plural(p.story.length, 'step', 'steps')} from the first idea to the final piece.</p></div>
+			<ol class="mk-steps">
+${p.story.map((x, i) => `				<li class="mk-step${x.image ? '' : ' mk-step--text'}">
+					<div class="mk-txt"><span class="mk-no">${String(i + 1).padStart(2, '0')}</span>${x.title ? `<h3>${esc(x.title)}</h3>` : ''}${x.text ? paragraphs(x.text) : ''}</div>
+					${x.image ? `<figure class="mk-img"><img src="${esc(x.image)}" alt="${esc(x.title || `${p.title}, step ${i + 1}`)}" loading="lazy" decoding="async"${ratioOf(x.image) ? ` style="aspect-ratio:${ratioOf(x.image).toFixed(4)}"` : ''}></figure>` : ''}
+				</li>`).join('\n')}
+			</ol>
+			<a class="mk-end" href="#work">See the final work <span aria-hidden="true">&darr;</span></a>
+		</section>`;
 
 // ---------- write the site ----------
 fs.rmSync(OUT, { recursive: true, force: true });
@@ -665,6 +682,68 @@ fs.writeFileSync(path.join(OUT, 'sitemap.xml'),
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   pages.map((p) => `  <url><loc>${p.url}</loc><lastmod>${/^\d{4}-\d{2}-\d{2}$/.test(p.lastmod) ? p.lastmod : today}</lastmod></url>`).join('\n') +
   '\n</urlset>\n');
+// "Download CV" buttons: point at the uploaded CV (admin page → My CV), or hide them when there is none
+{
+  const cvFile = path.join(SRC, 'Pavithran-CV.pdf');
+  const v = fs.existsSync(cvFile) ? require('crypto').createHash('md5').update(fs.readFileSync(cvFile)).digest('hex').slice(0, 8) : '';
+  const btn = '<a class="btn-cv" href="#">Download CV</a>';
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => {
+    const f = path.join(dir, e.name);
+    if (e.isDirectory()) { if (e.name !== 'admin') walk(f); return; }
+    if (!e.name.endsWith('.html')) return;
+    const s = fs.readFileSync(f, 'utf8');
+    if (s.includes(btn)) fs.writeFileSync(f, s.split(btn).join(v ? `<a class="btn-cv" href="/Pavithran-CV.pdf?v=${v}" download="Pavithran-CV.pdf">Download CV</a>` : ''));
+  });
+  walk(OUT);
+}
+
+// Portfolio PDF (admin page → Dashboard → Portfolio PDF): a print-ready page, one A4 page per project.
+// The admin page opens it with ?p=slug,slug and the browser's "Save as PDF" makes the file.
+{
+  const own = projects.filter((p) => !p.redesign);
+  const pics = (p) => [...p.images, ...p.pdfs.map((x) => x.thumb).filter(Boolean), ...p.yts.map(ytThumb)].filter((x, i, a) => a.indexOf(x) === i).slice(0, 7);
+  const short = (t, n) => { t = t.replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, t.lastIndexOf(' ', n)) + '…' : t; };
+  const page = (p) => {
+    const ps = pics(p), [first, ...rest] = ps;
+    return `<section class="pg pj" data-slug="${esc(p.slug)}">
+	<header><span class="cat">${esc(p.categories.join(' · '))}</span><h2>${esc(p.title)}</h2>${p.date ? `<span class="yr">${esc(p.date.slice(0, 4))}</span>` : ''}</header>
+	${p.description ? `<p class="desc">${esc(short(p.description, 420))}</p>` : ''}
+	<div class="shots n${Math.min(rest.length, 6)}">${first ? `<figure class="big"><img src="${esc(first)}" alt=""></figure>` : ''}${rest.map((s) => `<figure><img src="${esc(s)}" alt=""></figure>`).join('')}</div>
+	<footer><span>${[p.yts.length ? plural(p.yts.length, 'video', 'videos') : '', p.images.length ? plural(p.images.length, 'design', 'designs') : '', p.pdfs.length ? plural(p.pdfs.length, 'PDF', 'PDFs') : ''].filter(Boolean).join(' · ')}</span><a href="${SITE}/work/${esc(p.slug)}/">${SITE.replace(/^https?:\/\//, '')}/work/${esc(p.slug)}</a></footer>
+</section>`;
+  };
+  const tools = ['Adobe Photoshop', 'Adobe Illustrator', 'Adobe Premiere Pro', 'Adobe After Effects'];
+  const html = `<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Pavithran – Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="/assets/css/portfolio-pdf.css">
+</head><body>
+<div class="bar" id="bar"><b>Your portfolio PDF</b><span id="state">Loading pictures…</span><button type="button" id="save" disabled>Save as PDF</button></div>
+<section class="pg cover">
+	<div class="cv-top"><img class="av" src="${AVATAR}" alt=""><span class="tag">Portfolio ${new Date().getFullYear()}</span></div>
+	<h1>Pavithran</h1>
+	<p class="role">${ROLE}</p>
+	<p class="intro">Graphic design, motion graphics and video editing under one roof: posters, brochures, reels and full videos for brands in Tamil and English.</p>
+	<ul class="tools">${tools.map((t) => `<li>${t}</li>`).join('')}</ul>
+	<div class="contact"><div><small>Email</small>Pavithranwv@gmail.com</div><div><small>Phone</small>+91 74022 76130 · +91 89403 83773</div><div><small>Website</small>${SITE.replace(/^https?:\/\//, '')}</div><div><small>Based in</small>Tirupur, Tamil Nadu</div></div>
+</section>
+${own.map(page).join('\n')}
+<section class="pg end">
+	<span class="tag">Open to work</span>
+	<h2>Let’s make something together.</h2>
+	<p>Freelance projects, full-time roles and collaborations.</p>
+	<div class="contact"><div><small>Email</small>Pavithranwv@gmail.com</div><div><small>WhatsApp</small>+91 89403 83773</div><div><small>Website</small>${SITE.replace(/^https?:\/\//, '')}</div><div><small>LinkedIn</small>linkedin.com/in/pavithran-e-wv9465445</div></div>
+</section>
+<script src="/assets/js/portfolio-pdf.js"></script>
+</body></html>
+`;
+  const dir = path.join(OUT, 'admin', 'portfolio-pdf');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'index.html'), html);
+}
+
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: ${SITE}/sitemap.xml\n`);
 
 // ---------- report ----------

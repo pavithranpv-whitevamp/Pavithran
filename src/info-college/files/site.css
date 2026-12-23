@@ -50,6 +50,18 @@ body.home{background:linear-gradient(var(--sky),var(--sky)) top/100% 700px no-re
 .call p{display:grid;font-size:1.35rem;font-weight:700;line-height:1.45}
 .call a{text-decoration:none;white-space:nowrap}.call h2{white-space:nowrap}.call a:hover{text-decoration:underline}
 
+.marks{padding:56px var(--pad) 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:28px 48px}
+.logos{display:flex;flex-wrap:wrap;align-items:center;gap:24px 40px}
+.logos img{height:80px;width:auto}
+.quick{display:flex;flex-wrap:wrap;gap:4px 28px;font-weight:650;font-size:1.2rem}
+.quick a{display:inline-block;padding:8px 0}
+.people{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:20px 32px;border-top:1px solid var(--rule);padding-top:26px}
+.people dt{color:var(--soft)}
+.people dd{font-weight:750;font-size:1.35rem;line-height:1.25}
+.award{margin:0;grid-column:1/-1}
+.about .award img{width:100%;aspect-ratio:1500/392}
+.award figcaption{margin-top:14px;font-size:1.2rem;line-height:1.45;max-width:44em}
+
 .about{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:56px clamp(32px,6vw,96px);align-items:center}
 .big{display:grid;gap:18px}
 .big p:first-child{font-size:clamp(1.3rem,1.9vw,1.75rem);line-height:1.45;font-weight:500}
@@ -63,14 +75,15 @@ body.home{background:linear-gradient(var(--sky),var(--sky)) top/100% 700px no-re
 .prog h3{font-size:1.35rem;font-weight:700;margin:36px 0 14px}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
 .tiles a{height:100%;background:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:20px;padding:26px 28px 22px;text-decoration:none;color:var(--ink);transition:background .2s,color .2s}
-.tiles svg{width:min(170px,60%);height:auto;overflow:visible}
-.tiles path{fill:none;stroke:var(--blue);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0}
+.tiles svg{width:112px;height:auto}
+.tiles path{fill:none;stroke:var(--ink);stroke-width:3;stroke-linejoin:round;stroke-linecap:round;transition:stroke .2s}
+.tiles .two{stroke:var(--leaf)}
 .tiles span{font-size:clamp(1.25rem,1.7vw,1.55rem);font-weight:700;line-height:1.2}
 .tiles small{display:block;font-size:1.05rem;font-weight:500;margin-bottom:2px}
 .tiles li:last-child a{border-radius:0 0 var(--curve) 0}
 .tiles a:hover,.tiles a:focus-visible{background:var(--deep);color:#fff}
-.tiles a:hover path,.tiles a:focus-visible path{stroke:#fff;animation:draw 1.4s ease-out}
-@keyframes draw{from{stroke-dashoffset:1}}
+.tiles a:hover path,.tiles a:focus-visible path{stroke:#fff}
+.tiles a:hover .two,.tiles a:focus-visible .two{stroke:#A6E07F}
 
 .jobs{background:var(--deep);color:#fff;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:56px clamp(32px,6vw,96px);align-items:center}
 .jobs :focus-visible{outline-color:#fff}
@@ -185,7 +198,11 @@ dialog::backdrop{background:rgba(16,36,60,.6)}
  .tiles{grid-template-columns:1fr}
  .tiles a{flex-direction:row-reverse;align-items:center;gap:16px;padding:16px 18px}
  .tiles svg{width:76px;flex:none}
- .tiles path{stroke-width:4}
+ .marks{gap:20px}
+ .logos{gap:18px 26px}
+ .logos img{height:62px}
+ .people{grid-template-columns:1fr}
+ .about .award img{aspect-ratio:2/1}
  .tiles li:last-child a{border-radius:0 0 44px 0}
  .wall{grid-template-columns:1fr 1fr}
  .ach ol{grid-template-columns:1fr 1fr}

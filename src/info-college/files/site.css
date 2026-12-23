@@ -55,6 +55,14 @@ body.home{background:linear-gradient(var(--sky),var(--sky)) top/100% 700px no-re
 .logos img{height:80px;width:auto}
 .quick{display:flex;flex-wrap:wrap;gap:4px 28px;font-weight:650;font-size:1.2rem}
 .quick a{display:inline-block;padding:8px 0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.spec{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:36px clamp(24px,3vw,48px)}
+.spec li{display:flex;flex-direction:column;align-items:flex-start}
+.spec svg{width:84px;margin:0 0 14px -5px}
+.spec path{fill:none;stroke:var(--ink);stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round}
+.spec .two{stroke:var(--leaf)}
+.spec h2{font-size:1.7rem;margin-bottom:8px}
+.spec a{font-weight:650;margin-top:10px}
 .people{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:20px 32px;border-top:1px solid var(--rule);padding-top:26px}
 .people dt{color:var(--soft)}
 .people dd{font-weight:750;font-size:1.35rem;line-height:1.25}
@@ -94,7 +102,10 @@ body.home{background:linear-gradient(var(--sky),var(--sky)) top/100% 700px no-re
 .jobs .leaf{width:100%;aspect-ratio:7/5;object-position:40% 50%}
 .rec{grid-column:1/-1}
 .rec h3{font-size:1.35rem;font-weight:700;margin-bottom:12px}
-.rec ul{display:flex;flex-wrap:wrap;gap:4px 30px;font-size:clamp(1.1rem,1.5vw,1.35rem);font-weight:550}
+.rec ul{display:grid;grid-template-columns:repeat(9,1fr);gap:3px}
+.rec li{background:#fff;height:92px;display:grid;place-items:center;padding:8px}
+.rec img{max-width:100%;max-height:100%;object-fit:contain}
+.rec li:last-child{border-radius:0 0 40px 0}
 
 .now{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:64px clamp(32px,5vw,80px);align-items:start}
 .stories ul{display:grid;grid-template-columns:1fr 1fr;gap:40px 28px;margin-top:36px}
@@ -178,6 +189,7 @@ dialog::backdrop{background:rgba(16,36,60,.6)}
 .soon p{font-size:1.25rem;max-width:34em}
 [hidden]{display:none!important}
 
+@media (max-width:1180px){.rec ul{grid-template-columns:repeat(6,1fr)}}
 @media (max-width:1100px){.top nav{display:none}.desk{left:var(--pad);right:var(--pad);justify-content:space-between;gap:20px 28px}.dir{columns:3}.ach ol{gap:20px}}
 @media (max-width:1000px){.code{grid-template-columns:1fr}.code button{justify-self:start;padding:6px 0 0}}
 @media (max-width:800px){
@@ -202,6 +214,10 @@ dialog::backdrop{background:rgba(16,36,60,.6)}
  .logos{gap:18px 26px}
  .logos img{height:62px}
  .people{grid-template-columns:1fr}
+ .spec{grid-template-columns:1fr 1fr}
+ .rec ul{grid-template-columns:repeat(3,1fr)}
+ .rec li{height:78px}
+ .rec img{max-width:92%;max-height:46px;object-fit:contain}
  .about .award img{aspect-ratio:2/1}
  .tiles li:last-child a{border-radius:0 0 44px 0}
  .wall{grid-template-columns:1fr 1fr}
@@ -209,5 +225,5 @@ dialog::backdrop{background:rgba(16,36,60,.6)}
  .all .list{columns:1}
  .dir{columns:2;column-gap:20px}
 }
-@media (max-width:480px){.jobs dl{grid-template-columns:auto auto}.jobs dd{font-size:2.5rem}.stories ul{grid-template-columns:1fr}.dlg-top input{order:3;width:100%}}
+@media (max-width:480px){.spec{grid-template-columns:1fr}.jobs dl{grid-template-columns:auto auto}.jobs dd{font-size:2.5rem}.stories ul{grid-template-columns:1fr}.dlg-top input{order:3;width:100%}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}

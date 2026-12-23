@@ -115,6 +115,7 @@ its free daily saves.
 It lives in `src/info-college/` and stays open to everyone even while the rest of the site is under construction
 (the `OPEN` line in `functions/_middleware.js`). Its other pages lead to `coming-soon/`. Colours are at the top of
 `files/site.css`. It is hidden from Google while it is a preview.
+This is design 2. The first design is kept at **/info-college/design-1/** for comparing; delete `src/info-college/design-1/` when it's no longer needed.
 
 ## How the site is organised
 

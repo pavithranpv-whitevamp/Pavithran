@@ -73,13 +73,26 @@ section.pad{padding:clamp(64px,9vw,128px) var(--pad)}
 .year li{display:grid;grid-template-columns:10em minmax(0,1.2fr) minmax(0,1fr);gap:4px 32px;padding:18px 0 15px;border-bottom:1px solid var(--line);align-items:baseline}
 .year b{font-size:1.35rem;font-weight:600;line-height:1.25}
 .year time,.year span{color:var(--slate)}
-.year .more{margin-top:28px}
+.year .more{margin-top:28px;max-width:44em}
+
+.life{background:var(--mist)}
+.life .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:48px 72px;margin-top:48px}
+.life h3{font-size:1.25rem;font-weight:600;padding-bottom:12px;border-bottom:2px solid;margin-bottom:8px}
+.life li a{display:block;padding:8px 0;font-size:1.25rem;text-decoration:none}
+.life li a:hover{text-decoration:underline}
+.life .cols div+div ul{columns:2;column-gap:40px}
+.life li{break-inside:avoid}
 
 .visit{background:var(--green);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 72px}
 .visit dl{display:grid;gap:22px;font-size:1.25rem}
 .visit dt{font-weight:600}
 .visit .btns{margin-top:32px}
-footer{background:var(--ink);color:var(--white);padding:40px var(--pad);display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between}
+footer{background:var(--ink);color:var(--white);padding:56px var(--pad) 32px}
+.fcols{display:grid;grid-template-columns:repeat(4,1fr);gap:32px}
+footer h2{font-size:1.15rem;font-stretch:100%;font-weight:650;letter-spacing:0;margin-bottom:10px;color:var(--green)}
+footer li a{display:inline-block;padding:5px 0;text-decoration:none}
+footer li a:hover{text-decoration:underline}
+.base{display:flex;flex-wrap:wrap;gap:8px 40px;justify-content:space-between;margin-top:48px;padding-top:20px;border-top:1px solid #3C5067}
 footer :focus-visible{outline-color:var(--green)}
 
 .soon{background:var(--green);min-height:calc(100svh - 130px);display:grid;align-content:center;gap:28px;padding:48px var(--pad)}
@@ -93,9 +106,10 @@ footer :focus-visible{outline-color:var(--green)}
  .top nav ul{display:block}
  .top nav a{font-size:1.3rem;padding:12px 0 9px}
  .no-js .menu{display:none}.no-js .top{flex-wrap:wrap}.no-js .top nav{display:block;position:static;border:0;padding:0}
- .hero,.about,.prog .cols,.jobs,.visit{grid-template-columns:minmax(0,1fr)}
+ .hero,.about,.prog .cols,.life .cols,.jobs,.visit{grid-template-columns:minmax(0,1fr)}
  .fig svg{max-width:340px}
- .facts{grid-template-columns:1fr 1fr}
+ .facts,.fcols{grid-template-columns:1fr 1fr}
+ .life .cols div+div ul{columns:1}
  .year li{grid-template-columns:1fr}
 }
 @media (max-width:420px){.prog li small{white-space:normal;text-align:right}}

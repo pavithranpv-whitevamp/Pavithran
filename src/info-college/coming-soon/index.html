@@ -19,7 +19,7 @@
 <header class="top">
 	<a class="brand" href="/info-college/"><img src="/info-college/files/logo.png" alt="INFO Institute of Engineering" width="374" height="199"></a>
 	<button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
-	<nav id="nav" aria-label="Main"><ul><li><a href="/info-college/coming-soon/?page=About">About</a></li><li><a href="/info-college/coming-soon/?page=Programmes">Programmes</a></li><li><a href="/info-college/coming-soon/?page=Admissions">Admissions</a></li><li><a href="/info-college/coming-soon/?page=Placements">Placements</a></li><li><a href="/info-college/coming-soon/?page=Campus%20life">Campus life</a></li><li><a href="/info-college/#visit">Contact</a></li></ul></nav>
+	<nav id="nav" aria-label="Main"><ul><li><a href="/info-college/coming-soon/?page=About">About</a></li><li><a href="/info-college/coming-soon/?page=Admissions">Admissions</a></li><li><a href="/info-college/coming-soon/?page=Programmes">Programmes</a></li><li><a href="/info-college/coming-soon/?page=Placements">Placements</a></li><li><a href="/info-college/coming-soon/?page=Research">Research</a></li><li><a href="/info-college/coming-soon/?page=Campus%20life">Campus life</a></li><li><a href="/info-college/#visit">Contact</a></li></ul></nav>
 </header>
 <main id="main">
 <section class="soon">
@@ -30,12 +30,20 @@
 <script>
 (function () { // show which page was asked for
 	var n = new URLSearchParams(location.search).get('page');
-	var ok = ['About', 'Programmes', 'Admissions', 'Placements', 'Campus life'];
-	if (ok.indexOf(n) > -1) document.getElementById('t').textContent = n + ' is under construction';
+	var ok = ["Computer Science and Engineering", "Artificial Intelligence and Data Science", "Information Technology", "Electronics and Communication Engineering", "Electrical and Electronics Engineering", "Mechanical Engineering", "VLSI Design", "Business Administration", "Placements", "Campus life", "Library", "Hostel", "Transport", "Sports", "Canteen", "Medical care", "Entrepreneurship Development Cell", "Incubation Centre", "Google Developer Students Club", "Women Empowerment Cell", "NSS Club", "Tamil Mandram", "Science Club", "Yoga and Health Club", "About", "Admissions", "Programmes", "Research", "Management", "Departments", "Faculty", "Examinations (COE)", "Gallery", "Awards", "IQAC", "NAAC", "Anti-ragging committee", "Internal complaints committee", "Scholarships"];
+	if (ok.indexOf(n) > -1) document.getElementById('t').textContent = n + ': under construction';
 })();
 </script>
 </main>
-<footer><span>INFO Institute of Engineering, Coimbatore</span><span>Design preview by <a href="https://pavithran.pages.dev/">Pavithran</a></span></footer>
+<footer>
+	<div class="fcols">
+		<div><h2>College</h2><ul><li><a href="/info-college/coming-soon/?page=Management">Management</a></li><li><a href="/info-college/coming-soon/?page=Departments">Departments</a></li><li><a href="/info-college/coming-soon/?page=Faculty">Faculty</a></li><li><a href="/info-college/coming-soon/?page=Examinations%20%28COE%29">Examinations (COE)</a></li><li><a href="/info-college/coming-soon/?page=Gallery">Gallery</a></li><li><a href="/info-college/coming-soon/?page=Awards">Awards</a></li></ul></div>
+		<div><h2>Quality and disclosure</h2><ul><li><a href="/info-college/coming-soon/?page=IQAC">IQAC</a></li><li><a href="/info-college/coming-soon/?page=NAAC">NAAC</a></li><li><a href="http://www.infoengg.com/images/NIRF2526INFO.pdf" target="_blank" rel="noopener">NIRF (PDF)</a></li><li><a href="http://www.infoengg.com/images/INFOMandatoryDisclosure.pdf" target="_blank" rel="noopener">Mandatory disclosure (PDF)</a></li></ul></div>
+		<div><h2>Student support</h2><ul><li><a href="https://docs.google.com/forms/d/e/1FAIpQLSf9uV_b6-7fijOsf7MTaS2WIiwzetyAevG611R3U0fkNr8v7A/viewform" target="_blank" rel="noopener">Online grievance form</a></li><li><a href="/info-college/coming-soon/?page=Anti-ragging%20committee">Anti-ragging committee</a></li><li><a href="/info-college/coming-soon/?page=Internal%20complaints%20committee">Internal complaints committee</a></li><li><a href="/info-college/coming-soon/?page=Scholarships">Scholarships</a></li></ul></div>
+		<div><h2>Follow</h2><ul><li><a href="https://www.instagram.com/info_engg_offl" target="_blank" rel="noopener">Instagram</a></li><li><a href="https://www.youtube.com/@INFOInstituteofEngineering-off" target="_blank" rel="noopener">YouTube</a></li><li><a href="https://www.linkedin.com/school/info-institute-of-engineering-official" target="_blank" rel="noopener">LinkedIn</a></li><li><a href="https://www.facebook.com/profile.php?id=61565089183344" target="_blank" rel="noopener">Facebook</a></li><li><a href="https://x.com/info_engg_cbe" target="_blank" rel="noopener">X</a></li></ul></div>
+	</div>
+	<p class="base"><span>INFO Institute of Engineering, Coimbatore</span><span>Design preview by <a href="https://pavithran.pages.dev/">Pavithran</a></span></p>
+</footer>
 <script src="/info-college/files/site.js"></script>
 </body>
 </html>

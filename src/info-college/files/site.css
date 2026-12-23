@@ -145,6 +145,7 @@ footer :focus-visible{outline-color:var(--green)}
 .soon h1{font-size:clamp(2.6rem,7vw,6rem);line-height:.95;max-width:12em}
 .soon p{font-size:1.3rem;max-width:32em}
 
+@media (min-width:961px) and (max-width:1180px){.top nav a{font-size:1rem}.top nav ul{gap:4px 14px}.top{column-gap:20px}}
 @media (max-width:960px){
  .menu{display:block}
  .top nav{display:none;position:absolute;z-index:5;left:0;right:0;top:100%;background:var(--white);border-top:2px solid;border-bottom:2px solid;padding:8px var(--pad)}

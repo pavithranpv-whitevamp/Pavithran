@@ -27,5 +27,37 @@
       "trifold": true
     }
   ],
-  "hidden": []
+  "hidden": [],
+  "story": [
+    {
+      "title": "Hearing the requirements",
+      "text": "I start by listening to the client: what they offer, who will pick up this brochure, and what they want those people to do next.",
+      "image": ""
+    },
+    {
+      "title": "A layout in my mind",
+      "text": "A tri-fold has six panels and opens in a set order, so I plan it in my mind first: what sits on the front cover, what shows on the first flap, and what is revealed when it fully opens.",
+      "image": ""
+    },
+    {
+      "title": "Writing down the content",
+      "text": "I note down all the content the client shared, including services, benefits, address and contact details, and split it across the panels so each one has a clear job.",
+      "image": ""
+    },
+    {
+      "title": "Designing it",
+      "text": "Then I design both sides in Illustrator and Photoshop, making sure nothing important falls on a fold and the panels flow as the reader opens it.",
+      "image": ""
+    },
+    {
+      "title": "The finished brochure",
+      "text": "The two flat sheets, outside and inside, are finished and ready to print and fold.",
+      "image": "/images/gurusastha-trifold-brochure-07-20261219173145-v9fy.jpg"
+    },
+    {
+      "title": "Corrections, if needed",
+      "text": "If the client needs any correction, I update it and share the final version again.",
+      "image": ""
+    }
+  ]
 }

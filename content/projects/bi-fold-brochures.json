@@ -28,5 +28,37 @@
       "pages": 4
     }
   ],
-  "hidden": []
+  "hidden": [],
+  "story": [
+    {
+      "title": "Hearing the requirements",
+      "text": "A bi-fold opens like a small book, so I start by listening to what the client wants to show inside: their products, what makes them different, and how customers can reach them.",
+      "image": ""
+    },
+    {
+      "title": "A layout in my mind",
+      "text": "I plan the four pages in my head: a cover that makes people open it, two inside pages that explain the business, and a back page for contact details.",
+      "image": ""
+    },
+    {
+      "title": "Writing down the content",
+      "text": "I write down every point the client gives me, like product names, features and phone numbers, and decide which page each one belongs on.",
+      "image": ""
+    },
+    {
+      "title": "Designing it",
+      "text": "I design the pages in Illustrator and Photoshop, keeping the colours and fonts the same across every page so it feels like one brand when it opens.",
+      "image": ""
+    },
+    {
+      "title": "The finished brochure",
+      "text": "The final brochure is set up as flat print sheets, ready to fold.",
+      "image": "/images/national-hangers-brochure-01-20261219173106-wmsc.jpg"
+    },
+    {
+      "title": "Corrections, if needed",
+      "text": "If the client asks for changes after seeing it, I correct them and send the updated files.",
+      "image": ""
+    }
+  ]
 }

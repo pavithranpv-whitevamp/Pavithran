@@ -60,5 +60,37 @@
       "also": false
     }
   ],
-  "hidden": []
+  "hidden": [],
+  "story": [
+    {
+      "title": "Hearing the requirements",
+      "text": "Every flyer starts with the client telling me what it’s for: a grand opening, a new menu or a special offer. I listen for the one thing people must notice first.",
+      "image": ""
+    },
+    {
+      "title": "A layout in my mind",
+      "text": "A flyer gets only a few seconds of attention, so before I open any software I picture it: the big headline, the main picture, and where the date, address and phone number will sit.",
+      "image": ""
+    },
+    {
+      "title": "Writing down the content",
+      "text": "I write down everything the client said: the shop name, the offer or event details, timings and contact numbers. That way no detail goes missing on a page this small.",
+      "image": ""
+    },
+    {
+      "title": "Designing it",
+      "text": "Then I build it in Illustrator and Photoshop, using bold colours, clear text and the client’s photos and logo, so it stands out on a counter or in a WhatsApp chat.",
+      "image": ""
+    },
+    {
+      "title": "The finished flyer",
+      "text": "I prepare the final files ready to print, and a version to share online.",
+      "image": "/images/a5-grand-opening-invitation-20261219172447-t7qu.jpg"
+    },
+    {
+      "title": "Corrections, if needed",
+      "text": "If the client wants something changed, like a price, a date or a colour, I make the correction until they’re happy with it.",
+      "image": ""
+    }
+  ]
 }

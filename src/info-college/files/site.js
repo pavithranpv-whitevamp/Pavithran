@@ -46,4 +46,17 @@
       navigator.clipboard.writeText(b.dataset.copy).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy code'; }, 2000); });
     });
   });
+
+  // the recruiter windows light up once, as you scroll to them
+  var rooms = all('.block li');
+  if (rooms.length && window.IntersectionObserver && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+    var watch = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        watch.unobserve(e.target);
+        setTimeout(function () { e.target.classList.remove('off'); }, rooms.indexOf(e.target) * 7 % 5 * 130);
+      });
+    }, { threshold: .35 });
+    rooms.forEach(function (r) { r.classList.add('off'); watch.observe(r); });
+  }
 })();

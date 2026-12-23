@@ -109,6 +109,13 @@ its free daily saves.
   `data-end` for your current job. Durations and the "years" numbers update themselves.
   When you change jobs, update the job list in `assistant.js` too.
 
+## INFO college preview
+
+**https://pavithran.pages.dev/info-college/** is a homepage redesign preview for INFO Institute of Engineering.
+It lives in `src/info-college/` and stays open to everyone even while the rest of the site is under construction
+(the `OPEN` line in `functions/_middleware.js`). Its other pages lead to `coming-soon/`. Colours are at the top of
+`files/site.css`. It is hidden from Google while it is a preview.
+
 ## How the site is organised
 
 | Folder / file | What it is |

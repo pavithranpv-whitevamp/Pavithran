@@ -5,7 +5,7 @@
 
 const DAYS = 30;
 const COOKIE = 'pv_preview';
-const OPEN = /^\/(?:admin(?:\/|$)|api\/|assets\/|images\/|robots\.txt$|favicon\.ico$)/; // always reachable
+const OPEN = /^\/(?:admin(?:\/|$)|api\/|assets\/|images\/|info-college(?:\/|$)|robots\.txt$|favicon\.ico$)/; // always reachable (info-college is a client preview, open to everyone)
 const enc = new TextEncoder();
 let memo = { at: 0, v: null };
 // stored value: "on", "off", or "off-until:<time>" (open to everyone until then, then back under construction)

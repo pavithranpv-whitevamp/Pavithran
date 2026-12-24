@@ -450,11 +450,22 @@
 		var ui = document.createElement('div'); ui.className = 'yv-ui';
 		ui.innerHTML = '<button class="yv-big" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="i-play" d="M8 4.8v14.4L19.5 12z"/></svg></button>' +
 			'<div class="yv-bar"><span class="yv-now">0:00</span><input class="yv-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Position in the video"><span class="yv-len">0:00</span>' +
-			'<button class="yv-mute" type="button" aria-label="Mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.2L12 19V5L7.2 9.5z"/><path class="i-loud" d="M15 8.5a5 5 0 0 1 0 7M17.6 6a8.6 8.6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="i-mute" d="M15.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>' +
+			'<span class="yv-vol"><button class="yv-mute" type="button" aria-label="Mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.2L12 19V5L7.2 9.5z"/><path class="i-loud" d="M15 8.5a5 5 0 0 1 0 7M17.6 6a8.6 8.6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="i-mute" d="M15.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><input class="yv-volr" type="range" min="0" max="100" step="1" value="100" aria-label="Volume"></span>' +
 			'<button class="yv-full" type="button" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
 		box.appendChild(ui); stage.appendChild(box);
 		var q = function (c) { return ui.querySelector(c); };
-		var big = q('.yv-big'), seek = q('.yv-seek'), muteB = q('.yv-mute'), fullB = q('.yv-full');
+		var big = q('.yv-big'), seek = q('.yv-seek'), muteB = q('.yv-mute'), fullB = q('.yv-full'), volR = q('.yv-volr');
+		// iPhones and iPads don't let a web page change the volume (only the phone's own buttons can), so they keep just the mute button
+		if (/iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) { volR.remove(); volR = null; box.classList.add('no-vol'); }
+		var vol = 100; try { var sv = parseInt(localStorage.getItem('pv-vol'), 10); if (sv >= 0 && sv <= 100) { vol = sv; } } catch (e) {}
+		var paintVol = function () {
+			var m = box.classList.contains('is-mute');
+			if (volR) { volR.value = m ? 0 : vol; volR.style.setProperty('--at', (m ? 0 : vol) + '%'); volR.setAttribute('aria-valuetext', m ? 'Muted' : vol + '%'); }
+		};
+		var setMute = function (m) {
+			if (yt) { if (m) { yt.mute(); } else { yt.unMute(); } }
+			box.classList.toggle('is-mute', m); muteB.setAttribute('aria-label', m ? 'Turn the sound on' : 'Mute'); paintVol();
+		};
 		var yt = null, on = false, dead = false, hideT = null, poll = null, sliding = false, giveUp = null;
 		var time = function (t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); };
 		var hide = function () { clearTimeout(hideT); if (on && !sliding) { box.classList.remove('is-ui'); } };
@@ -485,7 +496,7 @@
 		loadYtApi().then(function (YT) {
 			if (dead) { return; }
 			var p = new YT.Player(f, { events: {
-				onReady: function () { if (dead) { return; } clearTimeout(giveUp); yt = p; state(p.getPlayerState()); poll = setInterval(update, 250); },
+				onReady: function () { if (dead) { return; } clearTimeout(giveUp); yt = p; if (volR) { p.setVolume(vol); } if (p.isMuted && p.isMuted()) { setMute(true); } paintVol(); state(p.getPlayerState()); poll = setInterval(update, 250); },
 				onStateChange: function (e) { if (!yt && !dead) { clearTimeout(giveUp); yt = p; } state(e.data); },
 				onError: plain, // YouTube sometimes refuses the version without its buttons but plays the normal one
 			} });
@@ -510,9 +521,26 @@
 		muteB.addEventListener('click', function () {
 			if (!yt) { return; }
 			var m = !box.classList.contains('is-mute');
-			if (m) { yt.mute(); } else { yt.unMute(); }
-			box.classList.toggle('is-mute', m); muteB.setAttribute('aria-label', m ? 'Turn the sound on' : 'Mute'); show();
+			if (!m && vol === 0) { vol = 50; if (volR) { yt.setVolume(vol); } try { localStorage.setItem('pv-vol', '50'); } catch (e) {} } // unmuting from 0 brings the sound back at half
+			setMute(m); show();
 		});
+		if (volR) {
+			volR.addEventListener('input', function () {
+				vol = +volR.value; show();
+				if (yt) { yt.setVolume(vol); }
+				if (vol === 0) { setMute(true); vol = 0; } else if (box.classList.contains('is-mute')) { setMute(false); }
+				paintVol(); try { localStorage.setItem('pv-vol', String(vol)); } catch (e) {}
+			});
+			volR.addEventListener('pointerdown', function () { sliding = true; });
+			volR.addEventListener('change', function () { sliding = false; show(); });
+			// arrow keys up/down change the volume while the player has focus
+			box.addEventListener('keydown', function (e) {
+				if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown' || e.target === volR) { return; }
+				e.preventDefault(); volR.value = Math.max(0, Math.min(100, (box.classList.contains('is-mute') ? 0 : vol) + (e.key === 'ArrowUp' ? 10 : -10)));
+				volR.dispatchEvent(new Event('input'));
+			});
+		}
+		paintVol();
 		var goFull = box.requestFullscreen || box.webkitRequestFullscreen;
 		if (!goFull) { fullB.remove(); } else { // iPhones have no full screen for pages
 			fullB.addEventListener('click', function () {

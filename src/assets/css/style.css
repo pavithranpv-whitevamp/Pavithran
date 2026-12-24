@@ -1089,6 +1089,17 @@ body.lb-open { overflow: hidden; }
 .yv :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .player.is-short .yv-bar { gap: .25rem; padding-left: .75rem; }
 .player.is-short .yv-len { display: none; }
+/* Volume: slides open next to the speaker button on a computer; always shown on touch screens (not iPhones, which only allow the phone's own buttons) */
+.yv-vol { display: flex; align-items: center; flex: none; }
+.yv-volr { -webkit-appearance: none; appearance: none; width: 0; height: 2rem; margin: 0; padding: 0; background: none; cursor: pointer; opacity: 0; transition: width .25s ease, opacity .2s, margin .25s; --at: 100%; }
+.yv-vol:hover .yv-volr, .yv-vol:focus-within .yv-volr, .yv-volr:active { width: 5.5rem; opacity: 1; margin-right: .35rem; }
+@media (hover: none) { .yv-volr { width: 4.5rem; opacity: 1; margin-right: .25rem; } }
+.player.is-short .yv-vol:hover .yv-volr, .player.is-short .yv-vol:focus-within .yv-volr { width: 4rem; }
+@media (hover: none) { .player.is-short .yv-volr { width: 3.25rem; } }
+.yv-volr::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, #fff var(--at), rgba(255, 255, 255, .3) 0); }
+.yv-volr::-moz-range-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, #fff var(--at), rgba(255, 255, 255, .3) 0); }
+.yv-volr::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4px; border-radius: 50%; background: #fff; }
+.yv-volr::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: #fff; }
 
 @media (max-width: 600px) {
 	.js .sc { --h: clamp(280px, 42vh, 380px); border-radius: 18px; }

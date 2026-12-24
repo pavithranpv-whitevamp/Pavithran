@@ -167,3 +167,11 @@ Tap a text to change it (Shift+Enter for a new line, Esc to cancel), or tap a pi
 - **Restore a file** (`/admin/restore/`): a plain page, separate from the admin page and locked in the code editor,
   that puts any file back to an earlier version, even if a change broke the admin page.
 - **Dashboard → Customize**: hide, show and reorder the dashboard boxes; saved for all devices.
+
+## Site settings
+
+Admin page → **Site settings** saves `content/settings.json`: contact details, contact form email, menu,
+Google titles and descriptions, the share picture, colours and fonts, the construction page's words, the site icon,
+the profile photo, and a **Download backup (ZIP)** button. The pages keep their original details in `src/`;
+`build.js` (`settingsFix`) swaps in whatever was changed, on every built page, Cue and the styles, and writes
+`/assets/site-settings.json`, which the construction page (`functions/_middleware.js`) reads.

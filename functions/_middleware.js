@@ -82,7 +82,29 @@ export async function onRequest({ request, env, next }) {
     if ((res.headers.get('Content-Type') || '').includes('text/html')) { out.headers.append('Set-Cookie', 'pvHidden=1; Path=/; Secure; SameSite=Lax'); out.headers.set('Cache-Control', 'no-store'); }
     return out;
   }
-  return new Response(PAGE, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Retry-After': '86400', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
+  return new Response(await page(env, url), { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Retry-After': '86400', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
+}
+
+// The construction page's words, buttons and icon come from Site settings (build.js writes /assets/site-settings.json)
+let set = { at: 0, v: null };
+async function page(env, url) {
+  if (Date.now() - set.at > 60000) {
+    try { const r = await env.ASSETS.fetch(new URL('/assets/site-settings.json', url.origin)); set = { at: Date.now(), v: r.ok ? await r.json() : null }; } catch { set = { at: Date.now(), v: null }; }
+  }
+  const S = set.v;
+  if (!S) return PAGE;
+  const esc = (x) => String(x || '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+  const k = S.construction || {}, c = S.contact || {}, b = S.brand || {};
+  const btns = [c.email && `<a href="mailto:${esc(c.email)}">Email me</a>`, c.whatsapp && `<a href="https://wa.me/${String(c.whatsapp).replace(/\D/g, '')}" target="_blank" rel="noopener">WhatsApp</a>`, c.linkedin && `<a href="${esc(c.linkedin)}" target="_blank" rel="noopener">LinkedIn</a>`].filter(Boolean).join('\n\t\t');
+  let out = PAGE;
+  if (k.tag) out = out.replace('<span class="tag">Under construction</span>', `<span class="tag">${esc(k.tag)}</span>`);
+  if (k.title) out = out.replace('<h1>Something <em>new</em> is on the way.</h1>', `<h1>${esc(k.title).replace(/\*([^*]+)\*/g, '<em>$1</em>')}</h1>`);
+  if (k.message) out = out.replace(/<p>My portfolio is getting[\s\S]*?<\/p>/, `<p>${esc(k.message)}</p>`);
+  out = out.replace(/<div class="reach">[\s\S]*?<\/div>/, k.buttons === false ? '' : `<div class="reach">\n\t\t${btns}\n\t</div>`);
+  if (b.icon192) out = out.split('/images/cropped-Site-Icon-New-1-192x192.png').join(b.icon192);
+  if (b.icon32) out = out.split('/images/cropped-Site-Icon-New-1-32x32.png').join(b.icon32);
+  if (b.icon180) out = out.split('/images/cropped-Site-Icon-New-1-180x180.png').join(b.icon180);
+  return out;
 }
 
 const PAGE = `<!doctype html>

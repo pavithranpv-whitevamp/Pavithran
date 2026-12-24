@@ -288,6 +288,7 @@ const CAREER = readJson('career.json', { jobs: [], education: [] });
 const TOOLS = readJson('tools.json', { tools: [], ai: [] });
 const HERO = readJson('hero.json', null);
 const CUE = readJson('cue.json', null);
+const SETTINGS = readJson('settings.json', null);
 for (const t of TOOLS.tools) if (t.icon && t.name) SOFTWARE_ICONS[t.name.toLowerCase()] = t.icon;
 const softwareList = (p) => p.software.length
   ? `<div class="project-tools"><span class="project-tools-lbl">Software used</span><ul>${p.software.map((s) => {
@@ -826,7 +827,7 @@ ${own.map(page).join('\n')}
 	<span class="tag">Open to work</span>
 	<h2>Let’s make something together.</h2>
 	<p>Freelance projects, full-time roles and collaborations.</p>
-	<div class="contact"><div><small>Email</small>Pavithranwv@gmail.com</div><div><small>WhatsApp</small>+91 89403 83773</div><div><small>Website</small>${SITE.replace(/^https?:\/\//, '')}</div><div><small>LinkedIn</small>linkedin.com/in/pavithran-e-wv9465445</div></div>
+	<div class="contact"><div><small>Email</small>Pavithranwv@gmail.com</div><div><small>WhatsApp</small>+91 89403 83773</div><div><small>Website</small>${SITE.replace(/^https?:\/\//, '')}</div><div><small>LinkedIn</small>${esc(((SETTINGS && SETTINGS.contact && SETTINGS.contact.linkedin) || 'https://www.linkedin.com/in/pavithran-e-wv9465445/').replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</div></div>
 </section>
 <script src="/assets/js/portfolio-pdf.js"></script>
 </body></html>
@@ -855,6 +856,94 @@ if (CUE) {
   }));
 }
 
+// ---------- site settings (admin page → Site settings, content/settings.json) ----------
+// The pages keep their original details; this last step swaps in whatever was changed in the settings,
+// on every built page, the Cue assistant and the styles.
+const DEF = {
+  email: 'Pavithranwv@gmail.com', phones: ['+91 74022 76130', '+91 89403 83773'], whatsapp: '918940383773', location: 'Tirupur, Tamil Nadu',
+  linkedin: 'https://www.linkedin.com/in/pavithran-e-wv9465445/', instagram: 'https://www.instagram.com/ig_whitevamp/', youtube: 'https://www.youtube.com/@pvkcreationz',
+  icons: { icon32: '/images/cropped-Site-Icon-New-1-32x32.png', icon180: '/images/cropped-Site-Icon-New-1-180x180.png', icon192: '/images/cropped-Site-Icon-New-1-192x192.png' },
+  photo: '/images/21515369481-1024x1024.jpg',
+  theme: { navy: '#163B58', navy_deep: '#0F2C43', navy_soft: '#24506F', gold: '#F2AB01', paper: '#F5F5F5', text: '#333333', font_display: 'Plus Jakarta Sans', font_body: 'Inter' },
+};
+const telOf = (p) => 'tel:' + String(p).replace(/[^\d+]/g, '');
+const swap = (text, from, to) => (from && to && from !== to ? text.split(from).join(to) : text);
+const fontQ = (f) => encodeURIComponent(f).replace(/%20/g, '+');
+const urlOf = (file) => '/' + file.replace(/\\/g, '/').replace(/index\.html$/, '');
+function settingsFix(text, kind, file) {
+  const S = SETTINGS;
+  if (!S) return text;
+  const c = S.contact || {}, b = S.brand || {}, t = S.theme || {};
+  if (kind === 'html' && !/^admin\/(?!edit\/)/.test(file)) {
+    const url = urlOf(file);
+    // Google & sharing
+    const seo = (S.seo && S.seo.pages && S.seo.pages[url]) || null;
+    if (seo) {
+      if (seo.title) text = text.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(seo.title)}</title>`).replace(/(<meta property="og:title" content=")[^"]*(")/, `$1${esc(seo.title)}$2`).replace(/(<meta name="twitter:title" content=")[^"]*(")/, `$1${esc(seo.title)}$2`);
+      if (seo.description) text = text.replace(/(<meta name="description" content=")[^"]*(")/, `$1${esc(seo.description)}$2`).replace(/(<meta property="og:description" content=")[^"]*(")/, `$1${esc(seo.description)}$2`).replace(/(<meta name="twitter:description" content=")[^"]*(")/, `$1${esc(seo.description)}$2`);
+    }
+    if (S.seo && S.seo.image) text = swap(text, `<meta property="og:image" content="${abs(DEF.photo)}">`, `<meta property="og:image" content="${abs(S.seo.image)}">`);
+    // menu: header and footer
+    if (Array.isArray(S.menu) && S.menu.length) {
+      const items = (active) => S.menu.map((m) => `\n\t\t\t\t<li><a href="${esc(m.url)}"${m.url === active ? ' aria-current="page"' : ''}>${esc(m.label)}</a></li>`).join('') + '\n\t\t\t';
+      text = text.replace(/(<ul class="nav-list">)([\s\S]*?)(<\/ul>)/, (all, a, inner, z) => {
+        const cur = /<a href="([^"]+)" aria-current="page"/.exec(inner);
+        return a + items(cur ? cur[1] : '') + z;
+      });
+      text = text.replace(/(<nav aria-label="Footer">\s*<h2 class="footer-h">[^<]*<\/h2>\s*<ul>)[\s\S]*?(<\/ul>)/, (all, a, z) => a + S.menu.map((m) => `\n\t\t\t\t\t<li><a href="${esc(m.url)}">${esc(m.label)}</a></li>`).join('') + '\n\t\t\t\t' + z);
+    }
+    // colours and fonts
+    const th = Object.keys(DEF.theme).filter((k) => t[k] && t[k] !== DEF.theme[k]);
+    if (th.length) {
+      const v = (k) => t[k] || DEF.theme[k], vars = [];
+      if (t.navy !== DEF.theme.navy || t.navy_deep !== DEF.theme.navy_deep || t.navy_soft !== DEF.theme.navy_soft) vars.push(`--navy:${v('navy')}`, `--navy-deep:${v('navy_deep')}`, `--navy-soft:${v('navy_soft')}`);
+      if (t.gold !== DEF.theme.gold) vars.push(`--gold:${v('gold')}`);
+      if (t.paper !== DEF.theme.paper) vars.push(`--paper:${v('paper')}`);
+      if (t.text !== DEF.theme.text) vars.push(`--charcoal:${v('text')}`);
+      if (t.font_display !== DEF.theme.font_display) vars.push(`--font-display:"${v('font_display')}",ui-sans-serif,system-ui,sans-serif`);
+      if (t.font_body !== DEF.theme.font_body) vars.push(`--font-body:"${v('font_body')}",ui-sans-serif,system-ui,sans-serif`);
+      if (t.font_display !== DEF.theme.font_display || t.font_body !== DEF.theme.font_body) {
+        text = text.replace(/https:\/\/fonts\.googleapis\.com\/css2\?[^"]+/, `https://fonts.googleapis.com/css2?family=${fontQ(v('font_body'))}:wght@400;500;600&family=${fontQ(v('font_display'))}:wght@500;600;700;800&display=swap`);
+      }
+      text = text.replace('</head>', `<style id="pv-theme">:root{${vars.join(';')}}</style>\n</head>`).replace(/(<meta name="theme-color" content=")#163B58(")/g, `$1${v('navy')}$2`);
+    }
+    if (S.form_email && S.form_email !== DEF.email) text = swap(text, `formsubmit.co/${DEF.email}`, `formsubmit.co/${S.form_email}`);
+  }
+  if (kind !== 'css') {
+    // contact details
+    text = swap(text, `mailto:${DEF.email}`, c.email && `mailto:${c.email}`);
+    text = swap(text, DEF.email, c.email);
+    DEF.phones.forEach((p, i) => {
+      const n = (c.phones || [])[i];
+      if (!n) return;
+      text = swap(text, telOf(p), telOf(n));
+      text = swap(text, p, n);
+      text = swap(text, p.replace(/\s/g, '\u00a0'), n);
+    });
+    const wa = String(c.whatsapp || '').replace(/\D/g, '');
+    if (wa) text = swap(text, `wa.me/${DEF.whatsapp}`, `wa.me/${wa}`).replace(`var WA_NUMBER = '${DEF.whatsapp}'`, `var WA_NUMBER = '${wa}'`);
+    ['linkedin', 'instagram', 'youtube'].forEach((k) => { text = swap(text, DEF[k], c[k]); });
+    text = swap(text, DEF.location, c.location);
+  }
+  // logo, site icon and profile photo
+  Object.keys(DEF.icons).forEach((k) => { text = swap(text, DEF.icons[k], b[k]); });
+  text = swap(text, DEF.photo, b.photo);
+  return text;
+}
+function applySettings() {
+  if (!SETTINGS) return;
+  fs.writeFileSync(path.join(OUT, 'assets', 'site-settings.json'), JSON.stringify({ construction: SETTINGS.construction, contact: SETTINGS.contact, brand: SETTINGS.brand }));
+  const walk = (dir, rel) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => {
+    const f = path.join(dir, e.name), r = rel ? `${rel}/${e.name}` : e.name;
+    if (e.isDirectory()) { if (!/^(info-college|pdfjs|page-flip|images|pdfs)$/.test(e.name)) walk(f, r); return; }
+    const kind = /\.html$/.test(e.name) ? 'html' : /\.css$/.test(e.name) ? 'css' : /^(assistant\.js|cue\.json)$/.test(e.name) ? 'js' : '';
+    if (!kind) return;
+    const s = fs.readFileSync(f, 'utf8'), out = settingsFix(s, kind, r);
+    if (out !== s) fs.writeFileSync(f, out);
+  });
+  walk(OUT, '');
+}
+
 // ---------- click-to-edit copies (admin page → Edit website) ----------
 // /admin/edit/<page> is the same page with every editable text and picture marked (lib/editable.mjs).
 // The editor opens it, and the admin API writes changes back into src/<page>.
@@ -870,4 +959,5 @@ import('./lib/editable.mjs').then((ed) => {
     fs.writeFileSync(f, s);
   }
   fs.writeFileSync(path.join(dir, 'pages.json'), JSON.stringify(ed.PAGES.map(({ file, url, name }) => ({ file, url, name, edit: '/admin/edit/' + file }))));
-}).catch((e) => console.error('Editor copies not made:', e.message));
+  applySettings();
+}).catch((e) => { console.error('Editor copies not made:', e.message); applySettings(); });

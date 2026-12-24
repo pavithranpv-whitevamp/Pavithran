@@ -458,7 +458,30 @@ const str = (x, n) => clean(x, n);
 const arr = (x, n) => (Array.isArray(x) ? x.slice(0, n) : []);
 const svgOk = (x) => (typeof x === 'string' && x.length < 5000 && /^<svg[\s>]/.test(x) && !/<script|\son\w+\s*=|javascript:|<foreignObject/i.test(x) ? x : '');
 const iconOk = (x) => (IMAGE_PATH_RE.test(String(x || '').trim()) ? String(x).trim() : '');
+const FONTS = ['Plus Jakarta Sans', 'Inter', 'Poppins', 'Montserrat', 'Outfit', 'Sora', 'Manrope', 'DM Sans', 'Space Grotesk', 'Urbanist', 'Lexend', 'Raleway', 'Work Sans', 'Rubik', 'Nunito Sans', 'Playfair Display'];
+const SEO_PAGES = ['/', '/portfolio/', '/about-me/', '/contact/'];
+const emailOk = (x) => (/^[^\s@"<>]+@[^\s@"<>]+\.[a-z]{2,}$/i.test(String(x || '').trim()) ? String(x).trim() : '');
+const webOk = (x) => (/^https:\/\/[^\s"<>]+$/i.test(String(x || '').trim()) ? String(x).trim() : '');
+const hexOk = (x, d) => (/^#[0-9a-f]{6}$/i.test(String(x || '')) ? String(x).toUpperCase() : d);
 const CONTENT = {
+  settings: (d) => {
+    const c = d.contact || {}, t = d.theme || {}, k = d.construction || {}, b = d.brand || {}, seo = d.seo || {};
+    const email = emailOk(c.email);
+    if (!email) throw new Error('Enter a valid email address in Contact details.');
+    const menu = arr(d.menu, 8).map((m) => ({ label: str(m.label, 30), url: String(m.url || '').trim().slice(0, 300) })).filter((m) => m.label && /^(\/[^\s"<>]*|https?:\/\/[^\s"<>]+|#[\w-]*|mailto:[^\s"<>]+)$/i.test(m.url));
+    if (!menu.length) throw new Error('The menu needs at least one link.');
+    const pages = {};
+    for (const p of SEO_PAGES) { const x = (seo.pages || {})[p] || {}; pages[p] = { title: str(x.title, 120), description: str(x.description, 300) }; }
+    return {
+      contact: { email, phones: arr(c.phones, 2).map((p) => str(p, 30)), whatsapp: str(c.whatsapp, 24), location: str(c.location, 80), linkedin: webOk(c.linkedin), instagram: webOk(c.instagram), youtube: webOk(c.youtube) },
+      form_email: emailOk(d.form_email) || email,
+      menu,
+      seo: { pages, image: iconOk(seo.image) },
+      theme: { navy: hexOk(t.navy, '#163B58'), navy_deep: hexOk(t.navy_deep, '#0F2C43'), navy_soft: hexOk(t.navy_soft, '#24506F'), gold: hexOk(t.gold, '#F2AB01'), paper: hexOk(t.paper, '#F5F5F5'), text: hexOk(t.text, '#333333'), font_display: FONTS.includes(t.font_display) ? t.font_display : 'Plus Jakarta Sans', font_body: FONTS.includes(t.font_body) ? t.font_body : 'Inter' },
+      construction: { tag: str(k.tag, 40), title: str(k.title, 120), message: str(k.message, 400), buttons: k.buttons !== false },
+      brand: { icon: iconOk(b.icon), icon32: iconOk(b.icon32), icon180: iconOk(b.icon180), icon192: iconOk(b.icon192), photo: iconOk(b.photo) },
+    };
+  },
   career: (d) => {
     const jobs = arr(d.jobs, 20).map((j) => ({
       role: str(j.role, 120), company: str(j.company, 160), short: str(j.short, 60), start: ymOk(j.start), end: ymOk(j.end),
@@ -507,7 +530,7 @@ async function siteContent(request, env, method) {
   for (const u of Array.isArray(body.uploads) ? body.uploads : []) {
     if (u && IMAGE_PATH_RE.test(u.path) && /^[0-9a-f]{40}$/.test(u.sha) && text.includes(u.path)) changes.push({ path: u.path.replace(/^\//, ''), sha: u.sha });
   }
-  const label = { career: 'career timeline', tools: 'tools', hero: 'hero timeline box', cue: 'Cue’s answers' }[body.name];
+  const label = { settings: 'site settings', career: 'career timeline', tools: 'tools', hero: 'hero timeline box', cue: 'Cue’s answers' }[body.name];
   await api.commit(`Update ${label} (via website admin)`, changes);
   return json({ ok: true, data });
 }
@@ -551,6 +574,15 @@ async function codeFiles(request, env, method, route) {
   await api.commit(`${restoring ? 'Restore' : 'Edit'} ${p} (via website admin)`, [{ path: p, content: body.content }]);
   const after = await api.call('GET', `/repos/${api.repo}/contents/${p.split('/').map(encodeURIComponent).join('/')}?ref=${api.branch}`).catch(() => null);
   return json({ ok: true, sha: after ? after.sha : '' });
+}
+
+// ---------- full backup: the whole website as a ZIP, straight from GitHub ----------
+async function backup(env) {
+  const api = gh(env);
+  const r = await fetch(`https://api.github.com/repos/${api.repo}/zipball/${api.branch}`, { headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, 'User-Agent': 'pavithran-website-admin', Accept: 'application/vnd.github+json' } });
+  if (!r.ok) return fail(502, 'GitHub didn’t send the backup. Try again in a minute.');
+  const day = new Date().toISOString().slice(0, 10);
+  return new Response(r.body, { headers: { 'Content-Type': 'application/zip', 'Content-Disposition': `attachment; filename="pavithran-website-backup-${day}.zip"`, 'Cache-Control': 'no-store' } });
 }
 
 // ---------- dashboard layout (which boxes show, and in what order), the same on every device ----------
@@ -709,6 +741,7 @@ export async function onRequest(context) {
     if (route === 'content') return await siteContent(request, env, method);
     if (route === 'files' || route === 'file' || route === 'file-history') return await codeFiles(request, env, method, route);
     if (route === 'dash-layout') return await dashLayout(request, env, method);
+    if (route === 'backup' && method === 'GET') return await backup(env);
     if (route === 'preview' && method === 'POST') {
       // "Unlock this browser": the same signed pass the secret unlock gives (see functions/_middleware.js)
       const b = await request.json().catch(() => ({}));

@@ -1,0 +1,77 @@
+{
+  "contact": {
+    "email": "Pavithranwv@gmail.com",
+    "phones": [
+      "+91 74022 76130",
+      "+91 89403 83773"
+    ],
+    "whatsapp": "+91 89403 83773",
+    "location": "Tirupur, Tamil Nadu",
+    "linkedin": "https://www.linkedin.com/in/pavithran-e-wv9465445/",
+    "instagram": "https://www.instagram.com/ig_whitevamp/",
+    "youtube": "https://www.youtube.com/@pvkcreationz"
+  },
+  "form_email": "Pavithranwv@gmail.com",
+  "menu": [
+    {
+      "label": "Home",
+      "url": "/"
+    },
+    {
+      "label": "Portfolio",
+      "url": "/portfolio/"
+    },
+    {
+      "label": "About Me",
+      "url": "/about-me/"
+    },
+    {
+      "label": "Contact",
+      "url": "/contact/"
+    }
+  ],
+  "seo": {
+    "pages": {
+      "/": {
+        "title": "Pavithran | Graphic Designer & Video Editor in Tirupur, Tamil Nadu",
+        "description": "Pavithran is a Graphic Designer and Motion Graphics Video Editor in Tirupur, Tamil Nadu, creating social media posters, branding, motion graphics and video edits."
+      },
+      "/portfolio/": {
+        "title": "Portfolio – Pavithran",
+        "description": "Portfolio of Pavithran, Graphic Designer and Video Editor in Tirupur: social media posters, branding, motion graphics and video editing work."
+      },
+      "/about-me/": {
+        "title": "About Me – Pavithran",
+        "description": "Graphic Designer & Motion Graphics Video Editor based in Tirupur, Tamil Nadu."
+      },
+      "/contact/": {
+        "title": "Contact – Pavithran",
+        "description": "Contact Pavithran for freelance projects, full-time roles and creative collaborations."
+      }
+    },
+    "image": ""
+  },
+  "theme": {
+    "navy": "#163B58",
+    "navy_deep": "#0F2C43",
+    "navy_soft": "#24506F",
+    "gold": "#F2AB01",
+    "paper": "#F5F5F5",
+    "text": "#333333",
+    "font_display": "Plus Jakarta Sans",
+    "font_body": "Inter"
+  },
+  "construction": {
+    "tag": "Under construction",
+    "title": "Something *new* is on the way.",
+    "message": "My portfolio is getting a fresh look. It’ll be back soon. Until then, you can still reach me directly.",
+    "buttons": true
+  },
+  "brand": {
+    "icon": "",
+    "icon32": "",
+    "icon180": "",
+    "icon192": "",
+    "photo": ""
+  }
+}

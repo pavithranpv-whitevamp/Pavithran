@@ -480,6 +480,39 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 .w-tools { position: absolute; z-index: 5; top: -14px; right: 14px; display: flex; gap: 6px; }
 .w-tools button { border: 0; border-radius: 10px; padding: 7px 10px; background: #0B2236; color: #fff; font: 700 .78rem/1 var(--display); cursor: pointer; box-shadow: 0 6px 14px -6px rgba(0,0,0,.5); }
 .w-tools .w-eye { background: var(--gold); color: var(--navy-deep); }
+
+/* site settings */
+.set-tabs { position: sticky; top: 72px; z-index: 5; display: flex; gap: 6px; overflow-x: auto; padding: 8px; margin: 0 0 14px; border-radius: 16px; background: rgba(255,255,255,.8); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: var(--shadow); scrollbar-width: none; }
+.set-tabs a { flex: none; padding: 8px 12px; border-radius: 10px; font: 600 .84rem/1 var(--display); color: var(--navy); text-decoration: none; white-space: nowrap; }
+.set-tabs a:hover { background: rgba(22,59,88,.07); }
+.sitev .sec { scroll-margin-top: 140px; }
+.gsnip { padding: 12px 14px; border-radius: 12px; background: #fff; border: 1px solid rgba(22,59,88,.08); font-family: Arial, sans-serif; }
+.gsnip small { display: block; color: #4d5156; font-size: .78rem; }
+.gsnip b { display: block; color: #1a0dab; font-weight: 400; font-size: 1.1rem; line-height: 1.3; margin: 2px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gsnip span { color: #4d5156; font-size: .85rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.set-pic-row { display: flex; gap: 16px; align-items: center; margin-top: 10px; }
+.set-pic-row b { display: block; font: 700 .95rem/1.3 var(--display); color: var(--navy); }
+.set-pic { flex: none; width: 120px; aspect-ratio: 1.9; border-radius: 12px; overflow: hidden; background: var(--paper); display: grid; place-items: center; box-shadow: inset 0 0 0 1px rgba(22,59,88,.1); }
+.set-pic--round { width: 84px; aspect-ratio: 1; border-radius: 50%; }
+.set-pic img { width: 100%; height: 100%; object-fit: cover; }
+.set-cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin: 14px 0; }
+.set-col { display: flex; gap: 10px; align-items: center; padding: 8px; border-radius: 14px; background: rgba(255,255,255,.7); border: 1px solid rgba(22,59,88,.08); }
+.set-col b { display: block; font: 600 .82rem/1.2 var(--display); color: var(--navy); margin-bottom: 4px; }
+.set-color { width: 46px; height: 46px; padding: 0; border: 0; border-radius: 12px; background: none; cursor: pointer; flex: none; }
+.set-color::-webkit-color-swatch-wrapper { padding: 0; } .set-color::-webkit-color-swatch { border: 0; border-radius: 12px; }
+.set-hex { min-height: 34px; padding: 6px 8px; font: 500 .84rem/1 ui-monospace, Menlo, monospace; text-transform: uppercase; }
+.theme-prev { display: grid; grid-template-columns: 1.3fr 1fr; border-radius: 18px; overflow: hidden; box-shadow: 0 12px 30px -18px rgba(11,34,54,.6); }
+@media (max-width: 560px) { .theme-prev { grid-template-columns: 1fr; } }
+.tp-hero { padding: 20px; background: var(--td); color: var(--tp); font-family: var(--tfb), sans-serif; }
+.tp-hero small { color: var(--tg); font: 700 .64rem/1 var(--tfd), sans-serif; letter-spacing: .14em; }
+.tp-hero b { display: block; font: 800 2rem/1.1 var(--tfd), sans-serif; margin: 6px 0; color: #fff; }
+.tp-hero i { display: block; width: 44px; height: 4px; border-radius: 2px; background: var(--tg); margin-bottom: 10px; }
+.tp-hero p { margin: 0 0 14px; font-size: .9rem; opacity: .85; }
+.tp-btn { display: inline-block; padding: 9px 14px; background: var(--tg); color: var(--tn); font: 700 .72rem/1 var(--tfd), sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.tp-body { padding: 20px; background: var(--tp); color: var(--tt); font-family: var(--tfb), sans-serif; }
+.tp-body b { display: block; font: 800 1.2rem/1.2 var(--tfd), sans-serif; color: var(--tn); margin-bottom: 6px; }
+.tp-body p { margin: 0 0 12px; font-size: .88rem; }
+.tp-chip { display: inline-block; margin: 0 6px 6px 0; padding: 6px 10px; border-radius: 99px; background: var(--ts); color: #fff; font-size: .72rem; }
 /* ================= MODERN THEME (navy & gold) — layered over the styles above ================= */
 :root { --r-sm: 12px; --r: 18px; --r-lg: 24px; --glass: rgba(255,255,255,.72); --shadow: 0 1px 2px rgba(11,34,54,.05), 0 8px 24px -12px rgba(11,34,54,.18); --shadow-hi: 0 2px 4px rgba(11,34,54,.06), 0 22px 44px -18px rgba(11,34,54,.35); --line: rgba(22,59,88,.09); --paper: #F3F5F8; }
 body { background: radial-gradient(900px 500px at 100% -10%, rgba(242,171,1,.13), transparent 60%), radial-gradient(800px 600px at -10% 110%, rgba(36,80,111,.12), transparent 60%), #F3F5F8; background-attachment: fixed; }
@@ -652,6 +685,7 @@ body { background: radial-gradient(900px 500px at 100% -10%, rgba(242,171,1,.13)
 			<button class="nav-item" type="button" data-nav="v-tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/></svg>Tools &amp; AI tools</button>
 			<button class="nav-item" type="button" data-nav="v-hero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 14h7M9 10h9M2 8h20"/></svg>Hero timeline box</button>
 			<button class="nav-item" type="button" data-nav="v-cue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>Cue assistant</button>
+			<button class="nav-item" type="button" data-nav="v-settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Site settings</button>
 			<a class="nav-item" href="/admin/code/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M13.5 5l-3 14"/></svg>Code editor</a>
 			<p class="nav-label">Tools</p>
 			<button class="nav-item" type="button" data-nav="v-cv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>My CV</button>
@@ -990,6 +1024,11 @@ body { background: radial-gradient(900px 500px at 100% -10%, rgba(242,171,1,.13)
 		<p class="msg msg--error" id="v-cue-msg" hidden></p>
 		<div id="v-cue-body"></div>
 	</main>
+	<main class="wrap narrow sitev" id="v-settings" hidden>
+		<div class="page-h"><div><h2>Site settings</h2><p>Contact details, menu, Google, colours and more, for the whole website.</p></div></div>
+		<p class="msg msg--error" id="v-settings-msg" hidden></p>
+		<div id="v-settings-body"></div>
+	</main>
 	<div class="bar" id="site-bar" hidden>
 		<div class="bar-progress"><span id="site-progress"></span></div>
 		<div class="wrap narrow">
@@ -1171,7 +1210,7 @@ body { background: radial-gradient(900px 500px at 100% -10%, rgba(242,171,1,.13)
 	}
 
 	// ---------- views ----------
-	var TITLES = { 'v-dash': 'Dashboard', 'v-list': 'Projects', 'v-edit': 'Projects', 'v-done': 'Projects', 'v-tst': 'Testimonials', 'v-rd': 'Unsolicited Redesigns', 'v-rde': 'Unsolicited Redesigns', 'v-vis': 'Visitors', 'v-cv': 'My CV', 'v-career': 'Career timeline', 'v-tools': 'Tools & AI tools', 'v-hero': 'Hero timeline box', 'v-cue': 'Cue assistant' };
+	var TITLES = { 'v-dash': 'Dashboard', 'v-list': 'Projects', 'v-edit': 'Projects', 'v-done': 'Projects', 'v-tst': 'Testimonials', 'v-rd': 'Unsolicited Redesigns', 'v-rde': 'Unsolicited Redesigns', 'v-vis': 'Visitors', 'v-cv': 'My CV', 'v-career': 'Career timeline', 'v-tools': 'Tools & AI tools', 'v-hero': 'Hero timeline box', 'v-cue': 'Cue assistant', 'v-settings': 'Site settings' };
 	function show(view) {
 		Object.keys(TITLES).forEach(function (v) { $(v).hidden = v !== view; });
 		$('edit-bar').hidden = view !== 'v-edit';
@@ -2226,7 +2265,7 @@ body { background: radial-gradient(900px 500px at 100% -10%, rgba(242,171,1,.13)
 	});
 
 	// ---------- site content forms: career timeline, tools, hero box, Cue (saved in content/*.json) ----------
-	var SITE_VIEWS = { 'v-career': 'career', 'v-tools': 'tools', 'v-hero': 'hero', 'v-cue': 'cue' };
+	var SITE_VIEWS = { 'v-career': 'career', 'v-tools': 'tools', 'v-hero': 'hero', 'v-cue': 'cue', 'v-settings': 'settings' };
 	var site = { name: null, data: null, dirty: false, busy: false };
 	function h(tag, props, kids) {
 		var el = document.createElement(tag);
@@ -2261,12 +2300,12 @@ body { background: radial-gradient(900px 500px at 100% -10%, rgba(242,171,1,.13)
 	}
 	function siteOpen(view) {
 		var name = SITE_VIEWS[view], body = $(view + '-body');
-		site.name = name; site.data = null; site.dirty = false;
+		site.name = name; site.data = null; site.dirty = false; site.pending = [];
 		msg($(view + '-msg')); body.innerHTML = '<p class="loading">Loading…</p>';
 		siteStatus('No changes yet', 'Changes go live when you press Publish.', 0);
 		api('content?name=' + name).then(function (d) {
 			site.data = d.data || (name === 'hero' ? { words: [], tracks: [[], [], []] } : name === 'cue' ? { welcome: '', welcome_chips: [], answers: [] } : name === 'tools' ? { tools: [], ai: [] } : { jobs: [], education: [] });
-			({ career: drawCareer, tools: drawTools, hero: drawHero, cue: drawCue })[name]();
+			({ career: drawCareer, tools: drawTools, hero: drawHero, cue: drawCue, settings: drawSettings })[name]();
 		}).catch(function (e) { body.innerHTML = ''; msg($(view + '-msg'), e.message); });
 	}
 
@@ -2423,24 +2462,144 @@ body { background: radial-gradient(900px 500px at 100% -10%, rgba(242,171,1,.13)
 		body.appendChild(list);
 	}
 
+
+	// ---------- Site settings: contact details, menu, Google & sharing, colours, construction page, icons, backup ----------
+	var FONT_LIST = ['Plus Jakarta Sans', 'Inter', 'Poppins', 'Montserrat', 'Outfit', 'Sora', 'Manrope', 'DM Sans', 'Space Grotesk', 'Urbanist', 'Lexend', 'Raleway', 'Work Sans', 'Rubik', 'Nunito Sans', 'Playfair Display'];
+	var THEME_DEF = { navy: '#163B58', navy_deep: '#0F2C43', navy_soft: '#24506F', gold: '#F2AB01', paper: '#F5F5F5', text: '#333333', font_display: 'Plus Jakarta Sans', font_body: 'Inter' };
+	var SEO_NAMES = { '/': 'Home', '/portfolio/': 'Portfolio', '/about-me/': 'About me', '/contact/': 'Contact' };
+	function squarePng(file, size) {
+		return new Promise(function (ok, no) {
+			var im = new Image(); im.onload = function () {
+				var s = Math.min(im.naturalWidth, im.naturalHeight), c = document.createElement('canvas'); c.width = c.height = size;
+				var x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+				x.drawImage(im, (im.naturalWidth - s) / 2, (im.naturalHeight - s) / 2, s, s, 0, 0, size, size);
+				c.toBlob(function (b) { b ? ok(b) : no(new Error('That picture couldn’t be used.')); }, 'image/png');
+			}; im.onerror = function () { no(new Error('That picture couldn’t be opened.')); }; im.src = URL.createObjectURL(file);
+		});
+	}
+	function picRow(label, hint, src, onPick, round) {
+		var prev = h('span', { class: 'set-pic' + (round ? ' set-pic--round' : '') }); if (src) prev.appendChild(h('img', { src: src, alt: '' }));
+		var f = h('input', { type: 'file', accept: 'image/*', hidden: true });
+		f.addEventListener('change', function () { var file = f.files[0]; if (!file) return; onPick(file, function (url) { prev.innerHTML = ''; prev.appendChild(h('img', { src: url, alt: '' })); }); });
+		return h('div', { class: 'set-pic-row' }, [prev, h('div', {}, [h('b', { text: label }), h('span', { class: 'hint', text: hint }), h('label', { class: 'btn btn--line', style: 'margin-top:8px' }, ['Choose a picture', f])])]);
+	}
+	function drawSettings() {
+		var d = site.data, body = $('v-settings-body'); body.innerHTML = '';
+		d.contact = d.contact || {}; d.contact.phones = d.contact.phones || ['', '']; while (d.contact.phones.length < 2) d.contact.phones.push('');
+		d.seo = d.seo || { pages: {}, image: '' }; d.theme = d.theme || {}; d.construction = d.construction || {}; d.brand = d.brand || {}; d.menu = d.menu || [];
+		site.pending = site.pending || [];
+		var nav = h('nav', { class: 'set-tabs', 'aria-label': 'Settings sections' });
+		var secs = [];
+		function sec(id, title, help, kids) { var el = h('section', { class: 'sec', id: 'set-' + id }, [h('h3', { text: title }), help ? h('p', { class: 'help', html: help }) : null].concat(kids)); secs.push([id, title]); return el; }
+		var c = d.contact, ph0 = { v: c.phones[0] }, ph1 = { v: c.phones[1] };
+		var p0 = inp(ph0, 'v', { max: 30, ph: '+91 …', after: function () { c.phones[0] = ph0.v; } }), p1 = inp(ph1, 'v', { max: 30, ph: '+91 …', after: function () { c.phones[1] = ph1.v; } });
+		var parts = [
+			sec('contact', 'Contact details', 'Changes them everywhere at once: header, footer, Contact page, Cue, the construction page and the portfolio PDF.', [
+				field('Email', inp(c, 'email', { type: 'email', max: 120 })),
+				h('div', { class: 'two' }, [field('Phone 1', p0), field('Phone 2', p1)]),
+				field('WhatsApp number', inp(c, 'whatsapp', { max: 24, ph: '+91 89403 83773' }), 'Used for every WhatsApp button, including Cue’s.'),
+				field('Location', inp(c, 'location', { max: 80 })),
+				field('LinkedIn', inp(c, 'linkedin', { type: 'url', max: 300, ph: 'https://www.linkedin.com/in/…' })),
+				h('div', { class: 'two' }, [field('Instagram', inp(c, 'instagram', { type: 'url', max: 300 })), field('YouTube', inp(c, 'youtube', { type: 'url', max: 300 }))])
+			]),
+			sec('form', 'Contact form', null, [field('Send contact form messages to', inp(d, 'form_email', { type: 'email', max: 120 }), 'After changing it, the first message sent through the form asks you to confirm the new address by email (FormSubmit does this once). Send yourself a test message.')]),
+		];
+		var menuBox = h('div', {});
+		var drawMenu = function () {
+			menuBox.innerHTML = '';
+			d.menu.forEach(function (m, i) {
+				menuBox.appendChild(h('div', { class: 'scard clip-row', style: 'grid-template-columns:1fr 1.4fr auto' }, [field('Label', inp(m, 'label', { max: 30 })), field('Goes to', inp(m, 'url', { max: 300, ph: '/portfolio/ or https://…' })), rowTools(d.menu, i, drawMenu, m.label || 'this link')]));
+			});
+			if (d.menu.length < 8) menuBox.appendChild(h('button', { type: 'button', class: 'btn btn--line', onclick: function () { d.menu.push({ label: 'New link', url: '/' }); siteChanged(); drawMenu(); } }, ['+ Add a link']));
+		};
+		drawMenu();
+		parts.push(sec('menu', 'Menu', 'The links at the top of every page, and in the footer. Pages: <code>/</code> <code>/portfolio/</code> <code>/about-me/</code> <code>/contact/</code>, or any full web address.', [menuBox]));
+		var seoKids = [];
+		Object.keys(SEO_NAMES).forEach(function (p) {
+			var x = d.seo.pages[p] = d.seo.pages[p] || { title: '', description: '' };
+			var snip = h('div', { class: 'gsnip' });
+			var paint = function () { snip.innerHTML = '<small>pavithran.pages.dev' + (p === '/' ? '' : ' › ' + p.replace(/\//g, '')) + '</small><b></b><span></span>'; snip.querySelector('b').textContent = x.title || '(no title)'; snip.querySelector('span').textContent = x.description || ''; };
+			paint();
+			seoKids.push(h('div', { class: 'scard' }, [h('div', { class: 'scard-h' }, [h('b', { text: SEO_NAMES[p] + ' page' })]),
+				field('Title in Google', inp(x, 'title', { max: 120, after: paint }), 'About 50–60 characters shows in full.'),
+				field('Description', inp(x, 'description', { area: true, max: 300, after: paint }), 'About 150 characters shows in full.'), snip]));
+		});
+		seoKids.push(picRow('Picture when your link is shared', 'Shows on WhatsApp, LinkedIn and others for your main pages. Best size: 1200 × 630.', d.seo.image, function (file, show) {
+			prepareImage(file).then(function (r) { site.pending = site.pending.filter(function (u) { return u.key !== 'share'; }); site.pending.push({ key: 'share', blob: r.blob, ext: r.ext, name: 'share-image', apply: function (pth) { d.seo.image = pth; } }); show(URL.createObjectURL(r.blob)); siteChanged(); }).catch(function (e) { msg($('v-settings-msg'), e.message); });
+		}));
+		parts.push(sec('seo', 'Google & sharing', 'How your pages appear in Google and when shared. Project pages use their own title and cover.', seoKids));
+		var t = d.theme; Object.keys(THEME_DEF).forEach(function (k) { if (!t[k]) t[k] = THEME_DEF[k]; });
+		var prev = h('div', { class: 'theme-prev' });
+		var paintT = function () {
+			prev.style.cssText = '--tn:' + t.navy + ';--td:' + t.navy_deep + ';--ts:' + t.navy_soft + ';--tg:' + t.gold + ';--tp:' + t.paper + ';--tt:' + t.text + ';--tfd:"' + t.font_display + '";--tfb:"' + t.font_body + '"';
+			prev.innerHTML = '<div class="tp-hero"><small>HI, I’M</small><b>Pavithran</b><i></i><p>Design, motion and video editing under one roof.</p><span class="tp-btn">Get in touch</span></div><div class="tp-body"><b>What I do</b><p>Posters, brochures, reels and full videos.</p><span class="tp-chip">Graphic design</span><span class="tp-chip">Video editing</span></div>';
+			var id = 'tp-font-' + (t.font_display + t.font_body).replace(/\W/g, '');
+			if (!document.getElementById(id)) { var l = document.createElement('link'); l.id = id; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(t.font_display).replace(/%20/g, '+') + ':wght@600;800&family=' + encodeURIComponent(t.font_body).replace(/%20/g, '+') + ':wght@400;500&display=swap'; document.head.appendChild(l); }
+		};
+		var col = function (k, label) {
+			var i = h('input', { type: 'color', class: 'set-color', 'aria-label': label }); i.value = t[k];
+			var hx = h('input', { class: 'in set-hex', maxlength: 7, 'aria-label': label + ' code' }); hx.value = t[k];
+			i.addEventListener('input', function () { t[k] = i.value.toUpperCase(); hx.value = t[k]; siteChanged(); paintT(); });
+			hx.addEventListener('input', function () { if (/^#[0-9a-f]{6}$/i.test(hx.value)) { t[k] = hx.value.toUpperCase(); i.value = t[k]; siteChanged(); paintT(); } });
+			return h('div', { class: 'set-col' }, [i, h('div', {}, [h('b', { text: label }), hx])]);
+		};
+		var font = function (k, label) { var sl = h('select', { class: 'in' }, FONT_LIST.map(function (f) { return h('option', { text: f }); })); sl.value = t[k]; sl.addEventListener('change', function () { t[k] = sl.value; siteChanged(); paintT(); }); return field(label, sl); };
+		paintT();
+		parts.push(sec('theme', 'Colours & fonts', 'Your whole website follows these. The preview shows roughly how they work together.', [
+			prev,
+			h('div', { class: 'set-cols' }, [col('navy', 'Main colour'), col('navy_deep', 'Dark colour'), col('navy_soft', 'Soft colour'), col('gold', 'Accent colour'), col('paper', 'Light background'), col('text', 'Text colour')]),
+			h('div', { class: 'two' }, [font('font_display', 'Headings font'), font('font_body', 'Text font')]),
+			h('button', { type: 'button', class: 'btn btn--line', onclick: function () { if (!confirm('Go back to the original navy, gold and fonts?')) return; Object.keys(THEME_DEF).forEach(function (k) { t[k] = THEME_DEF[k]; }); siteChanged(); drawSettings(); location.hash = '#set-theme'; } }, ['Reset to the original look'])
+		]));
+		var k = d.construction, bt = h('input', { type: 'checkbox' }); bt.checked = k.buttons !== false; bt.addEventListener('change', function () { k.buttons = bt.checked; siteChanged(); });
+		parts.push(sec('construction', 'Construction page', 'What visitors see while the site is under construction.', [
+			field('Small label', inp(k, 'tag', { max: 40, ph: 'Under construction' })),
+			field('Headline', inp(k, 'title', { max: 120 }), 'Put a word between stars to make it gold, like *new*.'),
+			field('Message', inp(k, 'message', { area: true, max: 400 })),
+			h('label', { class: 'book-also' }, [bt, 'Show the Email, WhatsApp and LinkedIn buttons'])
+		]));
+		var b = d.brand;
+		parts.push(sec('brand', 'Logo & icon', null, [
+			picRow('Site icon', 'The round PV logo: browser tab, phone home screen, Cue and the construction page. Use a square picture.', b.icon192 || '/images/cropped-Site-Icon-New-1-192x192.png', function (file, show) {
+				Promise.all([32, 180, 192].map(function (n) { return squarePng(file, n); })).then(function (bl) {
+					site.pending = site.pending.filter(function (u) { return u.key.indexOf('icon') !== 0; });
+					[32, 180, 192].forEach(function (n, i) { site.pending.push({ key: 'icon' + n, blob: bl[i], ext: 'png', name: 'site-icon-' + n, apply: function (pth) { b['icon' + n] = pth; if (n === 192) b.icon = pth; } }); });
+					show(URL.createObjectURL(bl[2])); siteChanged();
+				}).catch(function (e) { msg($('v-settings-msg'), e.message); });
+			}, true),
+			picRow('Profile photo', 'Your photo on the About page, project pages, the portfolio PDF and when your link is shared.', b.photo || '/images/21515369481-1024x1024.jpg', function (file, show) {
+				prepareImage(file).then(function (r) { site.pending = site.pending.filter(function (u) { return u.key !== 'photo'; }); site.pending.push({ key: 'photo', blob: r.blob, ext: r.ext, name: 'profile-photo', apply: function (pth) { b.photo = pth; } }); show(URL.createObjectURL(r.blob)); siteChanged(); }).catch(function (e) { msg($('v-settings-msg'), e.message); });
+			}, true),
+			h('p', { class: 'hint', text: 'The name “Pavithran” at the top of every page is changed in Edit website.' })
+		]));
+		parts.push(sec('backup', 'Full backup', 'Download your whole website (pages, pictures, PDFs and settings) as one ZIP file. Keep it somewhere safe.', [
+			h('a', { class: 'btn btn--gold', href: '/admin/api/backup', download: '' }, ['Download backup (ZIP)']),
+			h('span', { class: 'hint', text: 'It can take a moment to start, as it includes every picture.' })
+		]));
+		secs.forEach(function (x) { nav.appendChild(h('a', { href: '#set-' + x[0], text: x[1], onclick: function (e) { e.preventDefault(); $('set-' + x[0]).scrollIntoView({ behavior: 'smooth', block: 'start' }); } })); });
+		body.appendChild(nav);
+		parts.forEach(function (p) { body.appendChild(p); });
+	}
+
 	function sitePublish() {
 		if (site.busy || !site.data) return;
 		var view = Object.keys(SITE_VIEWS).filter(function (v) { return SITE_VIEWS[v] === site.name; })[0];
 		msg($(view + '-msg'));
-		var items = site.name === 'tools' ? site.data.tools.concat(site.data.ai) : [];
+		var items = site.name === 'tools' ? site.data.tools.concat(site.data.ai).filter(function (t) { return t.up; }) : [];
+		(site.pending || []).forEach(function (u) { if (!u.path) items.push({ up: u, pendingOnly: true }); });
 		var todo = items.filter(function (t) { return t.up && !t.up.path; }), uploads = [];
 		site.busy = true; $('site-publish').disabled = true; $('site-publish').textContent = 'Publishing…';
 		todo.reduce(function (chain, t, n) {
 			return chain.then(function () { siteStatus('Uploading icons', 'Icon ' + (n + 1) + ' of ' + todo.length, (n + .5) / (todo.length + 1) * 100); return toBase64(t.up.blob); })
 				.then(function (data) { return api('upload', { name: t.up.name, ext: t.up.ext, data: data }); }).then(function (r) { t.up.path = r.path; t.up.sha = r.sha; });
 		}, Promise.resolve()).then(function () {
-			items.forEach(function (t) { if (t.up && t.up.path) { t.icon = t.up.path; uploads.push({ path: t.up.path, sha: t.up.sha }); } });
+			items.forEach(function (t) { if (t.up && t.up.path) { if (t.pendingOnly) t.up.apply(t.up.path); else t.icon = t.up.path; uploads.push({ path: t.up.path, sha: t.up.sha }); } });
 			var clean = JSON.parse(JSON.stringify(site.data, function (k, v) { return k === 'up' || k === 'preview' ? undefined : v; }));
 			siteStatus('Publishing', 'Saving to your website…', 90);
 			return api('content', { name: site.name, data: clean, uploads: uploads });
 		}).then(function (r) {
 			site.busy = false; site.dirty = false; $('site-publish').disabled = false; $('site-publish').textContent = 'Publish';
-			items.forEach(function (t) { delete t.up; });
+			items.forEach(function (t) { delete t.up; }); site.pending = [];
 			siteStatus('Published', 'Your website updates in about a minute.', 100);
 			toast('Published! Your website updates in about a minute.');
 		}).catch(function (e) {

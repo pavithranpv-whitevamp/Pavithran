@@ -144,3 +144,13 @@ Pavithranwv@gmail.com.
 
 Cloudflare dashboard → **Workers & Pages → pavithran → Settings → Build**:
 Build command `node build.js`, Build output directory `dist`.
+
+## Edit website (click-to-edit)
+
+Admin page → **Edit website** opens a page of the site with every editable text and picture outlined in gold.
+Tap a text to change it (Shift+Enter for a new line, Esc to cancel), or tap a picture to replace it, then **Publish**.
+**Undo last publish** puts the pages back as they were before the last publish.
+
+- `lib/editable.mjs` decides what can be edited, the same way in `build.js` (which makes the marked copies at
+  `/admin/edit/<page>`) and in the admin API (which writes the change back into `src/<page>`).
+- Project pages, testimonials and redesigns are edited in their own admin sections, not here.

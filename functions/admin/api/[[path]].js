@@ -9,6 +9,8 @@
 //                   with "Contents: Read and write" permission  (add as "Secret")
 // Optional: GITHUB_REPO (default "pavithranpv-whitevamp/Pavithran"), GITHUB_BRANCH (default "main").
 
+import { PAGES as EDIT_PAGES, apply as applyEdits } from '../../../lib/editable.mjs';
+
 const COOKIE = 'pv_admin';
 const SESSION_DAYS = 30;
 const PROJECTS_DIR = 'content/projects';
@@ -401,6 +403,53 @@ async function cv(request, env, method) {
   return json({ exists, updated: exists ? last.commit.committer.date : '' });
 }
 
+// ---------- Edit website (click-to-edit; see lib/editable.mjs) ----------
+const fromB64 = (b) => new TextDecoder().decode(Uint8Array.from(atob(String(b).replace(/\s/g, '')), (c) => c.charCodeAt(0)));
+async function readSrc(api, file) {
+  const r = await api.call('GET', `/repos/${api.repo}/contents/src/${file}?ref=${api.branch}`);
+  return fromB64(r.content);
+}
+async function siteEdit(request, env, method) {
+  const api = gh(env);
+  const undoKey = 'edit:undo';
+  if (method === 'GET') {
+    const u = env.VAULT ? await env.VAULT.get(undoKey, 'json').catch(() => null) : null;
+    return json({ undo: u && u.files ? { at: u.at, pages: Object.keys(u.files).length } : null });
+  }
+  const body = await request.json().catch(() => ({}));
+  if (body.undo) {
+    const u = env.VAULT && await env.VAULT.get(undoKey, 'json');
+    if (!u || !u.files) return fail(404, 'There is nothing to undo.');
+    await api.commit('Undo the last website edit (via website admin)', Object.entries(u.files).map(([file, content]) => ({ path: `src/${file}`, content })));
+    await env.VAULT.delete(undoKey);
+    return json({ ok: true });
+  }
+  // { pages: { "about-me/index.html": { texts: [{n,h,html}], images: [{n,h,src}] } }, uploads: [{path, sha}] }
+  const pages = body.pages && typeof body.pages === 'object' ? body.pages : {};
+  const files = Object.keys(pages).filter((f) => EDIT_PAGES.some((p) => p.file === f));
+  if (!files.length) return fail(400, 'There are no changes to publish.');
+  const changes = [], before = {}, fresh = {};
+  for (const file of files) {
+    const src = await readSrc(api, file);
+    let out;
+    try { out = applyEdits(src, pages[file]); } catch (e) {
+      if (e.message === 'stale') return fail(409, `The ${EDIT_PAGES.find((p) => p.file === file).name} page was changed somewhere else. Reload the editor and make your change again.`);
+      if (e.message === 'empty') return fail(400, 'A text can’t be left empty. Type something, or undo that change.');
+      return fail(400, 'That picture can’t be used.');
+    }
+    before[file] = src; fresh[file] = out.fresh;
+    if (out.html !== src) changes.push({ path: `src/${file}`, content: out.html });
+  }
+  const used = JSON.stringify(pages);
+  for (const u of Array.isArray(body.uploads) ? body.uploads : []) {
+    if (u && IMAGE_PATH_RE.test(u.path) && /^[0-9a-f]{40}$/.test(u.sha) && used.includes(u.path)) changes.push({ path: u.path.replace(/^\//, ''), sha: u.sha });
+  }
+  if (!changes.length) return json({ ok: true, fresh });
+  await api.commit(`Edit website: ${files.map((f) => EDIT_PAGES.find((p) => p.file === f).name).join(', ')} (via website admin)`, changes);
+  if (env.VAULT) await env.VAULT.put(undoKey, JSON.stringify({ at: new Date().toISOString(), files: before })).catch(() => {});
+  return json({ ok: true, fresh });
+}
+
 // ---------- routes ----------
 async function login(request, env) {
   const body = await request.json().catch(() => ({}));
@@ -542,6 +591,7 @@ export async function onRequest(context) {
       return json({ construction: v === 'on' || (until > 0 && until <= Date.now()), until: until > Date.now() ? until : 0 });
     }
     if (route === 'cv') return await cv(request, env, method);
+    if (route === 'site-edit') return await siteEdit(request, env, method);
     if (route === 'preview' && method === 'POST') {
       // "Unlock this browser": the same signed pass the secret unlock gives (see functions/_middleware.js)
       const b = await request.json().catch(() => ({}));

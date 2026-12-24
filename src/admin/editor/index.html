@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Edit website &ndash; Pavithran</title>
+<meta name="theme-color" content="#0B2236">
+<link rel="icon" href="/images/cropped-Site-Icon-New-1-32x32.png" sizes="32x32">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<style>
+/* Click-to-edit: the real page in a frame, with every editable text and picture marked (lib/editable.mjs) */
+:root { --navy: #163B58; --deep: #0B2236; --gold: #F2AB01; --gold2: #FFD36B; --ok: #2BB673; --bad: #FF6B6B; --glass: rgba(255,255,255,.07); --edge: rgba(255,255,255,.12); --display: "Plus Jakarta Sans", system-ui, sans-serif; --body: Inter, system-ui, sans-serif; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; background: radial-gradient(60% 50% at 85% 0%, rgba(242,171,1,.16), transparent 70%), radial-gradient(50% 60% at 0% 100%, rgba(52,120,170,.35), transparent 70%), var(--deep); color: #EEF2F6; font: 400 15px/1.45 var(--body); overflow: hidden; }
+button, select, input { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+.top { display: flex; align-items: center; gap: 10px; padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top)); background: rgba(11,34,54,.72); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-bottom: 1px solid var(--edge); position: relative; z-index: 5; flex-wrap: wrap; }
+.back { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px 8px 8px; border-radius: 999px; color: #fff; text-decoration: none; font: 700 .9rem/1 var(--display); }
+.back:hover { background: var(--glass); }
+.back i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--navy); font-style: normal; font-weight: 800; font-size: .8rem; }
+.sel { position: relative; }
+.sel select { appearance: none; -webkit-appearance: none; padding: 10px 38px 10px 14px; border-radius: 12px; border: 1px solid var(--edge); background: var(--glass); font-weight: 600; cursor: pointer; min-width: 170px; }
+.sel select option { color: #111; }
+.sel::after { content: ""; position: absolute; right: 14px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border: solid var(--gold); border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none; }
+.seg { display: inline-flex; padding: 4px; border-radius: 12px; background: var(--glass); border: 1px solid var(--edge); }
+.seg button { border: 0; background: none; padding: 7px 12px; border-radius: 9px; cursor: pointer; font-weight: 600; font-size: .85rem; color: rgba(238,242,246,.7); }
+.seg button[aria-pressed="true"] { background: #fff; color: var(--navy); }
+.grow { flex: 1; }
+.count { font-size: .85rem; color: rgba(238,242,246,.75); white-space: nowrap; }
+.count b { color: var(--gold); font: 800 1rem/1 var(--display); }
+.btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--edge); background: var(--glass); padding: 10px 16px; border-radius: 999px; font: 700 .88rem/1 var(--display); cursor: pointer; color: #fff; white-space: nowrap; transition: transform .15s, background .2s, box-shadow .2s; }
+.btn:hover { background: rgba(255,255,255,.14); }
+.btn:active { transform: scale(.97); }
+.btn:disabled { opacity: .45; cursor: default; transform: none; }
+.btn--gold { background: linear-gradient(135deg, var(--gold), var(--gold2)); color: #0B2236; border: 0; box-shadow: 0 8px 24px -8px rgba(242,171,1,.7); }
+.btn--gold:hover { background: linear-gradient(135deg, #FFB80F, #FFE08F); }
+.stage { flex: 1; min-height: 0; display: flex; justify-content: center; padding: 14px; position: relative; }
+.frame { width: 100%; height: 100%; border: 0; border-radius: 16px; background: #fff; box-shadow: 0 30px 80px -30px rgba(0,0,0,.8), 0 0 0 1px var(--edge); transition: width .35s cubic-bezier(.2,.7,.2,1); }
+.stage.phone .frame { width: 400px; max-width: 100%; border-radius: 30px; box-shadow: 0 30px 80px -30px rgba(0,0,0,.8), 0 0 0 10px #0E1D2B, 0 0 0 11px var(--edge); }
+.hint { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 999px; background: rgba(11,34,54,.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--edge); font-size: .84rem; box-shadow: 0 12px 30px -10px rgba(0,0,0,.6); width: max-content; max-width: calc(100% - 40px); z-index: 4; }
+.hint i { width: 10px; height: 10px; border-radius: 3px; border: 2px dashed var(--gold); flex: none; }
+.hint button { border: 0; background: none; color: rgba(238,242,246,.6); cursor: pointer; font-size: 1rem; padding: 0 0 0 4px; }
+.toast { position: fixed; left: 50%; top: 76px; transform: translate(-50%, -20px); opacity: 0; padding: 12px 18px; border-radius: 14px; background: #fff; color: #0B2236; font-weight: 600; font-size: .9rem; box-shadow: 0 20px 40px -12px rgba(0,0,0,.55); transition: .3s; z-index: 20; max-width: calc(100% - 32px); pointer-events: none; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.bad { background: #FFE3E3; color: #8A1C1C; }
+.busy { position: absolute; inset: 14px; border-radius: 16px; display: grid; place-items: center; background: rgba(11,34,54,.55); backdrop-filter: blur(4px); z-index: 3; font-weight: 600; }
+.busy span { display: inline-flex; gap: 10px; align-items: center; }
+.busy span::before { content: ""; width: 18px; height: 18px; border-radius: 50%; border: 3px solid rgba(255,255,255,.25); border-top-color: var(--gold); animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (max-width: 720px) {
+	.top { gap: 8px; }
+	.back span, .count span { display: none; }
+	.sel { flex: 1; } .sel select { width: 100%; min-width: 0; }
+	.seg { display: none; }
+	.grow { display: none; }
+	.stage { padding: 8px; } .busy { inset: 8px; }
+	.frame { border-radius: 12px; }
+	.row2 { width: 100%; display: flex; gap: 8px; } .row2 .btn { flex: 1; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+	<a class="back" href="/admin/" title="Back to the admin page"><i>PV</i><span>&larr; Admin</span></a>
+	<label class="sel"><span hidden>Page</span><select id="page" aria-label="Page to edit"></select></label>
+	<div class="seg" role="group" aria-label="Preview size"><button type="button" id="v-pc" aria-pressed="true">Computer</button><button type="button" id="v-ph" aria-pressed="false">Phone</button></div>
+	<span class="grow"></span>
+	<span class="count" id="count" aria-live="polite"></span>
+	<div class="row2">
+		<button class="btn" type="button" id="undo" hidden title="Put back the website as it was before your last publish">&#8630; Undo last publish</button>
+		<button class="btn" type="button" id="discard" disabled>Discard</button>
+		<button class="btn btn--gold" type="button" id="publish" disabled>Publish</button>
+	</div>
+</header>
+<main class="stage" id="stage">
+	<iframe class="frame" id="frame" title="Your website, ready to edit"></iframe>
+	<div class="busy" id="busy"><span id="busy-t">Opening your page&hellip;</span></div>
+	<div class="hint" id="hint"><i></i><span id="hint-t">Tap any text with a gold outline to change it. Tap a picture to replace it.</span><button type="button" id="hint-x" aria-label="Hide this tip">&times;</button></div>
+</main>
+<input type="file" id="pick" accept="image/*" hidden>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function () {
+	var $ = function (id) { return document.getElementById(id); };
+	var frame = $('frame'), pages = [], page = null, doc = null;
+	var changes = {};   // "file|t3" -> { file, kind, n, h, html|src, blob, ext, name }
+	var originals = {}; // "file|t3" -> what it said when the page opened
+	var busy = false, recent = {}; // file -> time of the last publish (the live copy takes about a minute to update)
+
+	function api(path, body) {
+		return fetch('/admin/api/' + path, { method: body ? 'POST' : 'GET', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined, credentials: 'same-origin' })
+			.then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) {
+				if (r.status === 401) { location.href = '/admin/'; throw new Error('Please log in.'); }
+				if (!r.ok) throw new Error(d.error || 'Something went wrong (' + r.status + ').');
+				return d;
+			}); });
+	}
+	var tt;
+	function toast(t, bad, ms) { var el = $('toast'); el.textContent = t; el.className = 'toast show' + (bad ? ' bad' : ''); clearTimeout(tt); tt = setTimeout(function () { el.className = 'toast' + (bad ? ' bad' : ''); }, ms || 3800); }
+	function setBusy(t) { $('busy').hidden = !t; if (t) $('busy-t').textContent = t; }
+	function n() { return Object.keys(changes).length; }
+	function refresh() {
+		var k = n();
+		$('count').innerHTML = k ? '<b>' + k + '</b> <span>' + (k === 1 ? 'change' : 'changes') + ' not published</span>' : '';
+		$('publish').disabled = $('discard').disabled = !k || busy;
+		$('publish').textContent = busy ? 'Publishing…' : 'Publish';
+	}
+	window.addEventListener('beforeunload', function (e) { if (n()) { e.preventDefault(); e.returnValue = ''; } });
+
+	// ---------- inside the page ----------
+	var CSS = '[data-e]{outline:2px dashed rgba(242,171,1,.0);outline-offset:4px;border-radius:3px;cursor:text;transition:outline-color .15s,background .15s}' +
+		'body.pv-ed [data-e]{outline-color:rgba(242,171,1,.35)}[data-e]:hover{outline-color:#F2AB01!important;background:rgba(242,171,1,.07)}' +
+		'[data-e][contenteditable=true]{outline:2px solid #F2AB01!important;background:rgba(242,171,1,.12);cursor:text}' +
+		'[data-e].pv-changed,[data-ei].pv-changed{outline:2px solid #2BB673!important;outline-offset:4px}' +
+		'[data-ei]{cursor:pointer;transition:outline-color .15s,filter .15s}[data-ei]:hover{outline:3px dashed #F2AB01;outline-offset:3px;filter:brightness(.92)}' +
+		'.fl,.ch,.pl,.preloader{display:none!important}';
+	function key(el) { var a = (el.getAttribute('data-e') || el.getAttribute('data-ei')).split('|'); return a[0] + '|' + (el.hasAttribute('data-e') ? 't' : 'i') + a[1]; }
+	function parts(el) { var a = (el.getAttribute('data-e') || el.getAttribute('data-ei')).split('|'); return { file: a[0], n: +a[1], h: a[2] }; }
+	function wire() {
+		doc = frame.contentDocument;
+		var st = doc.createElement('style'); st.textContent = CSS; doc.head.appendChild(st);
+		doc.body.classList.add('pv-ed');
+		setTimeout(function () { doc.body.classList.remove('pv-ed'); }, 2200); // show what can be edited for a moment
+		try { frame.contentWindow.localStorage.setItem('pvMe', '1'); } catch (e) {}
+		// put back unpublished changes when coming back to this page
+		Object.keys(changes).forEach(function (k) {
+			var c = changes[k]; if (c.file !== page.file) return;
+			var el = doc.querySelector(c.kind === 't' ? '[data-e^="' + c.file + '|' + c.n + '|"]' : '[data-ei^="' + c.file + '|' + c.n + '|"]');
+			if (!el) return;
+			if (c.kind === 't') el.innerHTML = c.html; else { el.removeAttribute('srcset'); el.src = c.preview; }
+			el.classList.add('pv-changed');
+		});
+		doc.addEventListener('click', function (e) {
+			var t = e.target, ed = t.closest && t.closest('[data-e]'), im = t.closest && t.closest('[data-ei]');
+			if (t.closest && t.closest('a, button, form, label')) e.preventDefault(); // no leaving the page or sending forms while editing
+			if (ed) { e.stopPropagation(); start(ed); return; }
+			if (im) { e.preventDefault(); e.stopPropagation(); swap(im); }
+		}, true);
+		doc.addEventListener('submit', function (e) { e.preventDefault(); }, true);
+		doc.addEventListener('keydown', function (e) {
+			var el = doc.activeElement; if (!el || !el.isContentEditable) return;
+			if (e.key === 'Escape') { el.innerHTML = el.pvBefore; el.blur(); }
+			if (e.key === 'Enter') {
+				e.preventDefault();
+				if (/^(P|BLOCKQUOTE|DD|DIV|LI|TD)$/.test(el.tagName) && e.shiftKey) doc.execCommand('insertLineBreak'); else el.blur();
+			}
+		});
+		doc.addEventListener('paste', function (e) {
+			var el = doc.activeElement; if (!el || !el.isContentEditable) return;
+			e.preventDefault(); doc.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain'));
+		});
+		setBusy('');
+		if (recent[page.file] && Date.now() - recent[page.file] < 90000) toast('Your last publish on this page is still going live. Edit again in a minute, after reloading.', true, 6000);
+	}
+	function start(el) {
+		if (el.isContentEditable) return;
+		var k = key(el);
+		if (!(k in originals)) originals[k] = el.innerHTML;
+		el.pvBefore = el.innerHTML;
+		el.contentEditable = 'true';
+		el.focus();
+		el.addEventListener('blur', function done() {
+			el.removeEventListener('blur', done);
+			el.contentEditable = 'false'; el.removeAttribute('contenteditable');
+			var p = parts(el), now = el.innerHTML.replace(/&nbsp;/g, ' ');
+			if (!el.textContent.trim()) { el.innerHTML = el.pvBefore; toast('A text can’t be empty, so it was put back.', true); return; }
+			if (now === originals[k]) { delete changes[k]; el.classList.remove('pv-changed'); }
+			else { changes[k] = { file: p.file, kind: 't', n: p.n, h: p.h, html: now }; el.classList.add('pv-changed'); }
+			refresh();
+		});
+	}
+	var picking = null;
+	function swap(img) { picking = img; $('pick').value = ''; $('pick').click(); }
+	$('pick').addEventListener('change', function () {
+		var f = this.files[0], img = picking; if (!f || !img) return;
+		if (!/^image\//.test(f.type)) { toast('Please choose a picture.', true); return; }
+		shrink(f).then(function (r) {
+			var p = parts(img), k = key(img);
+			if (!(k in originals)) originals[k] = img.getAttribute('src');
+			var url = URL.createObjectURL(r.blob);
+			img.removeAttribute('srcset'); img.src = url; img.classList.add('pv-changed');
+			changes[k] = { file: p.file, kind: 'i', n: p.n, h: p.h, blob: r.blob, ext: r.ext, name: f.name.replace(/\.[^.]+$/, ''), preview: url };
+			refresh();
+		}).catch(function () { toast('That picture couldn’t be opened.', true); });
+	});
+	// big photos are made web-sized (longest side 2400 px)
+	function shrink(file) {
+		return new Promise(function (ok, no) {
+			var im = new Image(), u = URL.createObjectURL(file);
+			im.onload = function () {
+				var max = 2400, k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+				var png = file.type === 'image/png' || file.type === 'image/gif' || file.type === 'image/svg+xml';
+				if (k === 1 && file.size < 1.5e6 && /jpe?g|png|webp/.test(file.type)) { ok({ blob: file, ext: file.type.split('/')[1].replace('jpeg', 'jpg') }); return; }
+				var c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+				var x = c.getContext('2d'); if (!png) { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); }
+				x.drawImage(im, 0, 0, c.width, c.height);
+				c.toBlob(function (b) { b ? ok({ blob: b, ext: png ? 'png' : 'jpg' }) : no(); }, png ? 'image/png' : 'image/jpeg', 0.88);
+			};
+			im.onerror = no; im.src = u;
+		});
+	}
+	function b64(blob) { return new Promise(function (ok) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1]); }; r.readAsDataURL(blob); }); }
+
+	// ---------- pages ----------
+	function open(p) {
+		page = p;
+		setBusy('Opening ' + p.name + '…');
+		history.replaceState(null, '', '?page=' + encodeURIComponent(p.file));
+		frame.src = p.edit + '?t=' + Date.now();
+	}
+	frame.addEventListener('load', function () { try { wire(); } catch (e) { setBusy(''); toast('This page couldn’t be opened for editing.', true); } });
+	$('page').addEventListener('change', function () { var p = pages[this.selectedIndex]; open(p); });
+	$('v-pc').addEventListener('click', function () { $('stage').classList.remove('phone'); this.setAttribute('aria-pressed', 'true'); $('v-ph').setAttribute('aria-pressed', 'false'); });
+	$('v-ph').addEventListener('click', function () { $('stage').classList.add('phone'); this.setAttribute('aria-pressed', 'true'); $('v-pc').setAttribute('aria-pressed', 'false'); });
+	$('hint-x').addEventListener('click', function () { $('hint').hidden = true; try { localStorage.setItem('pvEdHint', '1'); } catch (e) {} });
+	try { if (localStorage.getItem('pvEdHint')) $('hint').hidden = true; } catch (e) {}
+
+	$('discard').addEventListener('click', function () {
+		if (!confirm('Throw away your ' + n() + ' unpublished ' + (n() === 1 ? 'change' : 'changes') + '?')) return;
+		changes = {}; originals = {}; refresh(); open(page);
+	});
+	$('publish').addEventListener('click', function () {
+		if (busy || !n()) return;
+		busy = true; refresh();
+		var list = Object.keys(changes).map(function (k) { return changes[k]; });
+		var imgs = list.filter(function (c) { return c.kind === 'i' && !c.path; }), done = 0, uploads = [];
+		setBusy(imgs.length ? 'Uploading pictures…' : 'Publishing…');
+		imgs.reduce(function (chain, c) {
+			return chain.then(function () { return b64(c.blob); }).then(function (data) { return api('upload', { name: c.name, ext: c.ext, data: data }); })
+				.then(function (r) { c.path = r.path; c.sha = r.sha; done++; $('busy-t').textContent = 'Uploading pictures… ' + done + ' of ' + imgs.length; });
+		}, Promise.resolve()).then(function () {
+			$('busy-t').textContent = 'Publishing…';
+			var body = { pages: {}, uploads: [] };
+			list.forEach(function (c) {
+				var pg = body.pages[c.file] || (body.pages[c.file] = { texts: [], images: [] });
+				if (c.kind === 't') pg.texts.push({ n: c.n, h: c.h, html: c.html });
+				else { pg.images.push({ n: c.n, h: c.h, src: c.path }); body.uploads.push({ path: c.path, sha: c.sha }); }
+			});
+			return api('site-edit', body);
+		}).then(function (r) {
+			// the page in the frame now matches what was saved: remember its new fingerprints
+			Object.keys(r.fresh || {}).forEach(function (file) {
+				recent[file] = Date.now();
+				Object.keys(r.fresh[file]).forEach(function (k) {
+					var kind = k.charAt(0), num = k.slice(1);
+					var el = doc && doc.querySelector(kind === 't' ? '[data-e^="' + file + '|' + num + '|"]' : '[data-ei^="' + file + '|' + num + '|"]');
+					if (el) { el.setAttribute(kind === 't' ? 'data-e' : 'data-ei', file + '|' + num + '|' + r.fresh[file][k]); el.classList.remove('pv-changed'); originals[key(el)] = kind === 't' ? el.innerHTML : el.getAttribute('src'); }
+				});
+			});
+			changes = {}; busy = false; setBusy(''); refresh(); $('undo').hidden = false;
+			toast('Published! Your website updates in about a minute.', false, 5000);
+		}).catch(function (e) { busy = false; setBusy(''); refresh(); toast(e.message, true, 7000); });
+	});
+	$('undo').addEventListener('click', function () {
+		if (busy || !confirm('Put your website back the way it was before your last publish?')) return;
+		busy = true; setBusy('Undoing…');
+		api('site-edit', { undo: true }).then(function () {
+			$('undo').hidden = true; changes = {}; originals = {}; refresh();
+			var left = 75;
+			var tick = setInterval(function () {
+				$('busy-t').textContent = 'Undone. Reloading the page when it’s live… ' + left + 's';
+				if (--left < 0) { clearInterval(tick); busy = false; recent = {}; open(page); }
+			}, 1000);
+		}).catch(function (e) { busy = false; setBusy(''); toast(e.message, true, 6000); });
+	});
+
+	// ---------- start ----------
+	api('me').then(function () { return Promise.all([fetch('/admin/edit/pages.json', { cache: 'no-store' }).then(function (r) { return r.json(); }), api('site-edit')]); })
+		.then(function (x) {
+			pages = x[0];
+			pages.forEach(function (p) { var o = document.createElement('option'); o.textContent = p.name; $('page').appendChild(o); });
+			var want = new URLSearchParams(location.search).get('page'), i = Math.max(0, pages.findIndex(function (p) { return p.file === want; }));
+			$('page').selectedIndex = i;
+			$('undo').hidden = !x[1].undo;
+			open(pages[i]); refresh();
+		}).catch(function (e) { setBusy(''); toast(e.message, true, 8000); });
+})();
+</script>
+</body>
+</html>

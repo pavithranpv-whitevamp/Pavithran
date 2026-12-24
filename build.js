@@ -507,7 +507,9 @@ fs.rmSync(path.join(OUT, '_pdf.html'));
 if (fs.existsSync(path.join(ROOT, 'pdfs'))) copyDir(path.join(ROOT, 'pdfs'), path.join(OUT, 'pdfs'));
 copyDir(path.join(ROOT, 'images'), path.join(OUT, 'images'));
 
+const fills = {}, heads = {}; // remembered for the editor's copies of the pages (see the end)
 const fill = (file, map) => {
+  fills[file] = { ...(fills[file] || {}), ...map };
   const f = path.join(OUT, file);
   let s = fs.readFileSync(f, 'utf8');
   for (const [k, v] of Object.entries(map)) s = s.split(k).join(v);
@@ -641,6 +643,7 @@ function seo(file, urlPath, { image, ld, lastmod } = {}) {
   );
   if (ld) tags.push(ldScript({ '@context': 'https://schema.org', '@graph': ld }));
   s = s.replace('</head>', tags.join('\n') + '\n</head>');
+  heads[file] = tags.join('\n');
   fs.writeFileSync(f, s);
 }
 
@@ -682,17 +685,19 @@ fs.writeFileSync(path.join(OUT, 'sitemap.xml'),
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   pages.map((p) => `  <url><loc>${p.url}</loc><lastmod>${/^\d{4}-\d{2}-\d{2}$/.test(p.lastmod) ? p.lastmod : today}</lastmod></url>`).join('\n') +
   '\n</urlset>\n');
+let cvFix = (s) => s;
 // "Download CV" buttons: point at the uploaded CV (admin page → My CV), or hide them when there is none
 {
   const cvFile = path.join(SRC, 'Pavithran-CV.pdf');
   const v = fs.existsSync(cvFile) ? require('crypto').createHash('md5').update(fs.readFileSync(cvFile)).digest('hex').slice(0, 8) : '';
-  const btn = '<a class="btn-cv" href="#">Download CV</a>';
+  // the button's words can be changed in the editor, so match it by its class
+  cvFix = (s) => s.replace(/<a class="btn-cv" href="#"([^>]*)>([\s\S]*?)<\/a>/g, (all, more, words) => (v ? `<a class="btn-cv" href="/Pavithran-CV.pdf?v=${v}" download="Pavithran-CV.pdf"${more}>${words}</a>` : ''));
   const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => {
     const f = path.join(dir, e.name);
     if (e.isDirectory()) { if (e.name !== 'admin') walk(f); return; }
     if (!e.name.endsWith('.html')) return;
     const s = fs.readFileSync(f, 'utf8');
-    if (s.includes(btn)) fs.writeFileSync(f, s.split(btn).join(v ? `<a class="btn-cv" href="/Pavithran-CV.pdf?v=${v}" download="Pavithran-CV.pdf">Download CV</a>` : ''));
+    if (s.includes('class="btn-cv" href="#"')) fs.writeFileSync(f, cvFix(s));
   });
   walk(OUT);
 }
@@ -754,3 +759,20 @@ for (const p of projects) for (const src of [p.cover, ...p.images, p.before, ...
 console.log(`Built ${projects.length} project(s): ${projects.map((p) => p.slug).join(', ') || 'none'}`);
 for (const m of problems) console.warn('WARNING ' + m);
 for (const m of missing) console.warn('WARNING missing file ' + m);
+
+// ---------- click-to-edit copies (admin page → Edit website) ----------
+// /admin/edit/<page> is the same page with every editable text and picture marked (lib/editable.mjs).
+// The editor opens it, and the admin API writes changes back into src/<page>.
+import('./lib/editable.mjs').then((ed) => {
+  const dir = path.join(OUT, 'admin', 'edit');
+  for (const p of ed.PAGES) {
+    let s = ed.mark(fs.readFileSync(path.join(SRC, p.file), 'utf8'), p.file);
+    for (const [k, v] of Object.entries(fills[p.file] || {})) s = s.split(k).join(v);
+    s = s.replace('</head>', (heads[p.file] || '').replace(/<link rel="canonical"[^>]*>\n?/, '') + '\n<meta name="robots" content="noindex">\n</head>');
+    s = cvFix(s);
+    const f = path.join(dir, p.file);
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, s);
+  }
+  fs.writeFileSync(path.join(dir, 'pages.json'), JSON.stringify(ed.PAGES.map(({ file, url, name }) => ({ file, url, name, edit: '/admin/edit/' + file }))));
+}).catch((e) => console.error('Editor copies not made:', e.message));

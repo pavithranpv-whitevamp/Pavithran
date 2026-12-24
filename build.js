@@ -289,6 +289,7 @@ const TOOLS = readJson('tools.json', { tools: [], ai: [] });
 const HERO = readJson('hero.json', null);
 const CUE = readJson('cue.json', null);
 const SETTINGS = readJson('settings.json', null);
+const REEL = readJson('showreel.json', null);
 for (const t of TOOLS.tools) if (t.icon && t.name) SOFTWARE_ICONS[t.name.toLowerCase()] = t.icon;
 const softwareList = (p) => p.software.length
   ? `<div class="project-tools"><span class="project-tools-lbl">Software used</span><ul>${p.software.map((s) => {
@@ -590,6 +591,7 @@ fs.rmSync(OUT, { recursive: true, force: true });
 copyDir(SRC, OUT);
 fs.rmSync(path.join(OUT, '_project.html'));
 fs.rmSync(path.join(OUT, '_pdf.html'));
+if (fs.existsSync(path.join(ROOT, 'videos'))) copyDir(path.join(ROOT, 'videos'), path.join(OUT, 'videos'));
 if (fs.existsSync(path.join(ROOT, 'pdfs'))) copyDir(path.join(ROOT, 'pdfs'), path.join(OUT, 'pdfs'));
 copyDir(path.join(ROOT, 'images'), path.join(OUT, 'images'));
 
@@ -665,6 +667,24 @@ fill('index.html', { '<!--TESTIMONIALS-->': tmSection('04 &mdash; Testimonials')
 fill('about-me/index.html', { '<!--TESTIMONIALS-->': tmSection('Testimonials') });
 fill('about-me/index.html', { ...careerHtml(), ...toolsHtml() });
 fill('index.html', heroHtml());
+// Showreel (admin page → Showreel): a big video right under the hero, and a "Watch showreel" button in it
+{
+  const R = REEL || {}, id = R.source !== 'upload' && youtubeId(R.youtube || ''), file = R.source === 'upload' && /^\/videos\/[\w.-]+\.(mp4|webm)$/i.test(R.video || '') ? R.video : '';
+  const on = R.enabled && (id || file);
+  const cover = R.cover || (id ? `https://i.ytimg.com/vi/${id}/maxresdefault.jpg` : '');
+  const player = id
+    ? `<a class="yt-lite reel-yt" href="https://www.youtube.com/watch?v=${id}" data-yt="${id}" data-label="${esc(R.title || 'Showreel')}" target="_blank" rel="noopener" aria-label="Play the showreel"><img src="${esc(cover)}" alt="" loading="lazy" decoding="async"${R.cover ? '' : ` onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${id}/hqdefault.jpg'"`}><span class="piece-play reel-play" aria-hidden="true"></span></a>`
+    : `<video class="reel-video" src="${esc(file)}" controls playsinline preload="metadata"${cover ? ` poster="${esc(cover)}"` : ''}></video>`;
+  fill('index.html', {
+    '<!--SHOWREEL-->': on ? `<section class="section reel-sec" id="showreel" aria-labelledby="reel-h">
+	<div class="wrap">
+		<div class="reel-head"><span class="eyebrow">Showreel</span><h2 id="reel-h">${esc(R.title || 'Showreel')}</h2>${R.subtitle ? `<p>${esc(R.subtitle)}</p>` : ''}</div>
+		<div class="reel-frame reveal">${player}</div>
+	</div>
+</section>` : '',
+    '<!--SHOWREEL_BTN-->': on && R.hero_button !== false ? '\n\t\t\t\t<a class="btn btn--ghost reel-btn" href="#showreel"><span class="reel-btn-ic" aria-hidden="true"></span>Watch showreel</a>' : '',
+  });
+}
 if (testimonials.length) fill('index.html', { '04 &mdash; My software': '05 &mdash; My software' });
 
 const tpl = fs.readFileSync(path.join(SRC, '_project.html'), 'utf8');

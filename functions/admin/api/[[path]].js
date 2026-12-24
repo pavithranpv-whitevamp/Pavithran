@@ -464,6 +464,13 @@ const emailOk = (x) => (/^[^\s@"<>]+@[^\s@"<>]+\.[a-z]{2,}$/i.test(String(x || '
 const webOk = (x) => (/^https:\/\/[^\s"<>]+$/i.test(String(x || '').trim()) ? String(x).trim() : '');
 const hexOk = (x, d) => (/^#[0-9a-f]{6}$/i.test(String(x || '')) ? String(x).toUpperCase() : d);
 const CONTENT = {
+  showreel: (d) => {
+    const yt = str(d.youtube, 300), video = /^\/videos\/[\w.-]+\.(mp4|webm)$/i.test(String(d.video || '')) ? d.video : '';
+    const source = d.source === 'upload' ? 'upload' : 'youtube';
+    if (d.enabled === true && source === 'youtube' && !/(youtube\.com|youtu\.be)\//i.test(yt)) throw new Error('Paste a YouTube link for the showreel, or switch it off.');
+    if (d.enabled === true && source === 'upload' && !video) throw new Error('Upload the showreel video, or switch it off.');
+    return { enabled: d.enabled === true, source, youtube: yt, video, cover: iconOk(d.cover), title: str(d.title, 80), subtitle: str(d.subtitle, 200), hero_button: d.hero_button !== false };
+  },
   settings: (d) => {
     const c = d.contact || {}, t = d.theme || {}, k = d.construction || {}, b = d.brand || {}, seo = d.seo || {};
     const email = emailOk(c.email);
@@ -528,9 +535,9 @@ async function siteContent(request, env, method) {
   try { data = CONTENT[body.name](body.data || {}); } catch (e) { return fail(400, e.message); }
   const text = JSON.stringify(data, null, 2) + '\n', changes = [{ path: `content/${body.name}.json`, content: text }];
   for (const u of Array.isArray(body.uploads) ? body.uploads : []) {
-    if (u && IMAGE_PATH_RE.test(u.path) && /^[0-9a-f]{40}$/.test(u.sha) && text.includes(u.path)) changes.push({ path: u.path.replace(/^\//, ''), sha: u.sha });
+    if (u && (IMAGE_PATH_RE.test(u.path) || /^\/videos\/[\w.-]+\.(mp4|webm)$/i.test(u.path)) && /^[0-9a-f]{40}$/.test(u.sha) && text.includes(u.path)) changes.push({ path: u.path.replace(/^\//, ''), sha: u.sha });
   }
-  const label = { settings: 'site settings', career: 'career timeline', tools: 'tools', hero: 'hero timeline box', cue: 'Cue’s answers' }[body.name];
+  const label = { showreel: 'showreel', settings: 'site settings', career: 'career timeline', tools: 'tools', hero: 'hero timeline box', cue: 'Cue’s answers' }[body.name];
   await api.commit(`Update ${label} (via website admin)`, changes);
   return json({ ok: true, data });
 }
@@ -620,7 +627,13 @@ async function uploadImage(request, env) {
   const body = await request.json().catch(() => null);
   if (!body || typeof body.data !== 'string') return fail(400, 'No image received.');
   const ext = String(body.ext || '').toLowerCase().replace(/^\./, '');
-  const isPdf = ext === 'pdf';
+  const isPdf = ext === 'pdf', isVideo = ext === 'mp4' || ext === 'webm';
+  if (isVideo) { // the showreel file
+    if (body.data.length * 0.75 > 20 * 1024 * 1024) return fail(413, 'That video is too large (over 20 MB). Export it smaller, or use a YouTube link.');
+    if (!/^[A-Za-z0-9+/]+=*$/.test(body.data)) return fail(400, 'The file data is damaged. Please try again.');
+    const vpath = `videos/${slugify(body.name || 'video').slice(0, 40) || 'video'}-${new Date().toISOString().replace(/\D/g, '').slice(0, 14)}.${ext}`;
+    return json({ path: '/' + vpath, sha: await gh(env).createBlob(body.data) });
+  }
   if (!isPdf && !IMAGE_TYPES[ext]) return fail(400, 'Only JPG, PNG, WebP or GIF images, or PDF files, can be uploaded.');
   if (isPdf && !body.data.startsWith('JVBER')) return fail(400, 'That file is not a real PDF.'); // "%PDF" in base64
   if (isPdf && body.data.length * 0.75 > MAX_PDF_BYTES) return fail(413, 'That PDF is too large (over 10 MB).');

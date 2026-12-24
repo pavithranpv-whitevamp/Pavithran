@@ -132,6 +132,19 @@
 		document.body.appendChild(hid);
 	}
 
+	// "Watch showreel" button in the hero: scroll to the showreel and start it
+	document.querySelectorAll('.reel-btn').forEach(function (b) {
+		b.addEventListener('click', function (e) {
+			var sec = document.getElementById('showreel'); if (!sec) { return; }
+			e.preventDefault();
+			sec.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
+			setTimeout(function () {
+				var yt = sec.querySelector('.yt-lite'), v = sec.querySelector('video');
+				if (yt) { yt.click(); } else if (v) { v.play().catch(function () {}); }
+			}, calm ? 0 : 600);
+		});
+	});
+
 	// Visitor counter (admin page → Visitors): each page counts once per visit. No cookies, nothing personal.
 	// Not counted: the 404 page, automated browsers, and any browser that has opened the admin page.
 	(function () {

@@ -622,6 +622,19 @@ body { background: radial-gradient(900px 500px at 100% -10%, rgba(242,171,1,.13)
 .vis-nums div + div { border-left-color: rgba(22,59,88,.07); }
 .empty { border-radius: 24px; border-color: rgba(36,80,111,.25); background: rgba(255,255,255,.5); }
 @media (prefers-reduced-motion: reduce) { .main > main:not([hidden]) { animation: none; } .stat, .tile-media, .btn, .edit-cta, .nav-item { transition: none; } }
+
+	/* showreel screen */
+	.reel-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+	.switch-row { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+	.switch-row input { width: 20px; height: 20px; accent-color: #F2AB01; flex: none; }
+	.reel-badge { font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 99px; background: rgba(22,59,88,.08); color: #5b6b78; }
+	.reel-badge.on { background: rgba(36,160,90,.14); color: #1d7a46; }
+	.reel-prev { aspect-ratio: 16/9; border-radius: 14px; overflow: hidden; background: #0F2C43; display: grid; place-items: center; }
+	.reel-prev img, .reel-prev video { width: 100%; height: 100%; object-fit: cover; display: block; }
+	.reel-empty { color: rgba(255,255,255,.6); font-size: 14px; padding: 20px; text-align: center; }
+	.reel-tabs { display: flex; gap: 6px; background: rgba(22,59,88,.06); padding: 4px; border-radius: 12px; margin-bottom: 14px; }
+	.reel-tabs button { flex: 1; border: 0; background: transparent; padding: 10px 8px; border-radius: 9px; font: inherit; font-weight: 600; color: #5b6b78; cursor: pointer; }
+	.reel-tabs button.on { background: #fff; color: #163B58; box-shadow: 0 2px 8px rgba(15,44,67,.12); }
 </style>
 </head>
 <body>
@@ -684,6 +697,7 @@ body { background: radial-gradient(900px 500px at 100% -10%, rgba(242,171,1,.13)
 			<button class="nav-item" type="button" data-nav="v-career"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>Career timeline</button>
 			<button class="nav-item" type="button" data-nav="v-tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/></svg>Tools &amp; AI tools</button>
 			<button class="nav-item" type="button" data-nav="v-hero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 14h7M9 10h9M2 8h20"/></svg>Hero timeline box</button>
+			<button class="nav-item" type="button" data-nav="v-reel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>Showreel</button>
 			<button class="nav-item" type="button" data-nav="v-cue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>Cue assistant</button>
 			<button class="nav-item" type="button" data-nav="v-settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Site settings</button>
 			<a class="nav-item" href="/admin/code/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M13.5 5l-3 14"/></svg>Code editor</a>
@@ -1019,6 +1033,11 @@ body { background: radial-gradient(900px 500px at 100% -10%, rgba(242,171,1,.13)
 		<p class="msg msg--error" id="v-hero-msg" hidden></p>
 		<div id="v-hero-body"></div>
 	</main>
+	<main class="wrap narrow sitev" id="v-reel" hidden>
+		<div class="page-h"><div><h2>Showreel</h2><p>A big highlights video on your Home page, just under the top section.</p></div></div>
+		<p class="msg msg--error" id="v-reel-msg" hidden></p>
+		<div id="v-reel-body"></div>
+	</main>
 	<main class="wrap narrow sitev" id="v-cue" hidden>
 		<div class="page-h"><div><h2>Cue assistant</h2><p>What Cue, the chat assistant, says to visitors.</p></div></div>
 		<p class="msg msg--error" id="v-cue-msg" hidden></p>
@@ -1210,7 +1229,7 @@ body { background: radial-gradient(900px 500px at 100% -10%, rgba(242,171,1,.13)
 	}
 
 	// ---------- views ----------
-	var TITLES = { 'v-dash': 'Dashboard', 'v-list': 'Projects', 'v-edit': 'Projects', 'v-done': 'Projects', 'v-tst': 'Testimonials', 'v-rd': 'Unsolicited Redesigns', 'v-rde': 'Unsolicited Redesigns', 'v-vis': 'Visitors', 'v-cv': 'My CV', 'v-career': 'Career timeline', 'v-tools': 'Tools & AI tools', 'v-hero': 'Hero timeline box', 'v-cue': 'Cue assistant', 'v-settings': 'Site settings' };
+	var TITLES = { 'v-dash': 'Dashboard', 'v-list': 'Projects', 'v-edit': 'Projects', 'v-done': 'Projects', 'v-tst': 'Testimonials', 'v-rd': 'Unsolicited Redesigns', 'v-rde': 'Unsolicited Redesigns', 'v-vis': 'Visitors', 'v-cv': 'My CV', 'v-career': 'Career timeline', 'v-tools': 'Tools & AI tools', 'v-hero': 'Hero timeline box', 'v-reel': 'Showreel', 'v-cue': 'Cue assistant', 'v-settings': 'Site settings' };
 	function show(view) {
 		Object.keys(TITLES).forEach(function (v) { $(v).hidden = v !== view; });
 		$('edit-bar').hidden = view !== 'v-edit';
@@ -2265,7 +2284,7 @@ body { background: radial-gradient(900px 500px at 100% -10%, rgba(242,171,1,.13)
 	});
 
 	// ---------- site content forms: career timeline, tools, hero box, Cue (saved in content/*.json) ----------
-	var SITE_VIEWS = { 'v-career': 'career', 'v-tools': 'tools', 'v-hero': 'hero', 'v-cue': 'cue', 'v-settings': 'settings' };
+	var SITE_VIEWS = { 'v-career': 'career', 'v-tools': 'tools', 'v-hero': 'hero', 'v-reel': 'showreel', 'v-cue': 'cue', 'v-settings': 'settings' };
 	var site = { name: null, data: null, dirty: false, busy: false };
 	function h(tag, props, kids) {
 		var el = document.createElement(tag);
@@ -2304,8 +2323,8 @@ body { background: radial-gradient(900px 500px at 100% -10%, rgba(242,171,1,.13)
 		msg($(view + '-msg')); body.innerHTML = '<p class="loading">Loading…</p>';
 		siteStatus('No changes yet', 'Changes go live when you press Publish.', 0);
 		api('content?name=' + name).then(function (d) {
-			site.data = d.data || (name === 'hero' ? { words: [], tracks: [[], [], []] } : name === 'cue' ? { welcome: '', welcome_chips: [], answers: [] } : name === 'tools' ? { tools: [], ai: [] } : { jobs: [], education: [] });
-			({ career: drawCareer, tools: drawTools, hero: drawHero, cue: drawCue, settings: drawSettings })[name]();
+			site.data = d.data || (name === 'hero' ? { words: [], tracks: [[], [], []] } : name === 'showreel' ? { enabled: false, source: 'youtube', youtube: '', video: '', cover: '', title: 'Showreel', subtitle: '', hero_button: true } : name === 'cue' ? { welcome: '', welcome_chips: [], answers: [] } : name === 'tools' ? { tools: [], ai: [] } : { jobs: [], education: [] });
+			({ career: drawCareer, tools: drawTools, hero: drawHero, showreel: drawReel, cue: drawCue, settings: drawSettings })[name]();
 		}).catch(function (e) { body.innerHTML = ''; msg($(view + '-msg'), e.message); });
 	}
 
@@ -2483,6 +2502,66 @@ body { background: radial-gradient(900px 500px at 100% -10%, rgba(242,171,1,.13)
 		f.addEventListener('change', function () { var file = f.files[0]; if (!file) return; onPick(file, function (url) { prev.innerHTML = ''; prev.appendChild(h('img', { src: url, alt: '' })); }); });
 		return h('div', { class: 'set-pic-row' }, [prev, h('div', {}, [h('b', { text: label }), h('span', { class: 'hint', text: hint }), h('label', { class: 'btn btn--line', style: 'margin-top:8px' }, ['Choose a picture', f])])]);
 	}
+	// showreel
+	function ytId(u) { var m = String(u || '').match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/); return m ? m[1] : ''; }
+	function drawReel() {
+		var d = site.data, body = $('v-reel-body'); body.innerHTML = '';
+		var prev = h('div', { class: 'reel-prev' });
+		var paint = function () {
+			prev.innerHTML = ''; var id = ytId(d.youtube), cov = (d.cover && d.cover.preview) || d.cover;
+			if (d.source === 'upload' && (d.videoPreview || d.video)) prev.appendChild(h('video', { src: d.videoPreview || d.video, controls: true, playsinline: true, poster: typeof cov === 'string' && cov ? cov : null }));
+			else if (d.source !== 'upload' && id) prev.appendChild(h('img', { src: d.coverPreview || d.cover || 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg', alt: 'Showreel cover' }));
+			else prev.appendChild(h('span', { class: 'reel-empty', text: d.source === 'upload' ? 'No video uploaded yet' : 'Paste a YouTube link to see it here' }));
+			var st = !d.enabled ? 'Hidden from your website' : (d.source === 'upload' ? (d.video || d.videoPreview) : id) ? 'Showing on your Home page' : 'Add a video to show it';
+			badge.textContent = st; badge.className = 'reel-badge' + (d.enabled && /Showing/.test(st) ? ' on' : '');
+		};
+		var badge = h('span', { class: 'reel-badge' });
+		var on = h('input', { type: 'checkbox' }); on.checked = !!d.enabled;
+		on.addEventListener('change', function () { d.enabled = on.checked; siteChanged(); paint(); });
+		body.appendChild(h('section', { class: 'sec' }, [
+			h('div', { class: 'reel-top' }, [h('label', { class: 'switch-row' }, [on, h('b', { text: 'Show the showreel on my Home page' })]), badge]),
+			prev
+		]));
+		var src = h('section', { class: 'sec' }, [h('h3', { text: 'The video' })]);
+		var tabs = h('div', { class: 'reel-tabs', role: 'tablist' });
+		[['youtube', 'YouTube link'], ['upload', 'Upload a video file']].forEach(function (x) {
+			tabs.appendChild(h('button', { type: 'button', role: 'tab', 'aria-selected': d.source === x[0] ? 'true' : 'false', class: d.source === x[0] ? 'on' : '', onclick: function () { d.source = x[0]; siteChanged(); drawReel(); } }, [x[1]]));
+		});
+		src.appendChild(tabs);
+		if (d.source !== 'upload') {
+			src.appendChild(field('YouTube link', inp(d, 'youtube', { max: 300, ph: 'https://youtu.be/…', after: paint }), 'Best choice: YouTube plays smoothly on every phone and costs your website nothing. Unlisted videos work too.'));
+		} else {
+			var vf = h('input', { type: 'file', accept: 'video/mp4,video/webm', hidden: true });
+			vf.addEventListener('change', function () {
+				var file = vf.files[0]; if (!file) return; msg($('v-reel-msg'));
+				var ext = /webm$/i.test(file.type || file.name) ? 'webm' : 'mp4';
+				if (!/^video\/(mp4|webm)$/.test(file.type) && !/\.(mp4|webm)$/i.test(file.name)) { msg($('v-reel-msg'), 'Please choose an MP4 or WebM video.'); return; }
+				if (file.size > 20 * 1024 * 1024) { msg($('v-reel-msg'), 'That video is ' + (file.size / 1048576).toFixed(1) + ' MB. The limit is 20 MB — export it smaller (1080p, H.264, about 2–3 Mbps for a 60-second reel), or use a YouTube link.'); vf.value = ''; return; }
+				site.pending = site.pending.filter(function (u) { return u.key !== 'video'; });
+				site.pending.push({ key: 'video', blob: file, ext: ext, name: 'showreel', apply: function (pth) { d.video = pth; delete d.videoPreview; } });
+				d.videoPreview = URL.createObjectURL(file); siteChanged(); paint();
+				vname.textContent = file.name + ' · ' + (file.size / 1048576).toFixed(1) + ' MB — uploads when you press Publish';
+			});
+			var vname = h('span', { class: 'hint', text: d.video ? 'Current video: ' + d.video.split('/').pop() : 'MP4 or WebM, up to 20 MB.' });
+			src.appendChild(h('div', { class: 'field' }, [h('label', { text: 'Video file' }), h('label', { class: 'btn btn--line', style: 'display:inline-flex;width:auto;justify-self:start;align-self:flex-start;justify-content:center' }, ['Choose a video', vf]), vname,
+				h('span', { class: 'hint', text: 'Tip from After Effects / Media Encoder: H.264, 1080p, about 2–3 Mbps keeps a 60-second reel under 20 MB.' })]));
+		}
+		body.appendChild(src);
+		var cov = picRow('Cover picture (optional)', d.source === 'upload' ? 'Shown before the video plays. Without one, the first frame shows.' : 'Without one, YouTube’s own thumbnail is used.', d.cover, function (file, show) {
+			prepareImage(file).then(function (r) { site.pending = site.pending.filter(function (u) { return u.key !== 'cover'; }); site.pending.push({ key: 'cover', blob: r.blob, ext: r.ext, name: 'showreel-cover', apply: function (pth) { d.cover = pth; delete d.coverPreview; } }); d.coverPreview = URL.createObjectURL(r.blob); show(d.coverPreview); siteChanged(); paint(); }).catch(function (e) { msg($('v-reel-msg'), e.message); });
+		});
+		var rmCov = d.cover ? h('button', { type: 'button', class: 'btn btn--line', onclick: function () { d.cover = ''; delete d.coverPreview; site.pending = site.pending.filter(function (u) { return u.key !== 'cover'; }); siteChanged(); drawReel(); } }, ['Remove cover']) : null;
+		var hb = h('input', { type: 'checkbox' }); hb.checked = d.hero_button !== false;
+		hb.addEventListener('change', function () { d.hero_button = hb.checked; siteChanged(); });
+		body.appendChild(h('section', { class: 'sec' }, [h('h3', { text: 'Words & extras' }),
+			field('Heading', inp(d, 'title', { max: 80, ph: 'Showreel' })),
+			field('Line under the heading', inp(d, 'subtitle', { max: 200, ph: 'A minute of my best work.' })),
+			cov, rmCov,
+			h('label', { class: 'switch-row', style: 'margin-top:14px' }, [hb, h('span', { text: 'Add a “▶ Watch showreel” button next to “Get in touch” at the top' })])
+		]));
+		paint();
+	}
+
 	function drawSettings() {
 		var d = site.data, body = $('v-settings-body'); body.innerHTML = '';
 		d.contact = d.contact || {}; d.contact.phones = d.contact.phones || ['', '']; while (d.contact.phones.length < 2) d.contact.phones.push('');
@@ -2590,11 +2669,11 @@ body { background: radial-gradient(900px 500px at 100% -10%, rgba(242,171,1,.13)
 		var todo = items.filter(function (t) { return t.up && !t.up.path; }), uploads = [];
 		site.busy = true; $('site-publish').disabled = true; $('site-publish').textContent = 'Publishing…';
 		todo.reduce(function (chain, t, n) {
-			return chain.then(function () { siteStatus('Uploading icons', 'Icon ' + (n + 1) + ' of ' + todo.length, (n + .5) / (todo.length + 1) * 100); return toBase64(t.up.blob); })
+			return chain.then(function () { siteStatus('Uploading', 'File ' + (n + 1) + ' of ' + todo.length + (/^(mp4|webm)$/.test(t.up.ext) ? ' (a video takes a little longer)' : ''), (n + .5) / (todo.length + 1) * 100); return toBase64(t.up.blob); })
 				.then(function (data) { return api('upload', { name: t.up.name, ext: t.up.ext, data: data }); }).then(function (r) { t.up.path = r.path; t.up.sha = r.sha; });
 		}, Promise.resolve()).then(function () {
 			items.forEach(function (t) { if (t.up && t.up.path) { if (t.pendingOnly) t.up.apply(t.up.path); else t.icon = t.up.path; uploads.push({ path: t.up.path, sha: t.up.sha }); } });
-			var clean = JSON.parse(JSON.stringify(site.data, function (k, v) { return k === 'up' || k === 'preview' ? undefined : v; }));
+			var clean = JSON.parse(JSON.stringify(site.data, function (k, v) { return k === 'up' || k === 'preview' || k === 'videoPreview' || k === 'coverPreview' ? undefined : v; }));
 			siteStatus('Publishing', 'Saving to your website…', 90);
 			return api('content', { name: site.name, data: clean, uploads: uploads });
 		}).then(function (r) {

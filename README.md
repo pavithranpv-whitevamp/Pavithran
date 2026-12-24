@@ -175,3 +175,7 @@ Google titles and descriptions, the share picture, colours and fonts, the constr
 the profile photo, and a **Download backup (ZIP)** button. The pages keep their original details in `src/`;
 `build.js` (`settingsFix`) swaps in whatever was changed, on every built page, Cue and the styles, and writes
 `/assets/site-settings.json`, which the construction page (`functions/_middleware.js`) reads.
+
+## Showreel
+
+Admin page → **Showreel**. Switch it on, then either paste a YouTube link (best) or upload an MP4/WebM video up to 20 MB. It appears as a big video just under the top of the Home page. You can also add a heading, a line under it, a cover picture, and a "Watch showreel" button in the top section. Uploaded videos are saved in the `videos/` folder. Settings live in `content/showreel.json`.

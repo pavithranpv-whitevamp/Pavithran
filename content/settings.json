@@ -65,7 +65,7 @@
     "tag": "Under construction",
     "title": "Something *new* is on the way.",
     "message": "My portfolio is getting a fresh look. It’ll be back soon. Until then, you can still reach me directly.",
-    "buttons": true
+    "buttons": false
   },
   "brand": {
     "icon": "",

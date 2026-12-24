@@ -29,8 +29,15 @@
 		if (r) { o.push(r + (r === 1 ? ' mo' : ' mos')); }
 		return o.join(' ') || '1 mo';
 	};
-	var designYears = Math.floor(JOBS.filter(function (j) { return j.design; }).reduce(function (a, j) { return a + span(j); }, 0) / 12);
-	var current = JOBS[JOBS.length - 1];
+	var designYears = 0, current = null;
+	var count = function () {
+		// months worked in design roles, counting overlapping jobs only once
+		var months = {};
+		JOBS.filter(function (j) { return j.design; }).forEach(function (j) { for (var m = ym(j.from), e = j.to ? ym(j.to) : nowM; m <= e; m++) { months[m] = 1; } });
+		designYears = Math.floor(Object.keys(months).length / 12);
+		current = JOBS[JOBS.length - 1] || { title: '', company: '', from: '2023-01' };
+	};
+	count();
 
 	var wa = function (text) { return 'https://wa.me/' + WA_NUMBER + (text ? '?text=' + encodeURIComponent(text) : ''); };
 	var WA_HIRE = 'Hello Pavithran, we came across your portfolio and would like to discuss a Graphic Designer / Video Editor position with you. Are you available for a short call?';
@@ -206,6 +213,39 @@
 		chips: ['waHire', 'exp', 'skills', 'avail']
 	};
 
+	// Answers edited in the admin page (Cue assistant) replace the ones above. {years}, {jobs} and the
+	// other words in curly brackets are filled in from the career timeline, so they stay up to date.
+	var WELCOME = null, WELCOME_CHIPS = null;
+	var jobsList = function () {
+		return '<ul>' + JOBS.slice().reverse().map(function (j) {
+			return '<li><b>' + esc(j.title) + '</b><br>' + esc(j.company) + '<br><span class="muted">' + label(j.from) + ' – ' + (j.to ? label(j.to) : 'Present') + ' · ' + dur(span(j)) + '</span></li>';
+		}).join('') + '</ul>';
+	};
+	var fillIn = function (h) {
+		return String(h).replace(/\{(years|roles|jobs|current_role|current_company|current_since|current_duration)\}/g, function (all, k) {
+			if (k === 'years') { return String(designYears); }
+			if (k === 'roles') { return String(JOBS.length); }
+			if (k === 'jobs') { return jobsList(); }
+			if (k === 'current_role') { return esc(current.title); }
+			if (k === 'current_company') { return esc(current.company); }
+			if (k === 'current_since') { return label(current.from); }
+			return dur(span(current));
+		});
+	};
+	try {
+		fetch('/assets/cue.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+			if (!d || !d.answers || !d.answers.length) { return; }
+			if (d.jobs && d.jobs.length) { JOBS = d.jobs; count(); }
+			var list = [];
+			d.answers.forEach(function (a) {
+				var item = { id: a.id, keys: (a.keys || []).map(function (k) { return String(k).toLowerCase(); }), chips: a.chips || [], html: function () { return fillIn(a.html || ''); } };
+				if (a.id === 'fallback') { FALLBACK = item; } else { list.push(item); }
+			});
+			ANSWERS = list;
+			if (d.welcome) { WELCOME = d.welcome; WELCOME_CHIPS = d.welcome_chips; }
+		}).catch(function () {});
+	} catch (e) {}
+
 	function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
 	function match(text) {
@@ -300,8 +340,8 @@
 	function start() {
 		if (started) { return; }
 		started = true;
-		add('ch-bot', '<p>Hi! 👋 I’m <b>Cue</b>, Pavithran’s assistant.</p><p>Hiring a <b>graphic designer</b> or <b>video editor</b>? Ask me about his experience, skills or availability — or tap a question below.</p>');
-		chips(['exp', 'skills', 'avail', 'work', 'edu', 'cv', 'contact']);
+		add('ch-bot', WELCOME ? fillIn(WELCOME) : '<p>Hi! 👋 I’m <b>Cue</b>, Pavithran’s assistant.</p><p>Hiring a <b>graphic designer</b> or <b>video editor</b>? Ask me about his experience, skills or availability — or tap a question below.</p>');
+		chips(WELCOME_CHIPS && WELCOME_CHIPS.length ? WELCOME_CHIPS : ['exp', 'skills', 'avail', 'work', 'edu', 'cv', 'contact']);
 	}
 	function open(v) {
 		ch.hidden = !v;

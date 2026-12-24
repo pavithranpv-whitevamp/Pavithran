@@ -424,6 +424,62 @@ select.in { appearance: none; background-image: linear-gradient(45deg, transpare
 .vis-foot { color: var(--muted); font-size: .86rem; max-width: 70ch; margin: 0; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
 
+
+/* site content forms */
+.sitev { padding-top: 24px; padding-bottom: calc(var(--bar-h) + 60px); }
+.scard { position: relative; display: grid; gap: 4px; padding: 16px; margin-bottom: 12px; border-radius: 18px; background: rgba(255,255,255,.75); border: 1px solid rgba(22,59,88,.08); box-shadow: 0 6px 18px -14px rgba(11,34,54,.5); }
+.scard .field { margin-bottom: 10px; }
+.scard-h { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.scard-h b { flex: 1; font: 700 .95rem/1 var(--display); color: var(--navy); }
+.scard--row { grid-template-columns: auto 1fr auto; align-items: start; gap: 14px; }
+.scard--row .grow { min-width: 0; }
+.srow-tools { display: flex; gap: 6px; }
+.srow-tools button { width: 38px; height: 36px; border: 1px solid rgba(22,59,88,.12); border-radius: 10px; background: #fff; color: var(--navy); cursor: pointer; }
+.srow-tools button:disabled { opacity: .35; cursor: default; }
+.srow-tools button.rm { color: var(--danger); background: var(--danger-bg); border-color: transparent; }
+.scard--row .srow-tools { flex-direction: column; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+@media (max-width: 560px) { .two { grid-template-columns: 1fr; } .scard--row { grid-template-columns: 1fr; } .scard--row .srow-tools { flex-direction: row; } }
+.sicon-wrap { display: grid; justify-items: center; gap: 4px; width: 92px; }
+.sicon { width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center; background: var(--paper); color: var(--navy); overflow: hidden; font-size: 1.4rem; box-shadow: inset 0 0 0 1px rgba(22,59,88,.08); }
+.sicon img { width: 70%; height: 70%; object-fit: contain; }
+.sicon svg { width: 28px; height: 28px; }
+.sicon-wrap .link-btn { font-size: .78rem; padding: 2px 0; }
+.wrow { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.wrow .in { flex: 1; }
+.clip-row { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 8px; align-items: end; }
+@media (max-width: 560px) { .clip-row { grid-template-columns: 1fr 1fr; } .clip-row .field:first-child { grid-column: 1 / -1; } }
+.hero-prev { padding: 16px; border-radius: 16px; background: #0F2C43; color: #F5F5F5; display: grid; gap: 8px; }
+.hp-code { display: flex; justify-content: space-between; font: 600 .72rem/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
+.hp-code span:last-child { color: #fff; letter-spacing: .06em; }
+.hp-track { position: relative; height: 2rem; border-radius: 99px; background: rgba(255,255,255,.07); }
+.hp-track span { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; padding: 0 .7rem; border-radius: 99px; font: 600 .6rem/1 var(--display); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; overflow: hidden; }
+.hp-a span { background: var(--gold); color: var(--navy); } .hp-b span { background: #F5F5F5; color: var(--navy); } .hp-c span { background: #24506F; color: #fff; }
+.rich-bar { display: flex; gap: 6px; margin-bottom: 6px; }
+.rich-bar button { border: 1px solid rgba(22,59,88,.14); background: #fff; border-radius: 8px; padding: 6px 10px; cursor: pointer; color: var(--navy); font-size: .82rem; }
+.rich { min-height: 90px; line-height: 1.5; overflow-wrap: anywhere; }
+.rich p { margin: 0 0 .5em; } .rich ul { margin: 0 0 .5em; padding-left: 1.2em; }
+.faq { border-radius: 14px; background: rgba(255,255,255,.7); border: 1px solid rgba(22,59,88,.08); margin-bottom: 8px; }
+.faq summary { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; cursor: pointer; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary b { font: 700 .95rem/1.25 var(--display); color: var(--navy); }
+.faq summary small { color: var(--muted); font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.faq[open] summary { border-bottom: 1px solid rgba(22,59,88,.08); }
+.faq-body { padding: 14px; }
+.sitev code { background: rgba(22,59,88,.08); padding: 1px 5px; border-radius: 5px; font-size: .82em; }
+/* dashboard customize */
+.panels.panels--flow { display: block; columns: 2 380px; column-gap: 18px; }
+.panels--flow > .panel { break-inside: avoid; margin-bottom: 18px; display: block; width: 100%; }
+.w-off { display: none !important; }
+.is-customizing .w-off { display: block !important; opacity: .45; filter: grayscale(.6); }
+.is-customizing .stats.w-off { display: grid !important; }
+.is-customizing .edit-cta.w-off { display: flex !important; }
+.is-customizing [data-w] { position: relative; outline: 2px dashed rgba(242,171,1,.7); outline-offset: 4px; overflow: visible; }
+.is-customizing .panels--flow { padding-top: 16px; }
+.is-customizing .panels--flow > .panel { margin-bottom: 30px; }
+.w-tools { position: absolute; z-index: 5; top: -14px; right: 14px; display: flex; gap: 6px; }
+.w-tools button { border: 0; border-radius: 10px; padding: 7px 10px; background: #0B2236; color: #fff; font: 700 .78rem/1 var(--display); cursor: pointer; box-shadow: 0 6px 14px -6px rgba(0,0,0,.5); }
+.w-tools .w-eye { background: var(--gold); color: var(--navy-deep); }
 /* ================= MODERN THEME (navy & gold) — layered over the styles above ================= */
 :root { --r-sm: 12px; --r: 18px; --r-lg: 24px; --glass: rgba(255,255,255,.72); --shadow: 0 1px 2px rgba(11,34,54,.05), 0 8px 24px -12px rgba(11,34,54,.18); --shadow-hi: 0 2px 4px rgba(11,34,54,.06), 0 22px 44px -18px rgba(11,34,54,.35); --line: rgba(22,59,88,.09); --paper: #F3F5F8; }
 body { background: radial-gradient(900px 500px at 100% -10%, rgba(242,171,1,.13), transparent 60%), radial-gradient(800px 600px at -10% 110%, rgba(36,80,111,.12), transparent 60%), #F3F5F8; background-attachment: fixed; }
@@ -590,8 +646,14 @@ body { background: radial-gradient(900px 500px at 100% -10%, rgba(242,171,1,.13)
 			<button class="nav-item" type="button" id="nav-new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg>Add new work</button>
 			<button class="nav-item" type="button" data-nav="v-rd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M6.5 12h2M15.5 12h2"/></svg>Unsolicited Redesigns</button>
 			<button class="nav-item" type="button" id="tst-btn" data-nav="v-tst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>Testimonials</button>
-			<p class="nav-label">Tools</p>
+			<p class="nav-label">Website</p>
 			<a class="nav-item nav-item--hot" href="/admin/editor/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Edit website<span class="nav-new">New</span></a>
+			<button class="nav-item" type="button" data-nav="v-career"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>Career timeline</button>
+			<button class="nav-item" type="button" data-nav="v-tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/></svg>Tools &amp; AI tools</button>
+			<button class="nav-item" type="button" data-nav="v-hero"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 14h7M9 10h9M2 8h20"/></svg>Hero timeline box</button>
+			<button class="nav-item" type="button" data-nav="v-cue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>Cue assistant</button>
+			<a class="nav-item" href="/admin/code/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M13.5 5l-3 14"/></svg>Code editor</a>
+			<p class="nav-label">Tools</p>
 			<button class="nav-item" type="button" data-nav="v-cv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>My CV</button>
 			<button class="nav-item" type="button" data-nav="v-vis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Visitors</button>
 			<a class="nav-item" href="/admin/vault/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Private vault</a>
@@ -615,6 +677,7 @@ body { background: radial-gradient(900px 500px at 100% -10%, rgba(242,171,1,.13)
 	<main class="wrap wide dash" id="v-dash" hidden>
 		<div class="page-h">
 			<div><h2 id="dash-greet">Dashboard</h2><p id="dash-hello">Here&rsquo;s what&rsquo;s on your website.</p></div>
+			<button class="btn btn--line" type="button" id="dash-custom">Customize</button>
 		</div>
 		<div class="stats">
 			<button class="stat stat--navy" type="button" data-go="v-list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><b>Total Projects</b><strong id="s-projects">&ndash;</strong><small id="s-projects-sub">&nbsp;</small></button>
@@ -907,6 +970,34 @@ body { background: radial-gradient(900px 500px at 100% -10%, rgba(242,171,1,.13)
 		</div>
 	</div>
 
+	<main class="wrap narrow sitev" id="v-career" hidden>
+		<div class="page-h"><div><h2>Career timeline</h2><p>Your jobs and education, shown on the About page.</p></div></div>
+		<p class="msg msg--error" id="v-career-msg" hidden></p>
+		<div id="v-career-body"></div>
+	</main>
+	<main class="wrap narrow sitev" id="v-tools" hidden>
+		<div class="page-h"><div><h2>Tools & AI tools</h2><p>The software you use, with their icons.</p></div></div>
+		<p class="msg msg--error" id="v-tools-msg" hidden></p>
+		<div id="v-tools-body"></div>
+	</main>
+	<main class="wrap narrow sitev" id="v-hero" hidden>
+		<div class="page-h"><div><h2>Hero timeline box</h2><p>The video-timeline box at the top of your Home page.</p></div></div>
+		<p class="msg msg--error" id="v-hero-msg" hidden></p>
+		<div id="v-hero-body"></div>
+	</main>
+	<main class="wrap narrow sitev" id="v-cue" hidden>
+		<div class="page-h"><div><h2>Cue assistant</h2><p>What Cue, the chat assistant, says to visitors.</p></div></div>
+		<p class="msg msg--error" id="v-cue-msg" hidden></p>
+		<div id="v-cue-body"></div>
+	</main>
+	<div class="bar" id="site-bar" hidden>
+		<div class="bar-progress"><span id="site-progress"></span></div>
+		<div class="wrap narrow">
+			<div class="status" aria-live="polite"><b id="site-status">No changes yet</b><span id="site-sub">Changes go live when you press Publish.</span></div>
+			<button class="btn btn--gold" type="button" id="site-publish">Publish</button>
+		</div>
+	</div>
+
 	<!-- My CV -->
 	<main class="wrap narrow cvv" id="v-cv" hidden>
 		<div class="page-h"><div><h2>My CV</h2><p>The file behind every &ldquo;Download CV&rdquo; button on your website.</p></div></div>
@@ -1080,12 +1171,13 @@ body { background: radial-gradient(900px 500px at 100% -10%, rgba(242,171,1,.13)
 	}
 
 	// ---------- views ----------
-	var TITLES = { 'v-dash': 'Dashboard', 'v-list': 'Projects', 'v-edit': 'Projects', 'v-done': 'Projects', 'v-tst': 'Testimonials', 'v-rd': 'Unsolicited Redesigns', 'v-rde': 'Unsolicited Redesigns', 'v-vis': 'Visitors', 'v-cv': 'My CV' };
+	var TITLES = { 'v-dash': 'Dashboard', 'v-list': 'Projects', 'v-edit': 'Projects', 'v-done': 'Projects', 'v-tst': 'Testimonials', 'v-rd': 'Unsolicited Redesigns', 'v-rde': 'Unsolicited Redesigns', 'v-vis': 'Visitors', 'v-cv': 'My CV', 'v-career': 'Career timeline', 'v-tools': 'Tools & AI tools', 'v-hero': 'Hero timeline box', 'v-cue': 'Cue assistant' };
 	function show(view) {
 		Object.keys(TITLES).forEach(function (v) { $(v).hidden = v !== view; });
 		$('edit-bar').hidden = view !== 'v-edit';
 		$('tst-bar').hidden = view !== 'v-tst';
 		$('rd-bar').hidden = view !== 'v-rde';
+		$('site-bar').hidden = !SITE_VIEWS[view];
 		$('top-title').textContent = view === 'v-edit' ? (state.editing ? 'Edit project' : 'Add new work') : TITLES[view];
 		var navView = view === 'v-edit' && !state.editing ? 'new' : (view === 'v-rde' || (view === 'v-done' && done.rd) ? 'v-rd' : view === 'v-edit' || view === 'v-done' ? 'v-list' : view);
 		Array.prototype.forEach.call(document.querySelectorAll('.nav-item'), function (n) {
@@ -1096,6 +1188,8 @@ body { background: radial-gradient(900px 500px at 100% -10%, rgba(242,171,1,.13)
 		if (view === 'v-dash') { renderDash(); ucLoad(); }
 		if (view === 'v-vis') loadVisits();
 		if (view === 'v-cv') loadCv();
+		if (SITE_VIEWS[view]) siteOpen(view);
+		if (view === 'v-dash') dashLoad();
 		closeSide();
 		window.scrollTo(0, 0);
 	}
@@ -1108,7 +1202,9 @@ body { background: radial-gradient(900px 500px at 100% -10%, rgba(242,171,1,.13)
 	document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSide(); });
 	// Leaving a screen with unpublished changes asks first
 	function canLeave() {
-		if (state.busy || tst.busy || rd.busy) { toast('Wait until publishing finishes.'); return false; }
+		if (SITE_VIEWS[Object.keys(TITLES).filter(function (v) { return !$(v).hidden; })[0]] && site.dirty && !confirm('Leave without publishing? Your changes will be lost.')) return false;
+		site.dirty = false;
+		if (state.busy || tst.busy || rd.busy || site.busy) { toast('Wait until publishing finishes.'); return false; }
 		if (!$('v-edit').hidden && state.dirty && !confirm('Leave without publishing? Your changes will be lost.')) return false;
 		if (!$('v-tst').hidden && tst.dirty && !confirm('Leave without publishing? Your testimonial changes will be lost.')) return false;
 		if (!$('v-rde').hidden && rd.dirty && !confirm('Leave without publishing? Your changes will be lost.')) return false;
@@ -1651,7 +1747,7 @@ body { background: radial-gradient(900px 500px at 100% -10%, rgba(242,171,1,.13)
 		if (state.dirty && !confirm('Leave without publishing? Your changes will be lost.')) return;
 		state.dirty = false; show('v-list');
 	});
-	window.addEventListener('beforeunload', function (e) { if (state.dirty || state.busy || tst.dirty || tst.busy || rd.dirty || rd.busy) { e.preventDefault(); e.returnValue = ''; } });
+	window.addEventListener('beforeunload', function (e) { if (state.dirty || state.busy || tst.dirty || tst.busy || rd.dirty || rd.busy || site.dirty || site.busy) { e.preventDefault(); e.returnValue = ''; } });
 
 	// ---------- publish ----------
 	function setStatus(main, sub, pct) {
@@ -2128,6 +2224,275 @@ body { background: radial-gradient(900px 500px at 100% -10%, rgba(242,171,1,.13)
 		api('cv', { remove: true }).then(function (d) { cvShow(d); cvBusy(false, 'Removed. The buttons disappear in about a minute.', 100); })
 			.catch(function (e) { cvBusy(false, '', 0); msg($('cv-msg'), e.message); });
 	});
+
+	// ---------- site content forms: career timeline, tools, hero box, Cue (saved in content/*.json) ----------
+	var SITE_VIEWS = { 'v-career': 'career', 'v-tools': 'tools', 'v-hero': 'hero', 'v-cue': 'cue' };
+	var site = { name: null, data: null, dirty: false, busy: false };
+	function h(tag, props, kids) {
+		var el = document.createElement(tag);
+		Object.keys(props || {}).forEach(function (k) {
+			if (k === 'text') el.textContent = props[k];
+			else if (k === 'html') el.innerHTML = props[k];
+			else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), props[k]);
+			else if (k === 'class') el.className = props[k];
+			else if (props[k] === true) el.setAttribute(k, '');
+			else if (props[k] !== false && props[k] != null) el.setAttribute(k, props[k]);
+		});
+		(kids || []).forEach(function (c) { if (c) el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+		return el;
+	}
+	function siteChanged() { site.dirty = true; siteStatus('Not published yet', 'Changes go live when you press Publish.', 0); }
+	function siteStatus(a, b, pct) { $('site-status').textContent = a; $('site-sub').textContent = b || ''; $('site-progress').style.width = (pct || 0) + '%'; }
+	function field(label, input, hint) { return h('div', { class: 'field' }, [h('label', { text: label }), input, hint ? h('span', { class: 'hint', text: hint }) : null]); }
+	function inp(obj, key, opts) {
+		opts = opts || {};
+		var el = h(opts.area ? 'textarea' : 'input', { class: 'in', type: opts.area ? null : (opts.type || 'text'), maxlength: opts.max || 200, placeholder: opts.ph || '', min: opts.min, max: opts.maxv, rows: opts.area ? 3 : null });
+		el.value = obj[key] == null ? '' : obj[key];
+		el.addEventListener('input', function () { obj[key] = opts.type === 'number' ? +el.value : el.value; siteChanged(); if (opts.after) opts.after(); });
+		return el;
+	}
+	function rowTools(list, i, redraw, name) {
+		var mv = function (by) { return function () { var x = list.splice(i, 1)[0]; list.splice(i + by, 0, x); siteChanged(); redraw(); }; };
+		return h('div', { class: 'srow-tools' }, [
+			h('button', { type: 'button', title: 'Move up', 'aria-label': 'Move ' + name + ' up', disabled: i === 0, onclick: mv(-1) }, ['▲']),
+			h('button', { type: 'button', title: 'Move down', 'aria-label': 'Move ' + name + ' down', disabled: i === list.length - 1, onclick: mv(1) }, ['▼']),
+			h('button', { type: 'button', class: 'rm', title: 'Remove', 'aria-label': 'Remove ' + name, onclick: function () { if (confirm('Remove ' + name + '?')) { list.splice(i, 1); siteChanged(); redraw(); } } }, ['✕'])
+		]);
+	}
+	function siteOpen(view) {
+		var name = SITE_VIEWS[view], body = $(view + '-body');
+		site.name = name; site.data = null; site.dirty = false;
+		msg($(view + '-msg')); body.innerHTML = '<p class="loading">Loading…</p>';
+		siteStatus('No changes yet', 'Changes go live when you press Publish.', 0);
+		api('content?name=' + name).then(function (d) {
+			site.data = d.data || (name === 'hero' ? { words: [], tracks: [[], [], []] } : name === 'cue' ? { welcome: '', welcome_chips: [], answers: [] } : name === 'tools' ? { tools: [], ai: [] } : { jobs: [], education: [] });
+			({ career: drawCareer, tools: drawTools, hero: drawHero, cue: drawCue })[name]();
+		}).catch(function (e) { body.innerHTML = ''; msg($(view + '-msg'), e.message); });
+	}
+
+	// career timeline
+	function drawCareer() {
+		var d = site.data, body = $('v-career-body'); body.innerHTML = '';
+		var jobs = h('section', { class: 'sec' }, [h('h3', { text: 'Jobs' }), h('p', { class: 'help', text: 'Oldest first. Each job shows as a card and as a clip on the timeline bar. Your About page, the “Full-time roles” count and Cue’s answers update from this list.' })]);
+		d.jobs.forEach(function (j, i) {
+			var now = h('input', { type: 'checkbox' }); now.checked = !j.end;
+			var end = inp(j, 'end', { type: 'month' }); end.disabled = !j.end;
+			now.addEventListener('change', function () { if (now.checked) { j.end = ''; end.value = ''; end.disabled = true; } else { end.disabled = false; end.focus(); } siteChanged(); });
+			var tags = h('input', { class: 'in', maxlength: 300, placeholder: 'Full-time, Tirupur' }); tags.value = (j.tags || []).join(', ');
+			tags.addEventListener('input', function () { j.tags = tags.value.split(',').map(function (t) { return t.trim(); }).filter(Boolean); siteChanged(); });
+			var col = h('select', { class: 'in' }, [['soft', 'Grey'], ['paper', 'White'], ['gold', 'Gold'], ['edu', 'Navy']].map(function (c) { return h('option', { value: c[0], text: c[1] }); }));
+			col.value = j.colour || 'soft'; col.addEventListener('change', function () { j.colour = col.value; siteChanged(); });
+			var des = h('input', { type: 'checkbox' }); des.checked = !!j.design; des.addEventListener('change', function () { j.design = des.checked; siteChanged(); });
+			jobs.appendChild(h('div', { class: 'scard' }, [
+				h('div', { class: 'scard-h' }, [h('b', { text: 'Job ' + (i + 1) }), rowTools(d.jobs, i, drawCareer, 'job ' + (i + 1))]),
+				field('Job title', inp(j, 'role', { max: 120, ph: 'Graphic Designer' })),
+				field('Company', inp(j, 'company', { max: 160 })),
+				field('Short name on the timeline bar', inp(j, 'short', { max: 60, ph: 'A short company name' })),
+				h('div', { class: 'two' }, [field('Started', inp(j, 'start', { type: 'month' })), field('Ended', end)]),
+				h('label', { class: 'book-also' }, [now, 'I still work here']),
+				field('About this job', inp(j, 'summary', { area: true, max: 600 })),
+				field('Tags', tags, 'Separate with commas.'),
+				h('div', { class: 'two' }, [field('Colour', col), h('label', { class: 'book-also', style: 'align-self:end' }, [des, 'Counts as design & video experience'])])
+			]));
+		});
+		jobs.appendChild(h('button', { type: 'button', class: 'btn btn--line', onclick: function () { d.jobs.push({ role: '', company: '', short: '', start: '', end: '', summary: '', tags: ['Full-time'], colour: 'gold', design: true }); siteChanged(); drawCareer(); } }, ['+ Add a job']));
+		var edu = h('section', { class: 'sec' }, [h('h3', { text: 'Education' }), h('p', { class: 'help', text: 'Shown under the jobs and on the timeline bar’s second line.' })]);
+		d.education.forEach(function (e, i) {
+			edu.appendChild(h('div', { class: 'scard' }, [
+				h('div', { class: 'scard-h' }, [h('b', { text: 'Course ' + (i + 1) }), rowTools(d.education, i, drawCareer, 'course ' + (i + 1))]),
+				field('Course', inp(e, 'course', { max: 120 })),
+				field('Short label on the bar', inp(e, 'short', { max: 8, ph: 'BCA' })),
+				field('College or school', inp(e, 'school', { max: 160 })),
+				h('div', { class: 'two' }, [field('Started', inp(e, 'start', { type: 'month' })), field('Finished', inp(e, 'end', { type: 'month' }), 'Leave empty if still studying.')])
+			]));
+		});
+		edu.appendChild(h('button', { type: 'button', class: 'btn btn--line', onclick: function () { d.education.push({ course: '', short: '', school: '', start: '', end: '' }); siteChanged(); drawCareer(); } }, ['+ Add a course']));
+		body.appendChild(jobs); body.appendChild(edu);
+	}
+
+	// tools and AI tools
+	function iconPick(t, label) {
+		var prev = h('span', { class: 'sicon' });
+		var show = function () { prev.innerHTML = ''; if (t.preview || t.icon) prev.appendChild(h('img', { src: t.preview || t.icon, alt: '' })); else if (t.svg) prev.innerHTML = t.svg; else prev.textContent = '✦'; };
+		show();
+		var f = h('input', { type: 'file', accept: 'image/*', hidden: true });
+		f.addEventListener('change', function () {
+			var file = f.files[0]; if (!file) return;
+			prepareImage(file).then(function (r) { t.up = { blob: r.blob, ext: r.ext, name: (t.name || 'icon').toLowerCase().replace(/[^a-z0-9]+/g, '-') }; t.preview = URL.createObjectURL(r.blob); siteChanged(); show(); })
+				.catch(function (e) { msg($('v-tools-msg'), e.message); });
+		});
+		return h('div', { class: 'sicon-wrap' }, [prev, h('label', { class: 'link-btn' }, [label || 'Change icon', f])]);
+	}
+	function drawTools() {
+		var d = site.data, body = $('v-tools-body'); body.innerHTML = '';
+		var a = h('section', { class: 'sec' }, [h('h3', { text: 'Tools I work with' }), h('p', { class: 'help', text: 'Shown on your About page and in the “Software I work with” band at the bottom of every page.' })]);
+		d.tools.forEach(function (t, i) {
+			var lv = h('select', { class: 'in' }, ['Proficient', 'Intermediate', 'Learning'].map(function (x) { return h('option', { text: x }); }));
+			lv.value = t.level || 'Proficient'; lv.addEventListener('change', function () { t.level = lv.value; siteChanged(); });
+			a.appendChild(h('div', { class: 'scard scard--row' }, [iconPick(t), h('div', { class: 'grow' }, [field('Name', inp(t, 'name', { max: 60 })), field('Level', lv)]), rowTools(d.tools, i, drawTools, t.name || 'this tool')]));
+		});
+		a.appendChild(h('button', { type: 'button', class: 'btn btn--line', onclick: function () { d.tools.push({ name: '', level: 'Learning', icon: '' }); siteChanged(); drawTools(); } }, ['+ Add a tool']));
+		var b = h('section', { class: 'sec' }, [h('h3', { text: 'AI tools I use' }), h('p', { class: 'help', text: 'The intro text above this list is edited in Edit website. Without an uploaded icon, a simple sparkle icon is used.' })]);
+		d.ai.forEach(function (t, i) {
+			b.appendChild(h('div', { class: 'scard scard--row' }, [iconPick(t), h('div', { class: 'grow' }, [field('Name', inp(t, 'name', { max: 60 })), field('What you use it for', inp(t, 'note', { max: 80, ph: 'AI assistant' }))]), rowTools(d.ai, i, drawTools, t.name || 'this AI tool')]));
+		});
+		b.appendChild(h('button', { type: 'button', class: 'btn btn--line', onclick: function () { d.ai.push({ name: '', note: 'AI assistant', icon: '', svg: '' }); siteChanged(); drawTools(); } }, ['+ Add an AI tool']));
+		body.appendChild(a); body.appendChild(b);
+	}
+
+	// hero timeline box
+	function drawHero() {
+		var d = site.data, body = $('v-hero-body'); body.innerHTML = '';
+		d.tracks = d.tracks || [[], [], []]; while (d.tracks.length < 3) d.tracks.push([]);
+		var prev = h('div', { class: 'hero-prev', 'aria-hidden': 'true' });
+		var paint = function () {
+			prev.innerHTML = '<div class="hp-code"><span>' + (d.words[0] ? d.words[0].replace(/</g, '&lt;') : '…') + '</span><span>00:00</span></div>' + d.tracks.map(function (tr, k) {
+				return '<div class="hp-track hp-' + 'abc'[k] + '">' + tr.map(function (c) { return '<span style="left:' + (+c.start || 0) + '%;width:' + (+c.length || 20) + '%">' + String(c.label || '').replace(/</g, '&lt;') + '</span>'; }).join('') + '</div>';
+			}).join('');
+		};
+		paint();
+		var w = h('section', { class: 'sec' }, [h('h3', { text: 'Preview' }), prev]);
+		var words = h('section', { class: 'sec' }, [h('h3', { text: 'Rolling words' }), h('p', { class: 'help', text: 'The gold words that roll at the top of the box, one after another. Up to 12.' })]);
+		var wl = h('div', { class: 'wlist' });
+		d.words.forEach(function (x, i) {
+			var o = { v: x }, el = inp(o, 'v', { max: 60, after: function () { d.words[i] = o.v; paint(); } });
+			wl.appendChild(h('div', { class: 'wrow' }, [el, rowTools(d.words, i, drawHero, 'word ' + (i + 1))]));
+		});
+		words.appendChild(wl);
+		if (d.words.length < 12) words.appendChild(h('button', { type: 'button', class: 'btn btn--line', onclick: function () { d.words.push(''); siteChanged(); drawHero(); } }, ['+ Add a word']));
+		var tr = h('section', { class: 'sec' }, [h('h3', { text: 'Timeline clips' }), h('p', { class: 'help', text: 'Three tracks of clips. “Starts at” and “Length” are percentages of the track’s width.' })]);
+		d.tracks.forEach(function (clips, k) {
+			var box = h('div', { class: 'scard' }, [h('div', { class: 'scard-h' }, [h('b', { text: ['Gold track', 'Second track', 'Third track'][k] })])]);
+			clips.forEach(function (c, i) {
+				box.appendChild(h('div', { class: 'clip-row' }, [
+					field('Label', inp(c, 'label', { max: 40, after: paint })),
+					field('Starts at %', inp(c, 'start', { type: 'number', min: 0, maxv: 96, after: paint })),
+					field('Length %', inp(c, 'length', { type: 'number', min: 4, maxv: 100, after: paint })),
+					rowTools(clips, i, drawHero, 'clip ' + (i + 1))
+				]));
+			});
+			if (clips.length < 4) box.appendChild(h('button', { type: 'button', class: 'btn btn--line', onclick: function () { clips.push({ label: 'New clip', start: 0, length: 30 }); siteChanged(); drawHero(); } }, ['+ Add a clip']));
+			tr.appendChild(box);
+		});
+		body.appendChild(w); body.appendChild(words); body.appendChild(tr);
+	}
+
+	// Cue's answers
+	var CHIPS = { exp: 'Work experience', skills: 'Skills & tools', avail: 'Is he available?', work: 'See his work', edu: 'Education', contact: 'Contact him', services: 'What can he do?', cv: 'Get his CV', lang: 'Languages', where: 'Location', waHire: 'Chat on WhatsApp', waCv: 'Ask for CV on WhatsApp', mail: 'Send an email', form: 'Contact form', portfolio: 'Open portfolio', about: 'About page' };
+	function rich(obj, key) {
+		var ed = h('div', { class: 'rich in', contenteditable: 'true', role: 'textbox', 'aria-multiline': 'true' }); ed.innerHTML = obj[key] || '';
+		ed.addEventListener('input', function () { obj[key] = ed.innerHTML; siteChanged(); });
+		ed.addEventListener('paste', function (e) { e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain')); });
+		var cmd = function (c, v) { return function (e) { e.preventDefault(); ed.focus(); document.execCommand(c, false, v); obj[key] = ed.innerHTML; siteChanged(); }; };
+		var bar = h('div', { class: 'rich-bar' }, [
+			h('button', { type: 'button', title: 'Bold', onmousedown: cmd('bold') }, [h('b', { text: 'B' })]),
+			h('button', { type: 'button', title: 'Bullet list', onmousedown: cmd('insertUnorderedList') }, ['• List']),
+			h('button', { type: 'button', title: 'Link', onmousedown: function (e) { e.preventDefault(); var u = prompt('Link address (https://…, /contact/, mailto:…)'); if (u) cmd('createLink', u)(e); } }, ['Link'])
+		]);
+		return h('div', {}, [bar, ed]);
+	}
+	function chipPick(obj, key) {
+		obj[key] = obj[key] || [];
+		return h('div', { class: 'chips' }, Object.keys(CHIPS).map(function (k) {
+			var b = h('button', { type: 'button', class: 'chip', 'aria-pressed': String(obj[key].indexOf(k) !== -1), text: CHIPS[k] });
+			b.addEventListener('click', function () { var i = obj[key].indexOf(k); if (i === -1) { if (obj[key].length >= 8) return; obj[key].push(k); } else obj[key].splice(i, 1); b.setAttribute('aria-pressed', String(i === -1)); siteChanged(); });
+			return b;
+		}));
+	}
+	function drawCue() {
+		var d = site.data, body = $('v-cue-body'); body.innerHTML = '';
+		body.appendChild(h('section', { class: 'sec' }, [h('h3', { text: 'First message' }), h('p', { class: 'help', text: 'What Cue says when someone opens the chat, and the buttons under it.' }), rich(d, 'welcome'), h('div', { class: 'field', style: 'margin-top:14px' }, [h('span', { class: 'lbl', text: 'Buttons' }), chipPick(d, 'welcome_chips')])]));
+		var list = h('section', { class: 'sec' }, [h('h3', { text: 'Questions & answers' }), h('p', { class: 'help', html: 'Cue picks the answer whose keywords best match what the visitor types. These are filled in for you from your career timeline: <code>{years}</code> <code>{roles}</code> <code>{jobs}</code> <code>{current_role}</code> <code>{current_company}</code> <code>{current_since}</code> <code>{current_duration}</code>.' })]);
+		d.answers.forEach(function (a, i) {
+			var keys = h('textarea', { class: 'in', rows: 2, maxlength: 2000 }); keys.value = (a.keys || []).join(', ');
+			keys.addEventListener('input', function () { a.keys = keys.value.split(',').map(function (k) { return k.trim().toLowerCase(); }).filter(Boolean); siteChanged(); });
+			var fixed = a.id === 'fallback';
+			var det = h('details', { class: 'faq' }, [
+				h('summary', {}, [h('b', { text: a.title || 'New question' }), h('small', { text: fixed ? 'Used when nothing matches' : (a.keys || []).slice(0, 4).join(', ') })]),
+				h('div', { class: 'faq-body' }, [
+					field('Name (only you see this)', inp(a, 'title', { max: 80, after: function () { det.querySelector('summary b').textContent = a.title || 'New question'; } })),
+					fixed ? null : field('Keywords', keys, 'Words a visitor might type, separated by commas.'),
+					h('div', { class: 'field' }, [h('span', { class: 'lbl', text: 'Answer' }), rich(a, 'html')]),
+					h('div', { class: 'field' }, [h('span', { class: 'lbl', text: 'Buttons under the answer' }), chipPick(a, 'chips')]),
+					fixed ? null : h('button', { type: 'button', class: 'btn btn--danger', onclick: function () { if (confirm('Delete “' + (a.title || 'this answer') + '”?')) { d.answers.splice(i, 1); siteChanged(); drawCue(); } } }, ['Delete this answer'])
+				])
+			]);
+			list.appendChild(det);
+		});
+		list.appendChild(h('button', { type: 'button', class: 'btn btn--line', style: 'margin-top:12px', onclick: function () { d.answers.splice(Math.max(0, d.answers.length - 1), 0, { id: 'faq-' + Date.now().toString(36), title: 'New question', keys: [], html: '<p>Your answer…</p>', chips: ['waHire'] }); siteChanged(); drawCue(); var all = list.querySelectorAll('details'); } }, ['+ Add a question']));
+		body.appendChild(list);
+	}
+
+	function sitePublish() {
+		if (site.busy || !site.data) return;
+		var view = Object.keys(SITE_VIEWS).filter(function (v) { return SITE_VIEWS[v] === site.name; })[0];
+		msg($(view + '-msg'));
+		var items = site.name === 'tools' ? site.data.tools.concat(site.data.ai) : [];
+		var todo = items.filter(function (t) { return t.up && !t.up.path; }), uploads = [];
+		site.busy = true; $('site-publish').disabled = true; $('site-publish').textContent = 'Publishing…';
+		todo.reduce(function (chain, t, n) {
+			return chain.then(function () { siteStatus('Uploading icons', 'Icon ' + (n + 1) + ' of ' + todo.length, (n + .5) / (todo.length + 1) * 100); return toBase64(t.up.blob); })
+				.then(function (data) { return api('upload', { name: t.up.name, ext: t.up.ext, data: data }); }).then(function (r) { t.up.path = r.path; t.up.sha = r.sha; });
+		}, Promise.resolve()).then(function () {
+			items.forEach(function (t) { if (t.up && t.up.path) { t.icon = t.up.path; uploads.push({ path: t.up.path, sha: t.up.sha }); } });
+			var clean = JSON.parse(JSON.stringify(site.data, function (k, v) { return k === 'up' || k === 'preview' ? undefined : v; }));
+			siteStatus('Publishing', 'Saving to your website…', 90);
+			return api('content', { name: site.name, data: clean, uploads: uploads });
+		}).then(function (r) {
+			site.busy = false; site.dirty = false; $('site-publish').disabled = false; $('site-publish').textContent = 'Publish';
+			items.forEach(function (t) { delete t.up; });
+			siteStatus('Published', 'Your website updates in about a minute.', 100);
+			toast('Published! Your website updates in about a minute.');
+		}).catch(function (e) {
+			site.busy = false; $('site-publish').disabled = false; $('site-publish').textContent = 'Publish';
+			siteStatus('Not published', 'Fix the problem above, then press Publish again.', 0); msg($(view + '-msg'), e.message); window.scrollTo(0, 0);
+		});
+	}
+	$('site-publish').addEventListener('click', sitePublish);
+
+	// ---------- dashboard: customize which boxes show and their order (like WordPress) ----------
+	var dashL = { layout: null, editing: false, ready: false };
+	function dashWidgets() {
+		var wrap = $('v-dash').querySelector('.panels');
+		if (!dashL.ready) { // one list of boxes, flowing in two columns
+			[].slice.call(wrap.querySelectorAll('.panel')).forEach(function (p) { wrap.appendChild(p); });
+			[].slice.call(wrap.children).forEach(function (c) { if (!c.classList.contains('panel')) c.remove(); });
+			wrap.classList.add('panels--flow');
+			[].forEach.call(wrap.children, function (p) { p.dataset.w = p.querySelector('h3').childNodes[0].textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-'); });
+			$('v-dash').querySelector('.stats').dataset.w = 'numbers'; $('v-dash').querySelector('.edit-cta').dataset.w = 'edit-card';
+			dashL.ready = true;
+		}
+		return { wrap: wrap, top: [$('v-dash').querySelector('.stats'), $('v-dash').querySelector('.edit-cta')], boxes: [].slice.call(wrap.children) };
+	}
+	function dashApply() {
+		var w = dashWidgets(), L = dashL.layout || { order: [], hidden: [] };
+		w.boxes.sort(function (a, b) { var x = L.order.indexOf(a.dataset.w), y = L.order.indexOf(b.dataset.w); return (x === -1 ? 99 : x) - (y === -1 ? 99 : y); }).forEach(function (p) { w.wrap.appendChild(p); });
+		w.top.concat(w.boxes).forEach(function (p) { p.classList.toggle('w-off', L.hidden.indexOf(p.dataset.w) !== -1); });
+	}
+	function dashTools() {
+		var w = dashWidgets(), L = dashL.layout || (dashL.layout = { order: [], hidden: [] });
+		w.top.concat([].slice.call(w.wrap.children)).forEach(function (p) {
+			var old = p.querySelector(':scope > .w-tools'); if (old) old.remove();
+			if (!dashL.editing) return;
+			var off = L.hidden.indexOf(p.dataset.w) !== -1, inTop = w.top.indexOf(p) !== -1;
+			var t = h('div', { class: 'w-tools' }, [
+				inTop ? null : h('button', { type: 'button', 'aria-label': 'Move up', onclick: function () { var prev = p.previousElementSibling; if (prev) w.wrap.insertBefore(p, prev); dashSaveOrder(); } }, ['▲']),
+				inTop ? null : h('button', { type: 'button', 'aria-label': 'Move down', onclick: function () { var next = p.nextElementSibling; if (next) w.wrap.insertBefore(next, p); dashSaveOrder(); } }, ['▼']),
+				h('button', { type: 'button', class: 'w-eye', onclick: function () { var i = L.hidden.indexOf(p.dataset.w); if (i === -1) L.hidden.push(p.dataset.w); else L.hidden.splice(i, 1); p.classList.toggle('w-off', i === -1); dashTools(); } }, [off ? 'Show' : 'Hide'])
+			]);
+			p.appendChild(t);
+		});
+	}
+	function dashSaveOrder() { dashL.layout.order = [].map.call(dashWidgets().wrap.children, function (p) { return p.dataset.w; }); }
+	$('dash-custom').addEventListener('click', function () {
+		dashL.editing = !dashL.editing;
+		$('v-dash').classList.toggle('is-customizing', dashL.editing);
+		this.textContent = dashL.editing ? 'Done' : 'Customize';
+		this.classList.toggle('btn--gold', dashL.editing);
+		if (!dashL.editing) { dashSaveOrder(); api('dash-layout', dashL.layout).then(function () { toast('Dashboard saved for all your devices.'); }).catch(function (e) { toast(e.message); }); }
+		dashTools();
+	});
+	function dashLoad() { if (dashL.loaded) return; dashL.loaded = true; api('dash-layout').then(function (d) { dashL.layout = d.layout; dashApply(); }).catch(function () { dashApply(); }); }
 
 	// ---------- testimonials ----------
 	var tst = { list: [], editing: -1, dirty: false, busy: false };

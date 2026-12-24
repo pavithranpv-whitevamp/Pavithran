@@ -9,7 +9,7 @@
 //                   with "Contents: Read and write" permission  (add as "Secret")
 // Optional: GITHUB_REPO (default "pavithranpv-whitevamp/Pavithran"), GITHUB_BRANCH (default "main").
 
-import { PAGES as EDIT_PAGES, apply as applyEdits } from '../../../lib/editable.mjs';
+import { PAGES as EDIT_PAGES, apply as applyEdits, cleanRich } from '../../../lib/editable.mjs';
 
 const COOKIE = 'pv_admin';
 const SESSION_DAYS = 30;
@@ -435,6 +435,7 @@ async function siteEdit(request, env, method) {
     try { out = applyEdits(src, pages[file]); } catch (e) {
       if (e.message === 'stale') return fail(409, `The ${EDIT_PAGES.find((p) => p.file === file).name} page was changed somewhere else. Reload the editor and make your change again.`);
       if (e.message === 'empty') return fail(400, 'A text can’t be left empty. Type something, or undo that change.');
+      if (e.message === 'link') return fail(400, 'One of the links isn’t a web address. Use something like https://…, /contact/, mailto:… or tel:….');
       return fail(400, 'That picture can’t be used.');
     }
     before[file] = src; fresh[file] = out.fresh;
@@ -448,6 +449,119 @@ async function siteEdit(request, env, method) {
   await api.commit(`Edit website: ${files.map((f) => EDIT_PAGES.find((p) => p.file === f).name).join(', ')} (via website admin)`, changes);
   if (env.VAULT) await env.VAULT.put(undoKey, JSON.stringify({ at: new Date().toISOString(), files: before })).catch(() => {});
   return json({ ok: true, fresh });
+}
+
+// ---------- site content edited with forms: career timeline, tools, hero box, Cue ----------
+const CHIP_KEYS = ['exp', 'skills', 'avail', 'work', 'edu', 'contact', 'services', 'cv', 'lang', 'where', 'waHire', 'waCv', 'mail', 'form', 'portfolio', 'about'];
+const ymOk = (x) => (/^\d{4}-(0[1-9]|1[0-2])$/.test(String(x || '')) ? String(x) : '');
+const str = (x, n) => clean(x, n);
+const arr = (x, n) => (Array.isArray(x) ? x.slice(0, n) : []);
+const svgOk = (x) => (typeof x === 'string' && x.length < 5000 && /^<svg[\s>]/.test(x) && !/<script|\son\w+\s*=|javascript:|<foreignObject/i.test(x) ? x : '');
+const iconOk = (x) => (IMAGE_PATH_RE.test(String(x || '').trim()) ? String(x).trim() : '');
+const CONTENT = {
+  career: (d) => {
+    const jobs = arr(d.jobs, 20).map((j) => ({
+      role: str(j.role, 120), company: str(j.company, 160), short: str(j.short, 60), start: ymOk(j.start), end: ymOk(j.end),
+      summary: str(j.summary, 600), tags: arr(j.tags, 8).map((t) => str(t, 40)).filter(Boolean),
+      colour: ['soft', 'paper', 'gold', 'edu'].includes(j.colour) ? j.colour : 'soft', design: j.design === true,
+    })).filter((j) => j.role && j.start);
+    const education = arr(d.education, 10).map((e) => ({ course: str(e.course, 120), short: str(e.short, 8), school: str(e.school, 160), start: ymOk(e.start), end: ymOk(e.end) })).filter((e) => e.course && e.start);
+    if (jobs.some((j) => j.end && j.end < j.start) || education.some((e) => e.end && e.end < e.start)) throw new Error('An end date is before its start date.');
+    return { jobs, education };
+  },
+  tools: (d) => ({
+    tools: arr(d.tools, 40).map((t) => ({ name: str(t.name, 60), level: str(t.level, 40), icon: iconOk(t.icon) })).filter((t) => t.name),
+    ai: arr(d.ai, 40).map((t) => ({ name: str(t.name, 60), note: str(t.note, 80), icon: iconOk(t.icon), svg: svgOk(t.svg) })).filter((t) => t.name),
+  }),
+  hero: (d) => {
+    const words = arr(d.words, 12).map((w) => str(w, 60)).filter(Boolean);
+    if (!words.length) throw new Error('Add at least one rolling word.');
+    const num = (x, lo, hi) => Math.max(lo, Math.min(hi, Math.round(+x || 0)));
+    return { words, tracks: [0, 1, 2].map((i) => arr((d.tracks || [])[i], 4).map((c) => ({ label: str(c.label, 40), start: num(c.start, 0, 96), length: num(c.length, 4, 100) })).filter((c) => c.label)) };
+  },
+  cue: (d) => {
+    const seen = new Set();
+    const answers = arr(d.answers, 60).map((a, i) => {
+      let id = String(a.id || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40) || `faq-${i + 1}`;
+      while (seen.has(id)) id += '-2';
+      seen.add(id);
+      return { id, title: str(a.title, 80), keys: arr(a.keys, 60).map((k) => str(k, 60).toLowerCase()).filter(Boolean), html: cleanRich(a.html), chips: arr(a.chips, 8).filter((c) => CHIP_KEYS.includes(c)) };
+    }).filter((a) => a.html);
+    if (!answers.some((a) => a.id === 'fallback')) throw new Error('The answer for “When Cue has no answer” is missing.');
+    return { welcome: cleanRich(d.welcome), welcome_chips: arr(d.welcome_chips, 8).filter((c) => CHIP_KEYS.includes(c)), answers };
+  },
+};
+async function siteContent(request, env, method) {
+  const api = gh(env), q = new URL(request.url).searchParams;
+  const name = method === 'GET' ? q.get('name') : null;
+  if (method === 'GET') {
+    if (!CONTENT[name]) return fail(404, 'Unknown section.');
+    const r = await api.call('GET', `/repos/${api.repo}/contents/content/${name}.json?ref=${api.branch}`).catch(() => null);
+    return json({ data: r ? JSON.parse(fromB64(r.content)) : null });
+  }
+  const body = await request.json().catch(() => ({}));
+  if (!CONTENT[body.name]) return fail(404, 'Unknown section.');
+  let data;
+  try { data = CONTENT[body.name](body.data || {}); } catch (e) { return fail(400, e.message); }
+  const text = JSON.stringify(data, null, 2) + '\n', changes = [{ path: `content/${body.name}.json`, content: text }];
+  for (const u of Array.isArray(body.uploads) ? body.uploads : []) {
+    if (u && IMAGE_PATH_RE.test(u.path) && /^[0-9a-f]{40}$/.test(u.sha) && text.includes(u.path)) changes.push({ path: u.path.replace(/^\//, ''), sha: u.sha });
+  }
+  const label = { career: 'career timeline', tools: 'tools', hero: 'hero timeline box', cue: 'Cue’s answers' }[body.name];
+  await api.commit(`Update ${label} (via website admin)`, changes);
+  return json({ ok: true, data });
+}
+
+// ---------- code editor: every text file in src/ and content/ (not the admin's own engine) ----------
+const CODE_RE = /^(src|content)\/(?!.*\.\.)[\w@ .()+\/-]+\.(html|css|js|mjs|json|md|txt|svg|xml|webmanifest)$/i;
+const CODE_LOCKED = /^src\/(assets\/(pdfjs|page-flip)\/|admin\/restore\/)/; // libraries, and the restore page that must always work
+const codeOk = (p) => CODE_RE.test(p) && !CODE_LOCKED.test(p);
+async function codeFiles(request, env, method, route) {
+  const api = gh(env), q = new URL(request.url).searchParams;
+  if (route === 'files') {
+    const t = await api.call('GET', `/repos/${api.repo}/git/trees/${api.branch}?recursive=1`);
+    return json({ files: (t.tree || []).filter((x) => x.type === 'blob' && codeOk(x.path)).map((x) => ({ path: x.path, size: x.size })) });
+  }
+  if (route === 'file-history') {
+    const p = q.get('path') || '';
+    if (!CODE_RE.test(p)) return fail(400, 'That file can’t be opened here.');
+    const list = await api.call('GET', `/repos/${api.repo}/commits?path=${encodeURIComponent(p)}&sha=${api.branch}&per_page=20`).catch(() => []);
+    return json({ versions: (Array.isArray(list) ? list : []).map((c) => ({ ref: c.sha, date: c.commit.committer.date, message: c.commit.message.split('\n')[0] })) });
+  }
+  // route === 'file'
+  if (method === 'GET') {
+    const p = q.get('path') || '', ref = q.get('ref') || api.branch;
+    if (!CODE_RE.test(p) || !/^[\w.\/-]+$/.test(ref)) return fail(400, 'That file can’t be opened here.');
+    const r = await api.call('GET', `/repos/${api.repo}/contents/${p.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(ref)}`).catch(() => null);
+    if (!r) return fail(404, 'That file wasn’t found in this version.');
+    if (r.size > 1048576) return fail(413, 'That file is too big to edit here.');
+    return json({ path: p, content: fromB64(r.content), sha: r.sha, locked: !codeOk(p) });
+  }
+  const body = await request.json().catch(() => ({}));
+  const p = String(body.path || '');
+  // the restore page may put back any editable file, or itself
+  const restoring = body.restore === true && CODE_RE.test(p);
+  if (!codeOk(p) && !restoring) return fail(403, 'That file is protected, so it can’t be changed here.');
+  if (typeof body.content !== 'string' || body.content.length > 1048576) return fail(400, 'That file is too big.');
+  if (/\.json$/i.test(p)) { try { JSON.parse(body.content); } catch (e) { return fail(400, 'That isn’t valid JSON: ' + e.message); } }
+  if (body.sha) {
+    const now = await api.call('GET', `/repos/${api.repo}/contents/${p.split('/').map(encodeURIComponent).join('/')}?ref=${api.branch}`).catch(() => null);
+    if (now && now.sha !== body.sha) return fail(409, 'This file was changed somewhere else after you opened it. Copy your changes, reload, and try again.');
+  }
+  await api.commit(`${restoring ? 'Restore' : 'Edit'} ${p} (via website admin)`, [{ path: p, content: body.content }]);
+  const after = await api.call('GET', `/repos/${api.repo}/contents/${p.split('/').map(encodeURIComponent).join('/')}?ref=${api.branch}`).catch(() => null);
+  return json({ ok: true, sha: after ? after.sha : '' });
+}
+
+// ---------- dashboard layout (which boxes show, and in what order), the same on every device ----------
+async function dashLayout(request, env, method) {
+  if (!env.VAULT) return json({ layout: null });
+  if (method === 'POST') {
+    const b = await request.json().catch(() => ({}));
+    const ids = (x) => arr(x, 30).map((v) => String(v).replace(/[^a-z0-9-]/g, '').slice(0, 30)).filter(Boolean);
+    await env.VAULT.put('admin:dash', JSON.stringify({ order: ids(b.order), hidden: ids(b.hidden) }));
+  }
+  return json({ layout: await env.VAULT.get('admin:dash', 'json').catch(() => null) });
 }
 
 // ---------- routes ----------
@@ -592,6 +706,9 @@ export async function onRequest(context) {
     }
     if (route === 'cv') return await cv(request, env, method);
     if (route === 'site-edit') return await siteEdit(request, env, method);
+    if (route === 'content') return await siteContent(request, env, method);
+    if (route === 'files' || route === 'file' || route === 'file-history') return await codeFiles(request, env, method, route);
+    if (route === 'dash-layout') return await dashLayout(request, env, method);
     if (route === 'preview' && method === 'POST') {
       // "Unlock this browser": the same signed pass the secret unlock gives (see functions/_middleware.js)
       const b = await request.json().catch(() => ({}));

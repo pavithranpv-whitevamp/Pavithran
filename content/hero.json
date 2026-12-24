@@ -1,0 +1,49 @@
+{
+  "words": [
+    "Motion Graphics",
+    "Video Editing",
+    "Reels",
+    "Social Media Posters",
+    "Flyers & Brochures",
+    "Branding",
+    "Print-ready"
+  ],
+  "tracks": [
+    [
+      {
+        "label": "Social Media Posters",
+        "start": 3,
+        "length": 56
+      },
+      {
+        "label": "Branding",
+        "start": 64,
+        "length": 28
+      }
+    ],
+    [
+      {
+        "label": "Motion Graphics",
+        "start": 12,
+        "length": 44
+      },
+      {
+        "label": "Reels",
+        "start": 61,
+        "length": 25
+      }
+    ],
+    [
+      {
+        "label": "Video Editing",
+        "start": 0,
+        "length": 36
+      },
+      {
+        "label": "Print-ready",
+        "start": 41,
+        "length": 40
+      }
+    ]
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "jobs": [
+    {
+      "role": "Computer Service Engineer",
+      "company": "Micro Computers",
+      "short": "Micro Computers",
+      "start": "2021-12",
+      "end": "2022-05",
+      "summary": "Where it started — hands-on with computer hardware and networking.",
+      "tags": [
+        "Full-time",
+        "Tirupur"
+      ],
+      "colour": "soft",
+      "design": false
+    },
+    {
+      "role": "Video & Graphic Designer — YouTube",
+      "company": "Village Food Factory",
+      "short": "Village Food Factory",
+      "start": "2022-07",
+      "end": "2022-12",
+      "summary": "Video and graphic design for the Village Food Factory YouTube channel.",
+      "tags": [
+        "Full-time",
+        "Tirupur",
+        "YouTube"
+      ],
+      "colour": "paper",
+      "design": true
+    },
+    {
+      "role": "Graphic Designer & Motion Graphics Video Editor",
+      "company": "Impressive Innovations and Solutions Pvt. Ltd.",
+      "short": "Impressive Innovations & Solutions",
+      "start": "2023-05",
+      "end": "",
+      "summary": "Graphic design, motion graphics and video editing — my current full-time role.",
+      "tags": [
+        "Full-time",
+        "Tirupur",
+        "Current"
+      ],
+      "colour": "gold",
+      "design": true
+    }
+  ],
+  "education": [
+    {
+      "course": "Diploma in Computer Engineering",
+      "short": "DIP",
+      "school": "Konghu Velalar Polytechnic College, Perundurai",
+      "start": "2017-06",
+      "end": "2020-05"
+    },
+    {
+      "course": "Bachelor of Computer Applications",
+      "short": "BCA",
+      "school": "Alagappa University (Distance Education)",
+      "start": "2022-07",
+      "end": "2025-05"
+    }
+  ]
+}

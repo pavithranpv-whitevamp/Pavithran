@@ -282,6 +282,13 @@ const SOFTWARE_ICONS = {
   'adobe premiere pro': '/images/premiere-pro-300x300.png',
   'adobe after effects': '/images/after-effects-300x300.png',
 };
+// Editable in the admin page: career timeline, tools, AI tools, the hero's timeline box, and Cue's answers
+const readJson = (name, fallback) => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'content', name), 'utf8')); } catch { return fallback; } };
+const CAREER = readJson('career.json', { jobs: [], education: [] });
+const TOOLS = readJson('tools.json', { tools: [], ai: [] });
+const HERO = readJson('hero.json', null);
+const CUE = readJson('cue.json', null);
+for (const t of TOOLS.tools) if (t.icon && t.name) SOFTWARE_ICONS[t.name.toLowerCase()] = t.icon;
 const softwareList = (p) => p.software.length
   ? `<div class="project-tools"><span class="project-tools-lbl">Software used</span><ul>${p.software.map((s) => {
     const ic = SOFTWARE_ICONS[s.toLowerCase()];
@@ -499,6 +506,84 @@ ${p.story.map((x, i) => `				<li class="mk-step${x.image ? '' : ' mk-step--text'
 			<a class="mk-end" href="#work">See the final work <span aria-hidden="true">&darr;</span></a>
 		</section>`;
 
+// ---------- career timeline (content/career.json) ----------
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const ymN = (x) => { const [y, m] = String(x || '').split('-').map(Number); return y * 12 + ((m || 1) - 1); };
+const ymLabel = (x) => { const n = ymN(x); return `${MON[n % 12]} ${Math.floor(n / 12)}`; };
+const ymDur = (a, b) => {
+  const m = ymN(b) - ymN(a) + 1, y = Math.floor(m / 12), r = m % 12;
+  return [y ? `${y} ${y === 1 ? 'yr' : 'yrs'}` : '', r ? `${r} ${r === 1 ? 'mo' : 'mos'}` : ''].filter(Boolean).join(' ') || '1 mo';
+};
+const COLOURS = ['soft', 'paper', 'gold', 'edu'];
+const careerHtml = () => {
+  const jobs = CAREER.jobs.filter((j) => j.role && /^\d{4}-\d{2}$/.test(j.start || ''));
+  const edu = CAREER.education.filter((e) => e.course && /^\d{4}-\d{2}$/.test(e.start || ''));
+  const n2 = (i) => String(i + 1).padStart(2, '0');
+  const clips = jobs.map((j, i) => {
+    const c = COLOURS.includes(j.colour) ? j.colour : 'soft';
+    return `<button class="xp-clip xp-clip--${c}" type="button" data-start="${esc(j.start)}"${j.end ? ` data-end="${esc(j.end)}"` : ''} data-target="xp-${i + 1}"${j.design ? ' data-design' : ''}${j.end ? '' : ' data-current'} style="--i:${i}" tabindex="-1"><span class="n">${n2(i)}</span><span class="t">${esc(j.short || j.company || j.role)}</span></button>`;
+  }).join('\n\t\t\t\t\t');
+  const eduClips = edu.map((e, i) => `<button class="xp-clip xp-clip--edu" type="button" data-start="${esc(e.start)}"${e.end ? ` data-end="${esc(e.end)}"` : ''} data-target="xp-e${i + 1}" style="--i:${i}" tabindex="-1"><span class="n">${esc(e.short || 'EDU')}</span><span class="t">${esc(e.course)}</span></button>`).join('\n\t\t\t\t\t');
+  const cards = jobs.map((j, i) => {
+    const c = COLOURS.includes(j.colour) ? j.colour : 'soft', now = !j.end;
+    return `
+			<li class="xp-card${now ? ' xp-card--now' : ''} reveal" id="xp-${i + 1}" data-c="${c}">
+				<div class="xp-meta"><span${now ? ' class="xp-now"' : ''}>${n2(i)} &middot; ${ymLabel(j.start)} &ndash; ${now ? 'Present' : ymLabel(j.end)}</span><span class="xp-dur"${now ? ' data-xp-dur' : ''}>${now ? ymDur(j.start, `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`) : ymDur(j.start, j.end)}</span></div>
+				<h3>${esc(j.role)}</h3>
+				${j.company ? `<p class="xp-co">${esc(j.company)}</p>` : ''}
+				${j.summary ? `<p>${esc(j.summary)}</p>` : ''}
+				${(j.tags || []).length ? `<div class="xp-tags">${j.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
+			</li>`;
+  }).join('') + '\n\t\t';
+  const year = (x) => String(x || '').slice(0, 4);
+  const eduList = edu.map((e, i) => `
+			<li id="xp-e${i + 1}"><span class="yr">${year(e.start)}${e.end ? ` &ndash; ${year(e.end)}` : ' &ndash; now'}</span><div><b>${esc(e.course)}</b>${e.school ? `<small>${esc(e.school)}</small>` : ''}</div></li>`).join('') + '\n\t\t';
+  return { '<!--XP_ROLES-->': String(jobs.length), '<!--XP_WORK_CLIPS-->': '\n\t\t\t\t\t' + clips + '\n\t\t\t\t', '<!--XP_EDU_CLIPS-->': '\n\t\t\t\t\t' + eduClips + '\n\t\t\t\t', '<!--XP_CARDS-->': cards, '<!--XP_EDU-->': eduList };
+};
+
+// ---------- tools (content/tools.json) ----------
+const LEVEL = { proficient: 'pro', intermediate: 'mid', learning: 'new' };
+const SPARK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg>';
+const safeSvg = (x) => (/^<svg[\s>]/.test(x || '') && !/<script|\son\w+=|javascript:/i.test(x) ? x : SPARK);
+const toolsHtml = () => ({
+  '<!--TOOLS-->': TOOLS.tools.filter((t) => t.name).map((t) => `
+			<li class="skill skill--${LEVEL[String(t.level || '').toLowerCase()] || 'mid'} reveal"><span class="skill-ic" aria-hidden="true">${t.icon ? `<img src="${esc(t.icon)}" alt="" width="300" height="300">` : SPARK}</span><span class="skill-name">${esc(t.name)}</span><span class="skill-level">${esc(t.level || '')}</span></li>`).join('') + '\n\t\t',
+  '<!--AI_TOOLS-->': TOOLS.ai.filter((t) => t.name).map((t) => `
+			<li class="skill skill--ai reveal"><span class="skill-ic" aria-hidden="true">${t.icon ? `<img src="${esc(t.icon)}" alt="" width="300" height="300">` : safeSvg(t.svg)}</span><span class="skill-name">${esc(t.name)}</span><span class="skill-level">${esc(t.note || '')}</span></li>`).join('') + '\n\t\t',
+});
+// "Software I work with" band at the bottom of every page, from the same list
+const marquee = () => {
+  const items = TOOLS.tools.filter((t) => t.name).map((t) => `
+			<li class="marquee-item"><span class="marquee-ic${/blender/i.test(t.name) ? ' marquee-ic--blender' : ''}">${t.icon ? `<img src="${esc(t.icon)}" alt="" width="300" height="300" loading="lazy">` : SPARK}</span><span class="marquee-name">${esc(t.name)}</span></li>`).join('');
+  const set = items + items;
+  return `<section class="marquee" aria-label="Software I work with">
+	<div class="marquee-track">
+		<ul class="marquee-set">${set}
+		</ul>
+		<ul class="marquee-set" aria-hidden="true">${set}
+		</ul>
+	</div>
+</section>`;
+};
+const marqueeFix = (s) => (TOOLS.tools.length ? s.replace(/<section class="marquee" aria-label="Software I work with">[\s\S]*?<\/section>/, marquee()) : s);
+
+// ---------- hero timeline box (content/hero.json) ----------
+const heroHtml = () => {
+  if (!HERO || !(HERO.words || []).length) return {};
+  const w = HERO.words.filter(Boolean), n = w.length, step = 100 / n, out = [];
+  for (let i = 0; i <= n; i++) {
+    const at = (i * step).toFixed(2), hold = Math.min(100, i * step + step * 0.735).toFixed(2);
+    out.push(i < n ? `${at}%, ${hold}% { transform: translateY(-${(i * 1.4).toFixed(1)}em); }` : `100% { transform: translateY(-${(n * 1.4).toFixed(1)}em); }`);
+  }
+  const tracks = (HERO.tracks || []).slice(0, 3).map((clips, i) => `
+				<div class="tl-track tl-${'abc'[i]}">${(clips || []).filter((c) => c && c.label).map((c) => `<span style="left:${Math.max(0, Math.min(100, +c.start || 0))}%;width:${Math.max(4, Math.min(100, +c.length || 20))}%">${esc(c.label)}</span>`).join('')}</div>`).join('');
+  return {
+    '<!--HERO_WORDS-->': [...w, w[0]].map((x) => `<span>${esc(x)}</span>`).join(''),
+    '<!--HERO_TRACKS-->': tracks,
+    '<!--HERO_STYLE-->': `<style>@keyframes tl-roll { ${out.join(' ')} } .tl-roll-list { animation-duration: ${Math.max(6, n * 2)}s; }</style>`,
+  };
+};
+
 // ---------- write the site ----------
 fs.rmSync(OUT, { recursive: true, force: true });
 copyDir(SRC, OUT);
@@ -577,6 +662,8 @@ ${testimonials.map((t) => `			<figure class="tm-card">
 </section>`;
 fill('index.html', { '<!--TESTIMONIALS-->': tmSection('04 &mdash; Testimonials') });
 fill('about-me/index.html', { '<!--TESTIMONIALS-->': tmSection('Testimonials') });
+fill('about-me/index.html', { ...careerHtml(), ...toolsHtml() });
+fill('index.html', heroHtml());
 if (testimonials.length) fill('index.html', { '04 &mdash; My software': '05 &mdash; My software' });
 
 const tpl = fs.readFileSync(path.join(SRC, '_project.html'), 'utf8');
@@ -696,8 +783,8 @@ let cvFix = (s) => s;
     const f = path.join(dir, e.name);
     if (e.isDirectory()) { if (e.name !== 'admin') walk(f); return; }
     if (!e.name.endsWith('.html')) return;
-    const s = fs.readFileSync(f, 'utf8');
-    if (s.includes('class="btn-cv" href="#"')) fs.writeFileSync(f, cvFix(s));
+    const s = fs.readFileSync(f, 'utf8'), out = marqueeFix(cvFix(s));
+    if (out !== s) fs.writeFileSync(f, out);
   });
   walk(OUT);
 }
@@ -760,6 +847,14 @@ console.log(`Built ${projects.length} project(s): ${projects.map((p) => p.slug).
 for (const m of problems) console.warn('WARNING ' + m);
 for (const m of missing) console.warn('WARNING missing file ' + m);
 
+// Cue's answers (admin page → Cue assistant), with the jobs from the career timeline for its live numbers
+if (CUE) {
+  fs.writeFileSync(path.join(OUT, 'assets', 'cue.json'), JSON.stringify({
+    welcome: CUE.welcome, welcome_chips: CUE.welcome_chips, answers: CUE.answers,
+    jobs: CAREER.jobs.filter((j) => j.role && j.start).map((j) => ({ title: j.role, company: j.company, from: j.start, to: j.end || '', design: !!j.design })),
+  }));
+}
+
 // ---------- click-to-edit copies (admin page → Edit website) ----------
 // /admin/edit/<page> is the same page with every editable text and picture marked (lib/editable.mjs).
 // The editor opens it, and the admin API writes changes back into src/<page>.
@@ -769,7 +864,7 @@ import('./lib/editable.mjs').then((ed) => {
     let s = ed.mark(fs.readFileSync(path.join(SRC, p.file), 'utf8'), p.file);
     for (const [k, v] of Object.entries(fills[p.file] || {})) s = s.split(k).join(v);
     s = s.replace('</head>', (heads[p.file] || '').replace(/<link rel="canonical"[^>]*>\n?/, '') + '\n<meta name="robots" content="noindex">\n</head>');
-    s = cvFix(s);
+    s = marqueeFix(cvFix(s));
     const f = path.join(dir, p.file);
     fs.mkdirSync(path.dirname(f), { recursive: true });
     fs.writeFileSync(f, s);

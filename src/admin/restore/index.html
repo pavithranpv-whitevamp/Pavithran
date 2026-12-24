@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Restore a file &ndash; Pavithran</title>
+<style>
+/* Safety page: puts any file of the site back to an earlier version. Kept simple and separate from the
+   admin page on purpose, so it still works if a change breaks the admin page. The code editor can't change it. */
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: #0B2236; color: #EEF2F6; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 28px 18px 60px; }
+h1 { margin: 0 0 6px; font-size: 1.6rem; }
+p { color: rgba(238,242,246,.75); margin: 0 0 18px; }
+a { color: #FFD36B; }
+label { display: block; font-weight: 600; margin: 18px 0 6px; }
+select, textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.06); color: #fff; font: inherit; }
+select option { color: #111; }
+textarea { min-height: 260px; font: 12.5px/1.5 ui-monospace, Menlo, Consolas, monospace; resize: vertical; }
+button { margin-top: 14px; padding: 12px 18px; border: 0; border-radius: 999px; background: #F2AB01; color: #0B2236; font: 700 15px/1 system-ui, sans-serif; cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
+.msg { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: rgba(255,255,255,.08); }
+.msg.bad { background: #FFE3E3; color: #8A1C1C; }
+.msg.ok { background: #E3F7EA; color: #17663A; }
+</style>
+</head>
+<body>
+<main>
+	<h1>Restore a file</h1>
+	<p>Put any file of your website back to how it was before. Use this if a change in the code editor broke something, even the admin page. <a href="/admin/">Back to the admin page</a></p>
+	<div id="login" class="msg" hidden>Please <a href="/admin/">log in to the admin page</a> first, then come back here.</div>
+	<div id="app" hidden>
+		<label for="file">1. Which file?</label>
+		<select id="file"><option value="">Loading…</option></select>
+		<label for="ver">2. Which version? (newest first)</label>
+		<select id="ver" disabled></select>
+		<label for="text">3. Check it</label>
+		<textarea id="text" readonly placeholder="The chosen version appears here."></textarea>
+		<button type="button" id="go" disabled>Restore this version</button>
+		<div id="msg" class="msg" hidden></div>
+	</div>
+</main>
+<script>
+(function () {
+	var $ = function (id) { return document.getElementById(id); };
+	function api(path, body) {
+		return fetch('/admin/api/' + path, { method: body ? 'POST' : 'GET', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined, credentials: 'same-origin' })
+			.then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (r.status === 401) { var e = new Error('login'); e.login = true; throw e; } if (!r.ok) throw new Error(d.error || 'Error ' + r.status); return d; }); });
+	}
+	function say(t, kind) { var m = $('msg'); m.hidden = !t; m.textContent = t || ''; m.className = 'msg' + (kind ? ' ' + kind : ''); }
+	var versions = [];
+	api('files').then(function (d) {
+		$('app').hidden = false;
+		var list = d.files.map(function (f) { return f.path; });
+		if (list.indexOf('src/admin/index.html') > 0) { list.splice(list.indexOf('src/admin/index.html'), 1); list.unshift('src/admin/index.html'); }
+		$('file').innerHTML = '<option value="">Choose a file</option>' + list.map(function (p) { return '<option>' + p + '</option>'; }).join('');
+	}).catch(function (e) { if (e.login) $('login').hidden = false; else { $('app').hidden = false; say(e.message, 'bad'); } });
+	$('file').addEventListener('change', function () {
+		var p = this.value; $('ver').innerHTML = ''; $('ver').disabled = true; $('text').value = ''; $('go').disabled = true; say('');
+		if (!p) return;
+		api('file-history?path=' + encodeURIComponent(p)).then(function (d) {
+			versions = d.versions;
+			$('ver').innerHTML = '<option value="">Choose a version</option>' + versions.map(function (v, i) { return '<option value="' + i + '">' + (i === 0 ? '(current) ' : '') + new Date(v.date).toLocaleString() + ' — ' + v.message.replace(/ \(via website admin\)$/, '') + '</option>'; }).join('');
+			$('ver').disabled = false;
+		}).catch(function (e) { say(e.message, 'bad'); });
+	});
+	$('ver').addEventListener('change', function () {
+		var v = versions[this.value]; $('go').disabled = true; $('text').value = '';
+		if (!v) return;
+		api('file?path=' + encodeURIComponent($('file').value) + '&ref=' + v.ref).then(function (d) { $('text').value = d.content; $('go').disabled = this.value === '0'; }.bind(this)).catch(function (e) { say(e.message, 'bad'); });
+	});
+	$('go').addEventListener('click', function () {
+		if (!confirm('Restore ' + $('file').value + ' to this version?')) return;
+		$('go').disabled = true; say('Restoring…');
+		api('file', { path: $('file').value, content: $('text').value, restore: true }).then(function () { say('Restored. Your website updates in about a minute.', 'ok'); })
+			.catch(function (e) { $('go').disabled = false; say(e.message, 'bad'); });
+	});
+})();
+</script>
+</body>
+</html>

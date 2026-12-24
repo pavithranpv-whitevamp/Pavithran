@@ -1,0 +1,439 @@
+{
+  "welcome": "<p>Hi! 👋 I’m <b>Cue</b>, Pavithran’s assistant.</p><p>Hiring a <b>graphic designer</b> or <b>video editor</b>? Ask me about his experience, skills or availability — or tap a question below.</p>",
+  "welcome_chips": [
+    "exp",
+    "skills",
+    "avail",
+    "work",
+    "edu",
+    "cv",
+    "contact"
+  ],
+  "answers": [
+    {
+      "id": "experience",
+      "title": "Work experience",
+      "keys": [
+        "experience",
+        "exp",
+        "work history",
+        "worked",
+        "career",
+        "job",
+        "jobs",
+        "previous",
+        "past",
+        "company",
+        "companies",
+        "employer",
+        "years",
+        "how long",
+        "background",
+        "resume history",
+        "roles"
+      ],
+      "html": "<p>Pavithran has <b>{years}+ years in design &amp; video</b> across {roles} full-time roles, all in Tirupur:</p>{jobs}",
+      "chips": [
+        "skills",
+        "avail",
+        "cv"
+      ]
+    },
+    {
+      "id": "current",
+      "title": "Current job",
+      "keys": [
+        "current",
+        "currently",
+        "now working",
+        "present",
+        "where does he work",
+        "working now",
+        "impressive",
+        "notice period",
+        "notice"
+      ],
+      "html": "<p>He currently works full-time as a <b>{current_role}</b> at <b>{current_company}</b>, Tirupur — since {current_since} ({current_duration}).</p>",
+      "chips": [
+        "exp",
+        "avail",
+        "waHire"
+      ]
+    },
+    {
+      "id": "skills",
+      "title": "Skills & tools",
+      "keys": [
+        "skill",
+        "skills",
+        "tool",
+        "tools",
+        "software",
+        "photoshop",
+        "illustrator",
+        "premiere",
+        "after effects",
+        "aftereffects",
+        "davinci",
+        "resolve",
+        "blender",
+        "ai",
+        "chatgpt",
+        "gemini",
+        "claude",
+        "flow",
+        "wordpress",
+        "elementor",
+        "adobe",
+        "proficient",
+        "expert",
+        "good at",
+        "know",
+        "3d"
+      ],
+      "html": "<p>Tools he works with:</p><ul><li><b>Proficient:</b> Adobe Photoshop, Illustrator, Premiere Pro, After Effects</li><li><b>Intermediate:</b> WordPress with Elementor (building &amp; managing websites, no coding)</li><li><b>Learning:</b> DaVinci Resolve, Blender</li><li><b>AI tools:</b> Google Flow for AI images and video; ChatGPT, Gemini and Claude for ideas, scripts and captions</li></ul><p class=\"muted\">He also has a background in computer hardware &amp; networking.</p>",
+      "chips": [
+        "services",
+        "work",
+        "exp"
+      ]
+    },
+    {
+      "id": "services",
+      "title": "What can he do?",
+      "keys": [
+        "service",
+        "services",
+        "what can",
+        "what does",
+        "do for",
+        "offer",
+        "design",
+        "poster",
+        "posters",
+        "flyer",
+        "brochure",
+        "business card",
+        "branding",
+        "logo",
+        "print",
+        "motion",
+        "motion graphics",
+        "animation",
+        "video",
+        "editing",
+        "edit",
+        "reels",
+        "reel",
+        "youtube",
+        "social media",
+        "lower thirds",
+        "thumbnail"
+      ],
+      "html": "<p>He covers design, motion and video under one roof:</p><ul><li><b>Graphic design</b> — posters, flyers, brochures, business cards and print-ready designs</li><li><b>Motion graphics</b> — social media reels, lower thirds and motion content for brands</li><li><b>Video editing</b> — reels, brand videos, social media edits and YouTube content</li></ul>",
+      "chips": [
+        "work",
+        "avail",
+        "waHire"
+      ]
+    },
+    {
+      "id": "available",
+      "title": "Is he available?",
+      "keys": [
+        "available",
+        "availability",
+        "open to work",
+        "hire",
+        "hiring",
+        "job opening",
+        "vacancy",
+        "opportunity",
+        "full time",
+        "full-time",
+        "fulltime",
+        "freelance",
+        "part time",
+        "part-time",
+        "contract",
+        "collaborat",
+        "interested",
+        "looking for",
+        "join",
+        "onboard",
+        "interview",
+        "when can"
+      ],
+      "html": "<p><b>Yes — he’s open to work.</b> He’s actively looking for <b>full-time roles</b>, <b>freelance projects</b> and <b>creative collaborations</b>.</p><p>The fastest way to set up a call or interview is WhatsApp.</p>",
+      "chips": [
+        "waHire",
+        "mail",
+        "exp"
+      ]
+    },
+    {
+      "id": "portfolio",
+      "title": "See his work",
+      "keys": [
+        "portfolio",
+        "work samples",
+        "samples",
+        "examples",
+        "projects",
+        "project",
+        "see his work",
+        "show",
+        "showreel",
+        "previous work",
+        "his work"
+      ],
+      "html": "<p>His work is on the <a href=\"/portfolio/\">Portfolio page</a> — social media posters, theatre ads, brand ads, event invitations and reels. You can filter by category, and each project opens with its images and videos.</p>",
+      "chips": [
+        "portfolio",
+        "services",
+        "contact"
+      ]
+    },
+    {
+      "id": "education",
+      "title": "Education",
+      "keys": [
+        "education",
+        "qualification",
+        "qualified",
+        "degree",
+        "study",
+        "studied",
+        "college",
+        "university",
+        "diploma",
+        "bca",
+        "school",
+        "sslc",
+        "graduate",
+        "graduation"
+      ],
+      "html": "<ul><li><b>Bachelor of Computer Applications</b><br>Alagappa University (Distance Education) <span class=\"muted\">· 2022 – 2025</span></li><li><b>Diploma in Computer Engineering</b><br>Konghu Velalar Polytechnic College, Perundurai <span class=\"muted\">· 2017 – 2020</span></li><li><b>SSLC</b><br>Bishop Ubagaraswamy Hr Sec School, Tirupur <span class=\"muted\">· 2015 – 2017</span></li></ul>",
+      "chips": [
+        "exp",
+        "skills",
+        "cv"
+      ]
+    },
+    {
+      "id": "cv",
+      "title": "CV",
+      "keys": [
+        "cv",
+        "resume",
+        "résumé",
+        "biodata",
+        "curriculum"
+      ],
+      "html": "<p>He’ll send you his latest CV directly. Tap below to ask on WhatsApp, or email him at <a href=\"mailto:Pavithranwv@gmail.com\">Pavithranwv@gmail.com</a>.</p>",
+      "chips": [
+        "waCv",
+        "mail",
+        "exp"
+      ]
+    },
+    {
+      "id": "contact",
+      "title": "Contact details",
+      "keys": [
+        "contact",
+        "reach",
+        "email",
+        "mail",
+        "phone",
+        "number",
+        "call",
+        "whatsapp",
+        "message",
+        "talk",
+        "connect",
+        "get in touch",
+        "linkedin",
+        "instagram"
+      ],
+      "html": "<ul><li><b>WhatsApp:</b> <a href=\"https://wa.me/918940383773?text=Hello%20Pavithran%2C%20we%20came%20across%20your%20portfolio%20and%20would%20like%20to%20discuss%20a%20Graphic%20Designer%20%2F%20Video%20Editor%20position%20with%20you.%20Are%20you%20available%20for%20a%20short%20call%3F\" target=\"_blank\" rel=\"noopener\">+91 89403 83773</a></li><li><b>Phone:</b> <a href=\"tel:+917402276130\">+91 74022 76130</a>, <a href=\"tel:+918940383773\">+91 89403 83773</a></li><li><b>Email:</b> <a href=\"mailto:Pavithranwv@gmail.com\">Pavithranwv@gmail.com</a></li><li><b>LinkedIn:</b> <a href=\"https://www.linkedin.com/in/pavithran-e-wv9465445/\" target=\"_blank\" rel=\"noopener\">Pavithran E</a></li></ul>",
+      "chips": [
+        "waHire",
+        "form",
+        "avail"
+      ]
+    },
+    {
+      "id": "location",
+      "title": "Location",
+      "keys": [
+        "location",
+        "located",
+        "where",
+        "based",
+        "city",
+        "tirupur",
+        "tamil nadu",
+        "relocate",
+        "relocation",
+        "remote",
+        "onsite",
+        "on-site",
+        "office",
+        "wfh",
+        "work from home",
+        "hybrid",
+        "chennai",
+        "coimbatore",
+        "bangalore",
+        "bengaluru"
+      ],
+      "html": "<p>He’s based in <b>Tirupur, Tamil Nadu, India</b>.</p>",
+      "chips": [
+        "waHire",
+        "avail",
+        "contact"
+      ]
+    },
+    {
+      "id": "languages",
+      "title": "Languages",
+      "keys": [
+        "language",
+        "languages",
+        "english",
+        "tamil",
+        "speak",
+        "communication",
+        "hindi"
+      ],
+      "html": "<ul><li><b>Tamil</b> — native</li><li><b>English</b> — intermediate (read, write, speak)</li></ul>",
+      "chips": [
+        "exp",
+        "where",
+        "contact"
+      ]
+    },
+    {
+      "id": "pay",
+      "title": "Salary & rates",
+      "keys": [
+        "salary",
+        "ctc",
+        "expected",
+        "expectation",
+        "pay",
+        "package",
+        "rate",
+        "rates",
+        "price",
+        "pricing",
+        "cost",
+        "charge",
+        "budget",
+        "quote",
+        "fees",
+        "lpa"
+      ],
+      "html": "<p>Salary and project rates depend on the role or brief, so he prefers to discuss them directly. Send him the details on WhatsApp or by email and he’ll get back to you.</p>",
+      "chips": [
+        "waHire",
+        "mail",
+        "services"
+      ]
+    },
+    {
+      "id": "about",
+      "title": "About him",
+      "keys": [
+        "who is",
+        "about him",
+        "about pavithran",
+        "tell me about",
+        "introduce",
+        "summary",
+        "profile",
+        "overview",
+        "pavithran"
+      ],
+      "html": "<p><b>Pavithran E</b> is a Graphic Designer and Motion Graphics Video Editor from Tirupur with <b>{years}+ years</b> in design &amp; video. He’s currently at {current_company} and is open to full-time roles, freelance work and collaborations.</p>",
+      "chips": [
+        "exp",
+        "skills",
+        "work"
+      ]
+    },
+    {
+      "id": "bot",
+      "title": "Who is Cue?",
+      "keys": [
+        "are you a bot",
+        "are you human",
+        "who are you",
+        "what are you",
+        "your name",
+        "real person",
+        "ai",
+        "cue"
+      ],
+      "html": "<p>I’m <b>Cue</b>, Pavithran’s automated assistant — named after the cue points editors drop on a timeline. My answers come from his CV and website. For anything I can’t answer, he’s one tap away on WhatsApp.</p>",
+      "chips": [
+        "waHire",
+        "exp",
+        "skills"
+      ]
+    },
+    {
+      "id": "thanks",
+      "title": "Thank-you reply",
+      "keys": [
+        "thanks",
+        "thank you",
+        "thx",
+        "great",
+        "ok",
+        "okay",
+        "cool",
+        "bye",
+        "nice"
+      ],
+      "html": "<p>You’re welcome! If you’d like to take things forward, he’s easiest to reach on WhatsApp.</p>",
+      "chips": [
+        "waHire",
+        "mail"
+      ]
+    },
+    {
+      "id": "hello",
+      "title": "Greeting reply",
+      "keys": [
+        "hi",
+        "hello",
+        "hey",
+        "hii",
+        "good morning",
+        "good evening",
+        "vanakkam"
+      ],
+      "html": "<p>Hi! What would you like to know about Pavithran?</p>",
+      "chips": [
+        "exp",
+        "skills",
+        "avail",
+        "work"
+      ]
+    },
+    {
+      "id": "fallback",
+      "title": "When Cue has no answer",
+      "keys": [],
+      "html": "<p>I don’t have an answer for that one, but Pavithran can tell you himself — he usually replies quickly on WhatsApp.</p><p class=\"muted\">You can also ask me about his experience, skills, availability, education or work.</p>",
+      "chips": [
+        "waHire",
+        "exp",
+        "skills",
+        "avail"
+      ]
+    }
+  ]
+}

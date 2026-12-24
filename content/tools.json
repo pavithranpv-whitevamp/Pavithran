@@ -1,0 +1,65 @@
+{
+  "tools": [
+    {
+      "name": "Adobe Photoshop",
+      "level": "Proficient",
+      "icon": "/images/photoshop-300x300.png"
+    },
+    {
+      "name": "Adobe Illustrator",
+      "level": "Proficient",
+      "icon": "/images/illustrator-300x300.png"
+    },
+    {
+      "name": "Adobe Premiere Pro",
+      "level": "Proficient",
+      "icon": "/images/premiere-pro-300x300.png"
+    },
+    {
+      "name": "Adobe After Effects",
+      "level": "Proficient",
+      "icon": "/images/after-effects-300x300.png"
+    },
+    {
+      "name": "WordPress — Elementor",
+      "level": "Intermediate",
+      "icon": "/images/wordpress-icon-2048x2048-rcuhttkd-300x300.png"
+    },
+    {
+      "name": "DaVinci Resolve",
+      "level": "Learning",
+      "icon": "/images/DaVinci_Resolve_17_logo.svg-300x300.png"
+    },
+    {
+      "name": "Blender",
+      "level": "Learning",
+      "icon": "/images/Blender_logo_no_text.svg-300x245.png"
+    }
+  ],
+  "ai": [
+    {
+      "name": "Google Flow",
+      "note": "AI image & video",
+      "icon": "",
+      "svg": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M3 9h18M8 5v4M13 5v4M18 5v4\"/><path d=\"m10.5 12.5 4 2-4 2z\" fill=\"currentColor\"/></svg>"
+    },
+    {
+      "name": "ChatGPT",
+      "note": "AI assistant",
+      "icon": "",
+      "svg": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z\"/><path d=\"M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z\"/></svg>"
+    },
+    {
+      "name": "Gemini",
+      "note": "AI assistant",
+      "icon": "",
+      "svg": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z\"/><path d=\"M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z\"/></svg>"
+    },
+    {
+      "name": "Claude",
+      "note": "AI assistant",
+      "icon": "",
+      "svg": "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z\"/><path d=\"M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z\"/></svg>"
+    }
+  ]
+}

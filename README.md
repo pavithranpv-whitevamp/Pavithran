@@ -154,3 +154,16 @@ Tap a text to change it (Shift+Enter for a new line, Esc to cancel), or tap a pi
 - `lib/editable.mjs` decides what can be edited, the same way in `build.js` (which makes the marked copies at
   `/admin/edit/<page>`) and in the admin API (which writes the change back into `src/<page>`).
 - Project pages, testimonials and redesigns are edited in their own admin sections, not here.
+
+## Full control
+
+- **Career timeline, Tools & AI tools, Hero timeline box, Cue assistant** (admin menu → Website): forms that save
+  `content/career.json`, `tools.json`, `hero.json` and `cue.json`. `build.js` builds the About page's timeline bar,
+  cards and tools, the "Software I work with" band on every page, and the Home page's timeline box from them, and
+  writes `/assets/cue.json`, which Cue loads.
+- **Edit website** also changes where buttons and links go (tap a button → Link bar).
+- **Code editor** (`/admin/code/`): every text file in `src/` and `content/`, with a history for each file.
+  `functions/`, `lib/` and `build.js` stay out of it, so logging in and saving always keep working.
+- **Restore a file** (`/admin/restore/`): a plain page, separate from the admin page and locked in the code editor,
+  that puts any file back to an earlier version, even if a change broke the admin page.
+- **Dashboard → Customize**: hide, show and reorder the dashboard boxes; saved for all devices.

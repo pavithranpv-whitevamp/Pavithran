@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Code editor &ndash; Pavithran</title>
+<meta name="theme-color" content="#0B2236">
+<link rel="icon" href="/images/cropped-Site-Icon-New-1-32x32.png" sizes="32x32">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/dialog/dialog.min.css">
+<style>
+/* Code editor: every text file of the site (src/ and content/), saved to GitHub with a history for each file */
+:root { --navy: #163B58; --deep: #0B2236; --gold: #F2AB01; --gold2: #FFD36B; --edge: rgba(255,255,255,.1); --glass: rgba(255,255,255,.06); --display: "Plus Jakarta Sans", system-ui, sans-serif; --body: Inter, system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: grid; grid-template-rows: auto 1fr; background: #08192A; color: #E6EDF3; font: 400 14px/1.45 var(--body); overflow: hidden; }
+button, input { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+.top { display: flex; align-items: center; gap: 10px; padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top)); background: linear-gradient(90deg, #0B2236, #13385A); border-bottom: 1px solid var(--edge); flex-wrap: wrap; }
+.back { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 999px; color: #fff; text-decoration: none; font: 700 .9rem/1 var(--display); }
+.back:hover { background: var(--glass); }
+.back i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--navy); font-style: normal; font-weight: 800; font-size: .8rem; }
+.crumb { font: 500 .85rem/1.2 var(--mono); color: rgba(230,237,243,.8); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.crumb b { color: #fff; font-weight: 500; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); margin-left: 6px; box-shadow: 0 0 8px var(--gold); vertical-align: middle; }
+.btn { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--edge); background: var(--glass); padding: 9px 14px; border-radius: 999px; font: 700 .84rem/1 var(--display); cursor: pointer; color: #fff; white-space: nowrap; transition: background .2s, transform .15s; }
+.btn:hover { background: rgba(255,255,255,.12); }
+.btn:active { transform: scale(.97); }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn--gold { background: linear-gradient(135deg, var(--gold), var(--gold2)); color: #0B2236; border: 0; box-shadow: 0 8px 20px -8px rgba(242,171,1,.7); }
+.files-btn { display: none; }
+.wrap { display: grid; grid-template-columns: 290px 1fr; min-height: 0; }
+.side { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--edge); background: #0A1F33; }
+.search { margin: 12px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--edge); background: rgba(255,255,255,.05); outline: none; }
+.search:focus { border-color: var(--gold); }
+.tree { flex: 1; overflow: auto; padding: 0 6px 16px; }
+.grp { margin: 10px 8px 4px; font: 700 .68rem/1 var(--display); letter-spacing: .12em; text-transform: uppercase; color: rgba(230,237,243,.45); }
+.f { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; border: 0; border-radius: 8px; background: none; text-align: left; cursor: pointer; font: 400 .82rem/1.3 var(--mono); color: rgba(230,237,243,.82); }
+.f:hover { background: rgba(255,255,255,.06); }
+.f.on { background: rgba(242,171,1,.16); color: #fff; }
+.f i { flex: none; width: 34px; font: 700 .62rem/1 var(--display); font-style: normal; text-transform: uppercase; text-align: center; padding: 4px 0; border-radius: 5px; background: rgba(255,255,255,.08); color: var(--gold); }
+.f span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.main { position: relative; display: grid; grid-template-rows: auto 1fr; min-height: 0; min-width: 0; }
+.warn { margin: 0; padding: 9px 14px; font-size: .84rem; background: rgba(242,171,1,.12); color: #FFE3A3; border-bottom: 1px solid rgba(242,171,1,.25); }
+.warn.ro { background: rgba(120,170,255,.12); color: #CFE0FF; border-color: rgba(120,170,255,.25); }
+.ed { min-height: 0; min-width: 0; position: relative; }
+.CodeMirror { height: 100%; background: #08192A; color: #E6EDF3; font: 400 13.5px/1.6 var(--mono); }
+.CodeMirror-gutters { background: #0A1F33; border-right: 1px solid var(--edge); }
+.CodeMirror-linenumber { color: rgba(230,237,243,.3); }
+.CodeMirror-cursor { border-left: 2px solid var(--gold); }
+.CodeMirror-selected, .CodeMirror-focused .CodeMirror-selected { background: rgba(242,171,1,.2) !important; }
+.CodeMirror-activeline-background { background: rgba(255,255,255,.03); }
+.cm-tag { color: #7EC8FF; } .cm-attribute { color: #FFD36B; } .cm-string { color: #9FE3A5; } .cm-comment { color: #6E8399; font-style: italic; } .cm-keyword { color: #FF9EC4; } .cm-number { color: #F7B267; } .cm-property { color: #9CDCFE; } .cm-def { color: #FFD36B; } .cm-variable-2 { color: #C8B6FF; } .cm-qualifier, .cm-builtin { color: #FFD36B; } .cm-atom { color: #F7B267; } .cm-bracket { color: rgba(230,237,243,.55); }
+.empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; color: rgba(230,237,243,.6); }
+.empty b { display: block; font: 800 1.3rem/1.2 var(--display); color: #fff; margin-bottom: 6px; }
+.hist { position: absolute; top: 0; right: 0; bottom: 0; z-index: 6; width: min(380px, 100%); background: #0B2236; border-left: 1px solid var(--edge); box-shadow: -20px 0 40px -20px rgba(0,0,0,.7); display: flex; flex-direction: column; }
+.hist h3 { margin: 0; padding: 16px; font: 800 1rem/1.2 var(--display); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--edge); }
+.hist ol { list-style: none; margin: 0; padding: 8px; overflow: auto; flex: 1; }
+.hist li button { display: block; width: 100%; text-align: left; padding: 10px 12px; border: 0; border-radius: 10px; background: none; cursor: pointer; }
+.hist li button:hover, .hist li button.on { background: rgba(255,255,255,.07); }
+.hist li b { display: block; font-weight: 600; font-size: .86rem; }
+.hist li small { color: rgba(230,237,243,.55); font-size: .78rem; }
+.hist .acts { padding: 12px; border-top: 1px solid var(--edge); display: grid; gap: 8px; }
+.hist .acts p { margin: 0; font-size: .82rem; color: rgba(230,237,243,.7); }
+.toast { position: fixed; left: 50%; top: 70px; transform: translate(-50%, -20px); opacity: 0; padding: 12px 18px; border-radius: 12px; background: #fff; color: #0B2236; font-weight: 600; box-shadow: 0 20px 40px -12px rgba(0,0,0,.6); transition: .3s; z-index: 20; max-width: calc(100% - 32px); pointer-events: none; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.bad { background: #FFE3E3; color: #8A1C1C; }
+@media (max-width: 800px) {
+	.wrap { grid-template-columns: 1fr; }
+	.side { position: fixed; z-index: 10; top: 0; bottom: 0; left: 0; width: min(320px, 88vw); transform: translateX(-100%); transition: transform .25s; padding-top: env(safe-area-inset-top); box-shadow: 20px 0 40px -20px #000; }
+	.side.open { transform: none; }
+	.files-btn { display: inline-flex; }
+	.back span, .lbl { display: none; }
+	.crumb { order: 9; flex-basis: 100%; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+	<a class="back" href="/admin/"><i>PV</i><span>&larr; Admin</span></a>
+	<button class="btn files-btn" type="button" id="files-btn">&#9776; Files</button>
+	<div class="crumb" id="crumb">Pick a file to edit</div>
+	<button class="btn" type="button" id="hist-btn" disabled>&#128337; <span class="lbl">History</span></button>
+	<button class="btn btn--gold" type="button" id="save" disabled>Save &amp; publish</button>
+</header>
+<div class="wrap">
+	<aside class="side" id="side">
+		<input class="search" id="q" type="search" placeholder="Find a file…" aria-label="Find a file">
+		<div class="tree" id="tree"><p class="grp">Loading&hellip;</p></div>
+	</aside>
+	<main class="main">
+		<p class="warn" id="warn" hidden></p>
+		<div class="ed" id="ed">
+			<div class="empty" id="empty"><div><b>Full control of your website</b>Every page, style and script is in the list. Changes go live in about a minute, and every file keeps its history, so you can always go back.<br><br>If a change ever breaks the admin page, open <b style="display:inline;font-size:inherit">/admin/restore/</b> to put a file back.</div></div>
+		</div>
+		<aside class="hist" id="hist" hidden>
+			<h3>History <button class="btn" type="button" id="hist-x">Close</button></h3>
+			<ol id="hist-list"></ol>
+			<div class="acts"><p id="hist-note">Pick a version to see it.</p><button class="btn btn--gold" type="button" id="hist-use" disabled>Put this version in the editor</button></div>
+		</aside>
+	</main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/markdown/markdown.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closetag.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/dialog/dialog.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/search/searchcursor.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/search/search.min.js"></script>
+<script>
+(function () {
+	var $ = function (id) { return document.getElementById(id); };
+	var files = [], cur = null, cm = null, saved = '', busy = false, ver = null;
+	function api(path, body) {
+		return fetch('/admin/api/' + path, { method: body ? 'POST' : 'GET', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined, credentials: 'same-origin' })
+			.then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) {
+				if (r.status === 401) { location.href = '/admin/'; throw new Error('Please log in.'); }
+				if (!r.ok) throw new Error(d.error || 'Something went wrong (' + r.status + ').');
+				return d;
+			}); });
+	}
+	var tt;
+	function toast(t, bad, ms) { var el = $('toast'); el.textContent = t; el.className = 'toast show' + (bad ? ' bad' : ''); clearTimeout(tt); tt = setTimeout(function () { el.className = 'toast'; }, ms || 3500); }
+	function dirty() { return cur && cm && cm.getValue() !== saved; }
+	function crumb() {
+		if (!cur) return;
+		var parts = cur.path.split('/');
+		$('crumb').innerHTML = parts.slice(0, -1).join(' / ') + ' / <b>' + parts[parts.length - 1] + '</b>' + (dirty() ? '<span class="dot" title="Not saved"></span>' : '');
+		$('save').disabled = !dirty() || busy || cur.locked;
+	}
+	window.addEventListener('beforeunload', function (e) { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
+	var EXT = { html: 'htmlmixed', css: 'css', js: 'javascript', mjs: 'javascript', json: { name: 'javascript', json: true }, md: 'markdown', svg: 'xml', xml: 'xml', webmanifest: { name: 'javascript', json: true }, txt: null };
+	var NAMES = { 'src/index.html': 'Home page', 'src/portfolio/index.html': 'Portfolio page', 'src/about-me/index.html': 'About page', 'src/contact/index.html': 'Contact page', 'src/assets/css/style.css': 'Website styles', 'src/assets/js/main.js': 'Website scripts', 'src/admin/index.html': 'Admin page', 'src/assets/js/assistant.js': 'Cue assistant' };
+	function group(p) {
+		if (/^content\/projects\//.test(p)) return 'Projects';
+		if (/^content\//.test(p)) return 'Content';
+		if (/^src\/admin\//.test(p)) return 'Admin pages';
+		if (/^src\/assets\/css\//.test(p)) return 'Styles';
+		if (/^src\/assets\/js\//.test(p)) return 'Scripts';
+		if (/^src\/info-college\//.test(p)) return 'INFO college';
+		if (/^src\/[^/]+\.html$|^src\/[^/]+\/index\.html$/.test(p)) return 'Pages';
+		return 'Other files';
+	}
+	var ORDER = ['Pages', 'Styles', 'Scripts', 'Content', 'Projects', 'Admin pages', 'INFO college', 'Other files'];
+	function drawTree() {
+		var q = $('q').value.trim().toLowerCase(), box = $('tree'); box.innerHTML = '';
+		var groups = {};
+		files.forEach(function (f) { if (q && f.path.toLowerCase().indexOf(q) === -1 && (NAMES[f.path] || '').toLowerCase().indexOf(q) === -1) return; (groups[group(f.path)] = groups[group(f.path)] || []).push(f); });
+		ORDER.forEach(function (g) {
+			if (!groups[g]) return;
+			var h = document.createElement('p'); h.className = 'grp'; h.textContent = g; box.appendChild(h);
+			groups[g].forEach(function (f) {
+				var b = document.createElement('button'); b.type = 'button'; b.className = 'f' + (cur && cur.path === f.path ? ' on' : '');
+				var i = document.createElement('i'); i.textContent = f.path.split('.').pop().slice(0, 4);
+				var s = document.createElement('span'); s.textContent = NAMES[f.path] ? NAMES[f.path] + ' · ' + f.path.split('/').pop() : f.path.replace(/^src\//, '');
+				b.title = f.path; b.appendChild(i); b.appendChild(s);
+				b.addEventListener('click', function () { open(f.path); });
+				box.appendChild(b);
+			});
+		});
+		if (!box.children.length) box.innerHTML = '<p class="grp">No files match.</p>';
+	}
+	$('q').addEventListener('input', drawTree);
+	function warnFor(p, locked) {
+		var w = $('warn');
+		if (locked) { w.className = 'warn ro'; w.textContent = 'This file is protected, so it can only be viewed here.'; w.hidden = false; return; }
+		var t = /^src\/admin\//.test(p) ? 'Careful: this is part of your admin page. If a change breaks it, open /admin/restore/ to put this file back.'
+			: /\.js$/.test(p) ? 'Careful: a small mistake in a script can stop parts of the website working. The History button can always put it back.'
+			: /^content\/.*\.json$/.test(p) ? 'This is content data. The admin page’s forms are the easier way to change it; the file must stay valid JSON.'
+			: /\.html$/.test(p) && /<!--[A-Z_]+-->/.test(cm.getValue()) ? 'Words like <!--TOOLS--> are filled in automatically when the site is built. Leave them in place.' : '';
+		w.className = 'warn'; w.textContent = t; w.hidden = !t;
+	}
+	function open(p) {
+		if (dirty() && !confirm('You have unsaved changes in ' + cur.path + '. Throw them away?')) return;
+		$('side').classList.remove('open'); $('hist').hidden = true;
+		$('crumb').textContent = 'Opening ' + p + '…';
+		api('file?path=' + encodeURIComponent(p)).then(function (d) {
+			cur = { path: p, sha: d.sha, locked: d.locked };
+			saved = d.content;
+			if (!cm) {
+				$('empty').remove();
+				cm = CodeMirror($('ed'), { value: '', lineNumbers: true, lineWrapping: true, styleActiveLine: true, matchBrackets: true, autoCloseTags: true, indentWithTabs: true, tabSize: 4, indentUnit: 4,
+					extraKeys: { 'Ctrl-S': save, 'Cmd-S': save, 'Ctrl-F': 'findPersistent', 'Cmd-F': 'findPersistent' } });
+				cm.on('change', crumb);
+			}
+			var ext = p.split('.').pop().toLowerCase();
+			cm.setOption('mode', EXT[ext] || null);
+			cm.setOption('readOnly', d.locked);
+			cm.setValue(d.content); cm.clearHistory(); cm.scrollTo(0, 0);
+			warnFor(p, d.locked); crumb(); drawTree(); $('hist-btn').disabled = false;
+			history.replaceState(null, '', '?file=' + encodeURIComponent(p));
+			setTimeout(function () { cm.refresh(); }, 50);
+		}).catch(function (e) { toast(e.message, true, 6000); crumb(); });
+	}
+	function save() {
+		if (!dirty() || busy || cur.locked) return;
+		busy = true; crumb(); $('save').textContent = 'Saving…';
+		api('file', { path: cur.path, content: cm.getValue(), sha: cur.sha }).then(function (d) {
+			saved = cm.getValue(); cur.sha = d.sha || cur.sha;
+			busy = false; $('save').innerHTML = 'Save &amp; publish'; crumb();
+			toast('Saved! Your website updates in about a minute.', false, 4500);
+		}).catch(function (e) { busy = false; $('save').innerHTML = 'Save &amp; publish'; crumb(); toast(e.message, true, 7000); });
+	}
+	$('save').addEventListener('click', save);
+	$('files-btn').addEventListener('click', function () { $('side').classList.toggle('open'); });
+	// history: earlier versions of this file
+	$('hist-btn').addEventListener('click', function () {
+		if (!cur) return;
+		$('hist').hidden = false; $('hist-list').innerHTML = '<li><small>Loading…</small></li>'; $('hist-use').disabled = true; ver = null;
+		api('file-history?path=' + encodeURIComponent(cur.path)).then(function (d) {
+			var ol = $('hist-list'); ol.innerHTML = '';
+			if (!d.versions.length) { ol.innerHTML = '<li><small>No earlier versions.</small></li>'; return; }
+			d.versions.forEach(function (v, i) {
+				var li = document.createElement('li'), b = document.createElement('button'); b.type = 'button';
+				b.innerHTML = '<b></b><small></small>';
+				b.firstChild.textContent = (i === 0 ? 'Current · ' : '') + v.message.replace(/ \(via website admin\)$/, '');
+				b.lastChild.textContent = new Date(v.date).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+				b.addEventListener('click', function () {
+					[].forEach.call(ol.querySelectorAll('button'), function (x) { x.classList.remove('on'); }); b.classList.add('on');
+					$('hist-note').textContent = 'Loading that version…';
+					api('file?path=' + encodeURIComponent(cur.path) + '&ref=' + v.ref).then(function (f) { ver = f.content; $('hist-use').disabled = i === 0; $('hist-note').textContent = i === 0 ? 'This is the current version.' : 'Put it in the editor, check it, then press Save & publish.'; })
+						.catch(function (e) { $('hist-note').textContent = e.message; });
+				});
+				li.appendChild(b); ol.appendChild(li);
+			});
+		}).catch(function (e) { $('hist-list').innerHTML = ''; toast(e.message, true); });
+	});
+	$('hist-x').addEventListener('click', function () { $('hist').hidden = true; });
+	$('hist-use').addEventListener('click', function () { if (ver == null || cur.locked) return; cm.setValue(ver); $('hist').hidden = true; toast('That version is in the editor. Press Save & publish to put it live.', false, 5000); });
+
+	api('files').then(function (d) {
+		files = d.files.sort(function (a, b) { return a.path < b.path ? -1 : 1; });
+		drawTree();
+		var want = new URLSearchParams(location.search).get('file');
+		if (want) open(want);
+	}).catch(function (e) { $('tree').innerHTML = ''; toast(e.message, true, 8000); });
+})();
+</script>
+</body>
+</html>

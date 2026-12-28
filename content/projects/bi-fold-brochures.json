@@ -26,9 +26,14 @@
       "title": "National Hangers Brochure",
       "thumb": "/images/national-hangers-brochure-cover-20261220100651-ylmh.jpg",
       "pages": 4
+    },
+    {
+      "file": "/pdfs/work-and-wonder-brochure-20261228065126-hx15.pdf",
+      "title": "Work and Wonder Brochure",
+      "thumb": "/images/work-and-wonder-brochure-cover-20261228065130-sdrq.jpg",
+      "pages": 4
     }
   ],
-  "hidden": [],
   "story": [
     {
       "title": "Hearing the requirements",
@@ -60,5 +65,6 @@
       "text": "If the client asks for changes after seeing it, I correct them and send the updated files.",
       "image": ""
     }
-  ]
+  ],
+  "hidden": []
 }

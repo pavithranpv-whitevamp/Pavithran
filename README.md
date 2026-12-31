@@ -49,6 +49,17 @@ Files: `src/admin/vault/index.html` (the page) and `functions/admin/vault-api/[[
 Cloudflare's free KV plan allows 1 GB of storage in total and about 1,000 saves per day
 (every 20 MB piece of a big file counts as one save).
 
+## Daythread — your private money and life tracker
+
+**https://pavithran.pages.dev/admin/daythread/** uses the same login as the admin page. Entries are kept in the
+`VAULT` storage (keys starting `dt:`), never in this repo, which is public.
+
+- For the coach and photos, add a **Secret** named `GEMINI_API_KEY` in Cloudflare → Workers & Pages → pavithran →
+  Settings → Variables and Secrets, then redeploy. Everything else works without it. Google may use what is sent on Gemini's free tier to
+  improve its products; the paid tier doesn't allow that. `GEMINI_MODEL` (optional) picks another model.
+- Files: `src/admin/daythread/index.html` (the page), `site.js` beside it (login, saving, AI) and
+  `functions/admin/daythread-api/[[path]].js` (the back end).
+
 ## Portfolio showcase and testimonials
 
 - **Work wall:** every YouTube video and design in your projects becomes a tile on the Home page

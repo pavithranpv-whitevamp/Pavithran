@@ -1,7 +1,7 @@
-// Daythread on pavithran.pages.dev. The page itself (index.html) asks for "db", "user" and "sample" (the AI);
-// this file provides them from /admin/daythread-api/, behind the same login as the admin page.
+// Dori on pavithran.pages.dev. The page itself (index.html) asks for "db", "user" and "sample" (the AI);
+// this file provides them from /admin/dori-api/, and draws the login screen.
 (function () {
-  var API = '/admin/daythread-api/', JOURNAL = 'dt-recent', listener = null, failed = null, lastLoad = 0;
+  var API = '/admin/dori-api/', JOURNAL = 'dt-recent', listener = null, failed = null, lastLoad = 0;
   window.DT_SITE = true;
   window.DT_NOAI = 'The coach and photos need a Gemini key. In Cloudflare: Workers & Pages, pavithran, Settings, Variables and Secrets, add a Secret named GEMINI_API_KEY, then redeploy. Everything else works without it.';
 
@@ -15,28 +15,38 @@
     });
   }
 
-  // ---------- login (same username and password as the admin page) ----------
-  var waiting = null;
+  // ---------- opening screen and login ----------
+  var logo = document.querySelector('header h1 svg').outerHTML, gate = document.createElement('div'), waiting = null;
+  gate.id = 'gate';
+  gate.innerHTML = '<style>#gate{position:fixed;inset:0;z-index:50;overflow:auto;background:radial-gradient(80% 50% at 50% 0,light-dark(#dbe6ff,#1b2850),var(--bg) 75%);display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));transition:opacity .3s}#gate.off{opacity:0;pointer-events:none}#gate .in{width:100%;max-width:380px}#gate .lg svg{width:84px;height:84px;display:block;margin:0 auto 18px}#gate .nm{font-size:38px;font-weight:800;letter-spacing:-.04em;line-height:1.05;text-align:center;margin:0 0 6px;display:block}#gate .tag{text-align:center;color:var(--dim);margin:0 auto 28px}#gate form{display:grid;gap:14px}#gate input:not([type=checkbox]){margin-top:6px;background:var(--card);border-color:var(--line);min-height:56px}#gate .pw{position:relative}#gate .pw button{position:absolute;right:6px;bottom:6px;background:none;color:var(--dim);padding:0 12px;font-size:14px}#gate .pw input{padding-right:76px}#gate .rm{display:flex;align-items:center;gap:12px;min-height:44px;color:var(--ink);cursor:pointer}#gate .rm input{appearance:none;flex:none;width:52px;height:32px;min-height:0;padding:0;border:0;border-radius:16px;background:var(--soft);position:relative;cursor:pointer;transition:background .2s}#gate .rm input::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:transform .2s}#gate .rm input:checked{background:var(--blue)}#gate .rm input:checked::after{transform:translateX(20px)}#gate .main{min-height:56px;border-radius:18px;font-size:16px}#gate .er{color:var(--red);font-weight:600;margin:0}#gate .ft{text-align:center;color:var(--dim);font-size:13px;margin:18px auto 0}</style><div class="in"><div class="lg">' + logo + '</div><h1 class="nm">Dori</h1><p class="tag">Money and life on one thread</p><form hidden><label>Username<input id="g-user" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required></label><label class="pw">Password<input id="g-pass" name="password" type="password" autocomplete="current-password" required><button type="button" aria-label="Show password">Show</button></label><label class="rm"><input type="checkbox" id="g-keep" checked>Remember me on this device</label><p class="er" role="alert" hidden></p><button class="main">Log in</button></form><p class="ft" hidden>Forgot it? Your website admin login always works here.</p></div>';
+  document.body.appendChild(gate);
+  var form = gate.querySelector('form'), eye = gate.querySelector('.pw button');
+  eye.onclick = function () { var i = form.password, show = i.type === 'password'; i.type = show ? 'text' : 'password'; eye.textContent = show ? 'Hide' : 'Show'; eye.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); };
+  function openGate() { document.querySelectorAll('dialog[open]').forEach(function (d) { d.close(); }); gate.hidden = false; gate.classList.remove('off'); document.documentElement.style.overflow = 'hidden'; }
+  function closeGate() { gate.classList.add('off'); document.documentElement.style.overflow = ''; setTimeout(function () { if (gate.classList.contains('off')) gate.hidden = true; }, 350); }
   function login() {
     if (waiting) return waiting;
     waiting = new Promise(function (done) {
-      var d = document.createElement('dialog');
-      d.innerHTML = '<form><h2 style="margin:0 0 4px">Log in to Daythread</h2><p class="dim">Same login as your website admin.</p><div style="display:grid;gap:12px;margin-bottom:16px"><label>Username<input name="u" autocomplete="username" autocapitalize="off" required></label><label>Password<input name="p" type="password" autocomplete="current-password" required></label></div><p role="alert" style="color:var(--red)" hidden></p><button class="main" style="width:100%">Log in</button></form>';
-      document.body.appendChild(d);
-      d.addEventListener('cancel', function (e) { e.preventDefault(); });
-      d.querySelector('form').addEventListener('submit', function (e) {
+      openGate(); form.hidden = false; gate.querySelector('.ft').hidden = false;
+      form.onsubmit = function (e) {
         e.preventDefault();
-        var f = e.target, m = f.querySelector('[role=alert]'), b = f.querySelector('button');
-        b.disabled = true; m.hidden = true;
-        fetch('/admin/api/login', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: f.u.value.trim(), password: f.p.value }) })
+        var er = gate.querySelector('.er'), b = form.querySelector('.main');
+        b.disabled = true; b.textContent = 'Checking…'; er.hidden = true;
+        fetch(API + 'login', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: form.username.value.trim(), password: form.password.value, remember: document.getElementById('g-keep').checked }) })
           .then(function (r) { return r.json().catch(function () { return {}; }).then(function (x) { if (!r.ok) throw new Error(x.error || 'That login did not work.'); }); })
-          .then(function () { d.close(); d.remove(); waiting = null; done(); })
-          .catch(function (x) { b.disabled = false; m.hidden = false; m.textContent = x.message; });
-      });
-      d.showModal();
+          .then(function () { form.password.value = ''; waiting = null; done(); closeGate(); }, function (x) { er.hidden = false; er.textContent = x.message === 'Failed to fetch' ? 'No connection. Try again.' : x.message; })
+          .then(function () { b.disabled = false; b.textContent = 'Log in'; });
+      };
     });
     return waiting;
   }
+  function leave() { try { localStorage.removeItem(JOURNAL); } catch (e) { /* private window */ } queue = {}; location.reload(); }
+  window.DT_AUTH = {
+    user: '', own: false,
+    out: function () { return flushAll().then(function () { return call('logout', {}); }).then(leave); },
+    everywhere: function () { return flushAll().then(function () { return call('account', { everywhere: true }); }).then(leave); },
+    change: function (x) { return call('account', x).then(function (d) { window.DT_AUTH.user = d.user; window.DT_AUTH.own = true; return d; }); }
+  };
 
   // ---------- storage ----------
   // Cloudflare can take up to a minute to show a new save everywhere, so the last few minutes of changes are
@@ -46,7 +56,7 @@
 
   function load() {
     return call('data').then(function (d) {
-      lastLoad = Date.now();
+      lastLoad = Date.now(); window.DT_AUTH.user = d.user; window.DT_AUTH.own = d.own;
       var j = recent(), o = {};
       d.records.forEach(function (r) { o[r.id] = r.rec; });
       Object.keys(j).forEach(function (k) { if (j[k].rec) o[k] = j[k].rec; else delete o[k]; });
@@ -74,10 +84,11 @@
     call('save', { ops: ops }, last === true ? { keepalive: true } : null).then(function () { remember(ops); batch.forEach(function (b) { b.cbs.forEach(function (c) { c[0](); }); }); }, function (e) { batch.forEach(function (b) { b.cbs.forEach(function (c) { c[1](e); }); }); })
       .then(function () { sending = false; lastSend = Date.now(); plan(); });
   }
+  function flushAll() { return new Promise(function (ok) { var n = 0; (function wait() { if ((!sending && !Object.keys(queue).length) || n++ > 40) ok(); else setTimeout(wait, 150); })(); }); }
   addEventListener('pagehide', function () { flush(true); });
 
   var first = load();
-  first.catch(function () {});
+  first.then(function () { if (!waiting) closeGate(); }, closeGate);
   document.addEventListener('visibilitychange', function () { // pick up changes made on another device
     if (document.visibilityState !== 'visible' || Date.now() - lastLoad < 60000 || sending || Object.keys(queue).length) return;
     load().then(function (d) { if (!sending && !Object.keys(queue).length) tell(d.records); }, function () {});

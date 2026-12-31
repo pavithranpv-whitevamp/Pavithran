@@ -49,18 +49,11 @@ Files: `src/admin/vault/index.html` (the page) and `functions/admin/vault-api/[[
 Cloudflare's free KV plan allows 1 GB of storage in total and about 1,000 saves per day
 (every 20 MB piece of a big file counts as one save).
 
-## Dori — your private money and life tracker
+## Orbli (used to be Dori and Daythread here)
 
-**https://pavithran.pages.dev/admin/dori/** (it was called Daythread) has its own login. Set it in Dori → Settings → your name.
-Until then, or if you forget it, the admin username and password work. Changing `ADMIN_PASSWORD` in Cloudflare also resets it. Entries are kept in the
-`VAULT` storage (keys starting `dt:`), never in this repo, which is public.
-
-- For the coach and photos, add a **Secret** named `GEMINI_API_KEY` in Cloudflare → Workers & Pages → pavithran →
-  Settings → Variables and Secrets, then redeploy. Everything else works without it. Google may use what is sent on Gemini's free tier to
-  improve its products; the paid tier doesn't allow that. `GEMINI_MODEL` (optional) picks another model.
-- Settings (top right) → **Download a backup** saves every entry in one file; **Restore from a backup** puts them back.
-- Files: `src/admin/dori/index.html` (the page), `site.js` beside it (login, saving, AI) and
-  `functions/admin/dori-api/[[path]].js` (the back end).
+The private money and life tracker now lives in its own repo, **Orbli**, at https://orbli.pages.dev. The old addresses
+here forward to it. It shares this project's `VAULT` storage: keys starting `dt:` and `orbli:` belong to it, so do not
+delete them.
 
 ## Portfolio showcase and testimonials
 
